@@ -212,6 +212,7 @@ def main() -> int:
                         help="对候选执行 L3 上下文模型复判；建议仅试跑使用")
     args = parser.parse_args()
     if args.p1_v1_2:
+        from contracts.validate_v1_2_fixture import REAL_INPUT_SHA256
         from v1_2_integration import _project_output, run_fixture, validate_prepared
         out_root = _project_output(args.output_root)
         if args.fixture_trace:
@@ -224,10 +225,13 @@ def main() -> int:
             parser.error("v1.2 real mode currently requires --input, --prior-generation, --prepare-only; no model call")
         if not args.input.is_file():
             parser.error("v1.2 real prepare needs the single frozen source CSV")
+        if args.input.suffix.lower() != ".csv" or sha256(args.input) != REAL_INPUT_SHA256:
+            parser.error("v1.2 real prepare requires the frozen authority CSV SHA256")
         if args.limit_articles or args.company or args.encoder_model or args.judge_disambiguation:
             parser.error("v1.2 prepare uses full source rows; sampling occurs after qualification")
         paths = [args.input.resolve()]
-        report = prepare(paths, out_root, prior_generation=args.prior_generation,
+        report = prepare(paths, out_root, namespace="real:triple-260929",
+                         prior_generation=args.prior_generation,
                          h04_cases=args.h04_cases)
         report["i1_prepare_audit"] = validate_prepared(out_root)
         print(json.dumps(report, ensure_ascii=False))

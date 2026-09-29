@@ -4,6 +4,9 @@ from __future__ import annotations
 
 import copy
 import json
+import shutil
+import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -14,6 +17,7 @@ from v1_2_integration import check_fixture_p3, inverse_provenance, validate_prep
 ROOT = Path(__file__).resolve().parents[1]
 PROJECT = ROOT.parent
 FIXTURE = ROOT / "contracts" / "fixtures" / "trace_v1_2.json"
+PYTHON = sys.executable if Path(sys.executable).is_file() else shutil.which("python")
 
 
 class RawTraceTests(unittest.TestCase):
@@ -110,6 +114,39 @@ class AssemblyTests(unittest.TestCase):
         result = validate_prepared(prepared)
         self.assertEqual(4132, result["source_rows"])
         self.assertEqual(4132, result["corp_observations"])
+
+    def test_cli_rejects_wrong_real_sha_before_prepare(self):
+        (PROJECT / "work").mkdir(exist_ok=True)
+        with tempfile.TemporaryDirectory(dir=PROJECT / "work") as tmp:
+            source = Path(tmp) / "wrong.csv"
+            source.write_text("行业,公司名称,新闻日期,新闻标题,新闻正文\n测试,甲,2026-09-29,题,正文\n",
+                              encoding="utf-8")
+            output = Path(tmp) / "output"
+            result = subprocess.run(
+                [PYTHON, str(ROOT / "run_pipeline.py"), "--p1-v1-2",
+                 "--prepare-only", "--input", str(source), "--prior-generation",
+                 str(PROJECT / "work" / "p2_input_20260929" /
+                     "prepare_observation_event_anchor_final"), "--output-root", str(output)],
+                capture_output=True, text=True, encoding="utf-8", errors="replace")
+            self.assertNotEqual(0, result.returncode)
+            self.assertIn("frozen authority CSV SHA256", result.stderr)
+            self.assertFalse(output.exists())
+
+    def test_cli_rejects_stripped_fixture_marker(self):
+        (PROJECT / "work").mkdir(exist_ok=True)
+        with tempfile.TemporaryDirectory(dir=PROJECT / "work") as tmp:
+            mutated = json.loads(FIXTURE.read_text(encoding="utf-8"))
+            mutated["fixture_only"] = False
+            source = Path(tmp) / "fixture_stripped.json"
+            source.write_text(json.dumps(mutated, ensure_ascii=False), encoding="utf-8")
+            output = Path(tmp) / "synthetic_output"
+            result = subprocess.run(
+                [PYTHON, str(ROOT / "run_pipeline.py"), "--p1-v1-2",
+                 "--prepare-only", "--fixture-trace", str(source),
+                 "--output-root", str(output)], capture_output=True, text=True,
+                encoding="utf-8", errors="replace")
+            self.assertNotEqual(0, result.returncode)
+            self.assertFalse(output.exists())
 
 
 if __name__ == "__main__":
