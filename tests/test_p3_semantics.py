@@ -149,6 +149,10 @@ class P3SemanticsTests(unittest.TestCase):
         accepted = self._resolve()
         self.assertEqual(accepted["status"], "accepted", accepted["reason_codes"])
         assert_exportable(accepted, self.kb)
+        with self.assertRaises(ValueError):
+            assert_exportable(self.fixture["facts"][0], self.kb)
+        with self.assertRaises(ValueError):
+            assert_exportable({**accepted, "pred_raw": "伪改"}, self.kb)
         planned = self._resolve(1)
         self.assertEqual(planned["status"], "review")
         self.assertIn("relation_not_actual", planned["reason_codes"])
