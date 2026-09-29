@@ -46,10 +46,14 @@ class EventNumericTests(unittest.TestCase):
         for body, predicate, expected in (
             ("甲公司尚未部署系统。", "部署", "negated"),
             ("甲公司预计实现营收增长13%。", "实现", "predicted"),
+            ("甲公司目标营收13亿元。", "营收", "planned"),
+            ("甲公司规划建设新厂房。", "建设", "planned"),
             ("甲公司不仅实现节能，也部署了系统。", "实现", "actual_candidate"),
         ):
             head = _mention(body, "甲公司")
             tail = (_mention(body, "系统") if predicate == "部署" else
+                    _mention(body, "厂房") if "厂房" in body else
+                    _mention(body, "13亿元") if predicate == "营收" else
                     _mention(body, "营收") if "营收" in body else _mention(body, "节能"))
             event_text = body[:-1]
             _, assessment = _event(body, event_text, predicate, head, tail)
