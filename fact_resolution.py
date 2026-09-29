@@ -316,10 +316,17 @@ def _resolve_fact_v12(fact: Mapping, *, raw_extraction: Mapping, head: Mapping,
         typ = mention.get("final_type") or mention.get("parsed_type")
         try:
             validate_type(typ)
-            if typ == "未知" and not mention.get("type_reason_code"):
-                reasons.append(f"{role}_unknown_type_unreviewed")
+            if typ == "未知":
+                reasons.append(f"{role}_type_unresolved")
+                if not mention.get("type_reason_code"):
+                    reasons.append(f"{role}_unknown_type_unreviewed")
         except ValueError:
             reasons.append(f"{role}_type_outside_24")
+        type_event = decided("mention", mention.get("mention_id"), "type")
+        type_after = (type_event or {}).get("after") or {}
+        if (not type_event or type_after.get("final_type") != typ or
+                type_after.get("type_reason_code") != mention.get("type_reason_code")):
+            reasons.append(f"{role}_type_decision_missing_or_mismatch")
     try:
         expected_evidence = v12_id("evidence", evidence["article_id"],
                                    evidence["sentence_id"], evidence["start"], evidence["end"])
