@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import importlib.util
 from pathlib import Path
 
 from contracts.v1_2_identity import (CONTRACT, decision_id, request_fingerprint,
@@ -221,7 +222,27 @@ def check_fixture_p3(data: dict) -> dict:
     return {"accepted": 2, "review": 2, "status_by_occurrence": statuses}
 
 
-def run_fixture(trace_path: Path, output_root: Path) -> dict:
+def _read_original_r5_loader(loader_path: Path, adapter_dir: Path) -> dict:
+    """Read the emitted JSON arrays with the untouched R5 loader functions."""
+    loader_path = Path(loader_path).resolve()
+    if not loader_path.is_file():
+        raise FileNotFoundError(loader_path)
+    spec = importlib.util.spec_from_file_location("i1_original_r5_load_v7", loader_path)
+    if spec is None or spec.loader is None:
+        raise ValueError("R5 loader could not be imported")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    entities = module.load_entities(adapter_dir / "entities_v3.json")
+    edges = module.load_edges(adapter_dir / "edges_v3.json")
+    if not module.is_synthetic_payload(entities) or not module.is_synthetic_payload(edges):
+        raise ValueError("synthetic R5 payload lost its rejection marker")
+    return {"loader_source_sha256": sha256_bytes(loader_path.read_bytes()),
+            "entities_read": len(entities), "edges_read": len(edges),
+            "formal_synthetic_gate": "reject_expected"}
+
+
+def run_fixture(trace_path: Path, output_root: Path,
+                *, original_r5_loader: Path | None = None) -> dict:
     """Exercise P1/P4/P5 no-model synthetic graph and compare independent outputs."""
     output_root = _project_output(output_root)
     if not any("synthetic" in part.lower() or "fixture" in part.lower()
@@ -254,6 +275,9 @@ def run_fixture(trace_path: Path, output_root: Path) -> dict:
               "graph_edges": graph["global_edges"], "p4_r5_rows": p4["r5_rows"],
               "p5_r5_rows": p5["counts"]["r5_rows"],
               "r5_artifact_sha256": sha256_bytes(expected)}
+    if original_r5_loader is not None:
+        report["original_r5_loader"] = _read_original_r5_loader(
+            original_r5_loader, adapter_dir)
     output_root.mkdir(parents=True, exist_ok=True)
     (output_root / "i1_g1_report.json").write_text(
         json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")

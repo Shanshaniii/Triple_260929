@@ -199,6 +199,8 @@ def main() -> int:
                         help="显式启用 P1-v1.2 同代入口；旧路径不自动升版")
     parser.add_argument("--fixture-trace", type=Path,
                         help="仅 v1.2 无模型合成闭环；输入为 P1 合同 trace")
+    parser.add_argument("--original-r5-loader", type=Path,
+                        help="仅合成模式，使用原 R5 load_v7.py 真读输出并确认合成门禁")
     parser.add_argument("--prior-generation", type=Path,
                         help="正式 v1.2 prepare 的前代只读目录，用于逐条 ID 迁移")
     parser.add_argument("--h04-cases", type=Path,
@@ -218,13 +220,16 @@ def main() -> int:
         if args.fixture_trace:
             if args.input or args.prior_generation or not args.prepare_only:
                 parser.error("v1.2 fixture requires --prepare-only and no real input/prior generation")
-            report = run_fixture(args.fixture_trace.resolve(), out_root)
+            report = run_fixture(args.fixture_trace.resolve(), out_root,
+                                 original_r5_loader=args.original_r5_loader)
             print(json.dumps(report, ensure_ascii=False))
             return 0
         if args.input is None or not args.prepare_only or args.prior_generation is None:
             parser.error("v1.2 real mode currently requires --input, --prior-generation, --prepare-only; no model call")
         if not args.input.is_file():
             parser.error("v1.2 real prepare needs the single frozen source CSV")
+        if args.original_r5_loader:
+            parser.error("original R5 loader probe only applies to synthetic fixture mode")
         if args.input.suffix.lower() != ".csv" or sha256(args.input) != REAL_INPUT_SHA256:
             parser.error("v1.2 real prepare requires the frozen authority CSV SHA256")
         if args.limit_articles or args.company or args.encoder_model or args.judge_disambiguation:
@@ -236,7 +241,7 @@ def main() -> int:
         report["i1_prepare_audit"] = validate_prepared(out_root)
         print(json.dumps(report, ensure_ascii=False))
         return 0
-    if args.fixture_trace or args.prior_generation or args.h04_cases:
+    if args.fixture_trace or args.prior_generation or args.h04_cases or args.original_r5_loader:
         parser.error("v1.2 options require --p1-v1-2")
     if args.input is None:
         parser.error("--input is required for legacy pipeline")
