@@ -81,7 +81,7 @@ class P3V12ContractTests(unittest.TestCase):
 
     def test_normative_decision_replay_and_cutoff(self):
         events = self.data["decision_events"]
-        self.assertEqual(len(replay_decisions(events, cutoff_seq=len(events))), 27)
+        self.assertEqual(len(replay_decisions(events, cutoff_seq=len(events))), 36)
         with self.assertRaisesRegex(ValueError, "cutoff"):
             replay_decisions(events, cutoff_seq=len(events) + 1)
         with self.assertRaisesRegex(ValueError, "cutoff"):
@@ -151,21 +151,25 @@ class P3V12ContractTests(unittest.TestCase):
                               self.kb, allow_fixture=True)
         before = self._resolve(1, manifest_updates={
             "decision_cutoff_seq": self.data["before_revocation_cutoff_seq"]})
-        self.assertEqual(before["status"], "review")
-        self.assertIn("numeric_tail_not_abstract_indicator", before["reason_codes"])
-        # P1's contract fixture leaves the metric-tail type unknown. A test-only
-        # reviewed indicator type and matching fixture KB isolate the P3 gate.
-        rows = [dict(row) for row in self.kb.entries]
-        rows[1]["allowed_tail_types"] = ["指标"]
-        corrected_kb = load_predicate_kb({"version": "fixture-v1.2", "fixture_only": True,
-                                          "predicates": rows}, allow_fixture=True)
-        corrected = self._resolve(1, tail_updates={"parsed_type": "指标"},
-                                  kb_override=corrected_kb,
-                                  manifest_updates={"decision_cutoff_seq":
-                                                    self.data["before_revocation_cutoff_seq"]})
-        self.assertEqual(corrected["status"], "accepted", corrected["reason_codes"])
+        self.assertEqual(before["status"], "accepted", before["reason_codes"])
+        unknown = self._resolve(1, tail_updates={
+            "parsed_type": "未知", "final_type": None, "type_reason_code": None},
+            manifest_updates={"decision_cutoff_seq":
+                              self.data["before_revocation_cutoff_seq"]})
+        self.assertEqual(unknown["status"], "review")
+        self.assertIn("tail_unknown_type_unreviewed", unknown["reason_codes"])
+        self.assertIn("tail_type_decision_missing_or_mismatch", unknown["reason_codes"])
+        reasoned_unknown = self._resolve(1, tail_updates={
+            "parsed_type": "未知", "final_type": "未知",
+            "type_reason_code": "reviewed_unknown"},
+            manifest_updates={"decision_cutoff_seq":
+                              self.data["before_revocation_cutoff_seq"]})
+        self.assertEqual(reasoned_unknown["status"], "review")
+        self.assertIn("tail_type_unresolved", reasoned_unknown["reason_codes"])
         after = self._resolve(1)
         self.assertEqual(after["status"], "review")
+        later_numeric = self._resolve(3)
+        self.assertEqual(later_numeric["status"], "accepted", later_numeric["reason_codes"])
         planned = self._resolve(2)
         self.assertEqual(planned["status"], "review")
         self.assertIn("relation_event_not_actual", planned["reason_codes"])
