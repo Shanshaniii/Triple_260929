@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "shared": {
+    "人工智能": {"aliases": ["AI", "人工智能技术"], "entity_types": ["技术", "概念"], "broad_label": "人工智能与机器学习"},
+    "物联网": {"aliases": ["IoT", "物联网技术"], "entity_types": ["技术", "概念"], "broad_label": "工业互联网与物联网"},
+    "大数据": {"aliases": ["大数据技术"], "entity_types": ["技术", "概念", "数据"], "broad_label": "数据技术"},
+    "数据分析": {"aliases": ["数据分析技术"], "entity_types": ["技术", "概念", "任务"], "broad_label": "数据技术"},
+    "边缘计算": {"aliases": ["边缘计算技术"], "entity_types": ["技术", "概念"], "broad_label": "云与数字基础设施"},
+    "云计算": {"aliases": ["云计算技术"], "entity_types": ["技术", "概念"], "broad_label": "云与数字基础设施"},
+    "数字孪生": {"aliases": ["数字孪生技术"], "entity_types": ["技术", "概念"], "broad_label": "数字孪生与仿真"},
+    "区块链": {"aliases": ["区块链技术"], "entity_types": ["技术", "概念"], "broad_label": "数据技术"},
+    "机器视觉": {"aliases": ["机器视觉技术"], "entity_types": ["技术", "概念"], "broad_label": "人工智能与机器学习"},
+    "机器学习": {"aliases": ["机器学习技术"], "entity_types": ["技术", "概念"], "broad_label": "人工智能与机器学习"},
+    "深度学习": {"aliases": ["深度学习技术"], "entity_types": ["技术", "概念"], "broad_label": "人工智能与机器学习"},
+    "智能制造": {"aliases": [], "entity_types": ["技术", "概念"], "broad_label": "智能制造"},
+    "网络安全": {"aliases": ["网络安全技术"], "entity_types": ["技术", "概念"], "broad_label": "安全技术"},
+    "信息安全": {"aliases": ["信息安全技术"], "entity_types": ["技术", "概念"], "broad_label": "安全技术"},
+    "大模型": {"aliases": ["AI大模型", "人工智能大模型"], "entity_types": ["技术", "概念"], "broad_label": "人工智能与机器学习"}
+  },
+  "industries": {}
+}
