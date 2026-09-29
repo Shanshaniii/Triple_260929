@@ -9,11 +9,12 @@ from __future__ import annotations
 import hashlib
 import json
 import re
+from copy import deepcopy
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Mapping
 
-from type_schema import validate_type
+from type_schema import TYPE_SET, validate_type
 
 REQUIRED = frozenset({
     "predicate_id", "canonical_name", "definition", "upper_class",
@@ -27,6 +28,9 @@ UPPER_CLASSES = frozenset({
     "数据生成", "成效产出", "合作协同", "背景属性",
 })
 DIRECTIONS = frozenset({"head_to_tail", "tail_to_head", "symmetric"})
+NUMERIC_VALUE_ROLES = frozenset({"level", "count", "share", "change_amount",
+                                 "growth_rate", "yoy_growth_rate", "mom_growth_rate",
+                                 "range", "target", "forecast"})
 PRED_ID = re.compile(r"pred:[0-9a-f]{64}\Z")
 DEC_ID = re.compile(r"dec:[0-9a-f]{64}\Z")
 
@@ -69,6 +73,9 @@ def validate_candidate(entry: Mapping[str, Any], *, fixture_only: bool = False) 
             raise ValueError(f"{field} requires examples/expressions")
     if not isinstance(item["exclusion_context"], list):
         raise ValueError("exclusion_context must be a list")
+    numeric_roles = item.get("allowed_numeric_roles", [])
+    if not isinstance(numeric_roles, list) or any(role not in NUMERIC_VALUE_ROLES for role in numeric_roles):
+        raise ValueError("allowed_numeric_roles must use the closed value-role set")
     if item["review_status"] == "approved":
         _nonempty(item.get("decision_id"), "decision_id")
         if not DEC_ID.fullmatch(item["decision_id"]):
@@ -78,6 +85,33 @@ def validate_candidate(entry: Mapping[str, Any], *, fixture_only: bool = False) 
     elif item["review_status"] not in {"pending", "rejected", "fixture_approved"}:
         raise ValueError("invalid review_status")
     return item
+
+
+def stage_legacy_candidate(entry: Mapping[str, Any],
+                           proposed_type_map: Mapping[str, str] | None = None) -> dict:
+    """Preserve a B01-style proposal for review without publishing a KB row.
+
+    Proposed mappings are suggestions. They do not change the raw candidate,
+    create a predicate ID, or confer semantic approval (including PC-008).
+    """
+    proposal = dict(proposed_type_map or {})
+    for target in proposal.values():
+        validate_type(target)
+    raw = deepcopy(dict(entry))
+    heads = list(raw.get("allowed_head_types") or [])
+    tails = list(raw.get("allowed_tail_types") or [])
+    illegal_head = [value for value in heads if value not in TYPE_SET]
+    illegal_tail = [value for value in tails if value not in TYPE_SET]
+    return {
+        "candidate_id": raw.get("candidate_id"), "raw_candidate": raw,
+        "illegal_head_types": illegal_head, "illegal_tail_types": illegal_tail,
+        "proposed_type_map": proposal,
+        "parsed_head_type_candidates": [value if value in TYPE_SET else proposal.get(value)
+                                        for value in heads],
+        "parsed_tail_type_candidates": [value if value in TYPE_SET else proposal.get(value)
+                                        for value in tails],
+        "review_status": "pending", "publication_eligible": False,
+    }
 
 
 @dataclass(frozen=True)
