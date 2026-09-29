@@ -1,0 +1,355 @@
+"""P1 graph/fact JSONL to a guarded, same-generation R5 JSON-array export.
+
+No legacy R5 vocabulary or semantic bucket map is read. Fixture mode only
+accepts the synthetic P1 fixture and must never be used as production input.
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+from collections import Counter, defaultdict
+from datetime import datetime, timezone
+from pathlib import Path
+
+CONTRACT_VERSION = "P1-v1"
+INPUT_SHA256 = "ec1145c6c8c65e099f1403efa1ecd61bb504729cd9fbc7a86c85bbb1427bdec1"
+OUTPUTS = ("entities_v3.json", "edges_v3.json", "_bucket_map.json",
+           "entity2id.txt", "relation2id.txt", "triples_no_selfloop.txt", "manifest.json")
+SECTIONS = ("source_rows", "graph_nodes", "graph_edges", "facts", "predicate_kb",
+            "identity_decisions", "decision_events", "mentions", "evidence")
+
+
+class ContractError(ValueError):
+    """Unsafe or inconsistent upstream export."""
+
+
+def _required(row: dict, key: str, where: str) -> str:
+    value = row.get(key)
+    if not isinstance(value, str) or not value.strip():
+        raise ContractError(f"{where}: missing {key}")
+    return value
+
+
+def _unique(rows: list[dict], key: str) -> dict[str, dict]:
+    result = {}
+    for row in rows:
+        ident = _required(row, key, key)
+        if ident in result:
+            raise ContractError(f"duplicate {key}: {ident}")
+        result[ident] = row
+    return result
+
+
+def _json_no_duplicates(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ContractError(f"duplicate JSON key: {key}")
+        result[key] = value
+    return result
+
+
+def read_jsonl(path: Path) -> list[dict]:
+    rows = []
+    with path.open("r", encoding="utf-8") as stream:
+        for number, line in enumerate(stream, 1):
+            if not line.strip():
+                raise ContractError(f"blank JSONL line {path}:{number}")
+            value = json.loads(line, object_pairs_hook=_json_no_duplicates)
+            if not isinstance(value, dict):
+                raise ContractError(f"JSONL object required {path}:{number}")
+            rows.append(value)
+    return rows
+
+
+def _sha256(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def _fact_key(head: str, predicate: str, tail: str) -> str:
+    payload = json.dumps([head, predicate, tail], ensure_ascii=False, separators=(",", ":"))
+    return "cfact:" + hashlib.sha256(("P1-v1/canonical-fact/" + payload).encode("utf-8")).hexdigest()
+
+
+def build_export(data: dict, *, fixture_only: bool = False) -> tuple[list[dict], list[dict], dict, dict]:
+    """Validate the complete P1 link chain and return R5 arrays plus accounting."""
+    if data.get("contract_version") not in (None, CONTRACT_VERSION):
+        raise ContractError("contract_version mismatch")
+    if bool(data.get("fixture_only")) != fixture_only:
+        raise ContractError("fixture_only input/mode mismatch")
+    source_rows = data["source_rows"]
+    _unique(source_rows, "source_row_id")
+    nodes = _unique(data["graph_nodes"], "canonical_id")
+    facts = _unique(data["facts"], "fact_id")
+    graph_edges = _unique(data["graph_edges"], "fact_id")
+    mentions = _unique(data["mentions"], "mention_id")
+    evidence = _unique(data["evidence"], "evidence_id")
+    identities = _unique(data["identity_decisions"], "mention_id")
+    decision_events = _unique(data["decision_events"], "decision_id")
+    predicates = _unique(data["fixture_predicate_kb" if fixture_only else "predicate_kb"], "predicate_id")
+    observations = {}
+    for row in source_rows:
+        obs = _required(row, "corp_observation_id", "source_row")
+        corp = _required(row, "corp_id", "source_row")
+        if obs in observations and observations[obs] != corp:
+            raise ContractError(f"observation maps to multiple companies: {obs}")
+        observations[obs] = corp
+
+    # Identity decisions, rather than names or observation company, determine scope.
+    identity_by_node = defaultdict(list)
+    key_to_node = {}
+    for mention_id, decision in identities.items():
+        if mention_id not in mentions:
+            raise ContractError(f"identity has no mention: {mention_id}")
+        canonical_id = decision.get("canonical_id")
+        if canonical_id is None:
+            continue  # unresolved review mention
+        if canonical_id not in nodes:
+            raise ContractError(f"identity has no graph node: {canonical_id}")
+        identity_event_id = _required(decision, "decision_id", "identity_decision")
+        if not fixture_only:
+            event = decision_events.get(identity_event_id)
+            after = event.get("after") if event else None
+            if (not event or event.get("status") != "active" or
+                    event.get("target_id") != mention_id or
+                    event.get("target_kind") not in {"identity", "mention"} or
+                    not isinstance(after, dict) or
+                    any(after.get(field) != decision.get(field) for field in
+                        ("canonical_id", "scope", "corp_id", "external_identity_key"))):
+                raise ContractError(f"identity lacks active matching decision event: {mention_id}")
+        node = nodes[canonical_id]
+        if decision.get("scope") != node.get("scope") or decision.get("corp_id") != node.get("corp_id"):
+            raise ContractError(f"identity/node scope mismatch: {mention_id}")
+        if node["scope"] == "third_party":
+            if decision.get("corp_id") is not None:
+                raise ContractError(f"third party has corp_id: {canonical_id}")
+            key = _required(decision, "external_identity_key", "third_party identity")
+            if key != _required(node, "external_identity_key", "third_party node"):
+                raise ContractError(f"external key mismatch: {canonical_id}")
+            prior = key_to_node.setdefault(key, canonical_id)
+            if prior != canonical_id:
+                raise ContractError(f"approved external key maps to multiple nodes: {key}")
+        elif node["scope"] == "enterprise":
+            _required(decision, "corp_id", "enterprise identity")
+            if decision.get("external_identity_key") is not None:
+                raise ContractError(f"enterprise has external key: {canonical_id}")
+        else:
+            raise ContractError(f"unresolved graph node: {canonical_id}")
+        identity_by_node[canonical_id].append((mentions[mention_id], decision))
+
+    r5_nodes = []
+    for canonical_id, node in sorted(nodes.items()):
+        matches = sorted(identity_by_node[canonical_id], key=lambda pair: pair[0]["mention_id"])
+        if not matches:
+            raise ContractError(f"node lacks reviewed identity/mention: {canonical_id}")
+        mention, decision = matches[0]
+        if mention.get("source_anchor_status") != "exact":
+            raise ContractError(f"node lacks exact mention: {canonical_id}")
+        ev_rows = [evidence[eid] for eid in decision.get("evidence_ids", []) if eid in evidence]
+        if not ev_rows:
+            raise ContractError(f"node lacks evidence: {canonical_id}")
+        source_text = _required(ev_rows[0], "text", "node evidence")
+        name = node.get("canonical_name")
+        kind = node.get("type") or node.get("final_type")
+        if fixture_only:
+            name = name or mention.get("surface")
+            kind = kind or mention.get("parsed_type")
+        name = _required({"canonical_name": name}, "canonical_name", "graph_node")
+        kind = _required({"type": kind}, "type", "graph_node")
+        if node["scope"] == "enterprise":
+            _required(node, "corp_id", "enterprise node")
+        elif node["scope"] != "third_party" or node.get("corp_id") is not None:
+            raise ContractError(f"invalid node scope: {canonical_id}")
+        r5_nodes.append({"canonical_id": canonical_id, "canonical_name": name,
+                         "company": node.get("corp_id"), "corp_id": node.get("corp_id"),
+                         "scope": node["scope"], "external_identity_key": node.get("external_identity_key"),
+                         "type": kind, "mention_name": mention["surface"],
+                         "news_id": mention["article_id"], "source_text": source_text,
+                         "identity_decision_ids": sorted({d["decision_id"] for _, d in matches})})
+
+    status_counts = Counter(f.get("status") for f in facts.values())
+    if set(status_counts) - {"accepted", "review", "noise"}:
+        raise ContractError("unknown fact status")
+    if set(graph_edges) != {fid for fid, f in facts.items() if f["status"] == "accepted"}:
+        raise ContractError("graph edge IDs must equal accepted fact IDs")
+    grouped = {}
+    relation_names = {}
+    for fact_id, fact in sorted(facts.items()):
+        if fact["status"] != "accepted":
+            continue
+        obs = _required(fact, "corp_observation_id", "accepted fact")
+        corp = observations.get(obs)
+        if corp is None:
+            raise ContractError(f"missing observation: {obs}")
+        pred_id = _required(fact, "final_predicate_id", "accepted fact")
+        if pred_id.upper() == "OTHER" or pred_id not in predicates:
+            raise ContractError(f"unlicensed accepted predicate: {fact_id}")
+        pred = predicates[pred_id]
+        allowed = {"fixture_approved"} if fixture_only else {"approved"}
+        if pred.get("review_status") not in allowed:
+            raise ContractError(f"unapproved accepted predicate: {fact_id}")
+        _required(pred, "canonical_name", "approved predicate")
+        _required(pred, "upper_class", "approved predicate")
+        _required(pred, "version", "approved predicate")
+        if fact.get("upper_class") != pred.get("upper_class") or fact.get("direction") != pred.get("direction"):
+            raise ContractError(f"predicate class/direction mismatch: {fact_id}")
+        if not fact.get("decision_ids"):
+            raise ContractError(f"accepted fact lacks decision: {fact_id}")
+        if not any(decision_events.get(did, {}).get("target_id") == fact_id and
+                   decision_events[did].get("target_kind") == "fact" and
+                   decision_events[did].get("stage") == "fact_status" and
+                   decision_events[did].get("after", {}).get("status") == "accepted" and
+                   decision_events[did].get("status") == "active"
+                   for did in fact["decision_ids"] if did in decision_events):
+            raise ContractError(f"accepted fact lacks active decision event: {fact_id}")
+        head, tail = fact.get("head_canonical_id"), fact.get("tail_canonical_id")
+        if head not in nodes or tail not in nodes:
+            raise ContractError(f"dangling accepted fact: {fact_id}")
+        for role, canonical_id in (("head", head), ("tail", tail)):
+            mention_id = _required(fact, role + "_mention_id", "accepted fact")
+            decision = identities.get(mention_id)
+            if not decision or decision.get("canonical_id") != canonical_id:
+                raise ContractError(f"unreviewed {role} identity: {fact_id}")
+            mention = mentions[mention_id]
+            if (mention.get("article_id") != fact.get("article_id") or
+                    mention.get("endpoint_role") != role or
+                    mention.get("source_anchor_status") != "exact"):
+                raise ContractError(f"invalid {role} source anchor: {fact_id}")
+            if mention.get("parsed_type") not in pred.get("allowed_" + role + "_types", []):
+                raise ContractError(f"predicate {role} type not licensed: {fact_id}")
+            if nodes[canonical_id]["scope"] == "enterprise" and nodes[canonical_id]["corp_id"] != corp:
+                raise ContractError(f"enterprise shared across observation companies: {fact_id}")
+        if pred.get("modality_policy") == "actual_only" and fact.get("modality") != "actual":
+            raise ContractError(f"non-actual fact under actual_only predicate: {fact_id}")
+        ge = graph_edges[fact_id]
+        if (ge.get("head_canonical_id"), ge.get("predicate_id"), ge.get("tail_canonical_id"), ge.get("status")) != (head, pred_id, tail, "accepted"):
+            raise ContractError(f"graph/fact disagreement: {fact_id}")
+        direction = fact["direction"]
+        if direction == "head_to_tail":
+            subject, obj = head, tail
+        elif direction == "tail_to_head":
+            subject, obj = tail, head
+        else:
+            raise ContractError(f"unsupported direction: {fact_id}")
+        if subject == obj:
+            raise ContractError(f"self-loop accepted fact: {fact_id}")
+        evidence_ids = fact.get("evidence_ids") or []
+        if not evidence_ids or any(eid not in evidence or evidence[eid].get("article_id") != fact.get("article_id") for eid in evidence_ids):
+            raise ContractError(f"invalid accepted evidence: {fact_id}")
+        source_text = _required(evidence[evidence_ids[0]], "text", "fact evidence")
+        if fact.get("article_id") not in ge.get("article_ids", []) or not set(evidence_ids).issubset(ge.get("evidence_ids", [])):
+            raise ContractError(f"graph provenance disagreement: {fact_id}")
+        key = _fact_key(subject, pred_id, obj)
+        relation_names[pred_id] = pred["canonical_name"]
+        if key not in grouped:
+            grouped[key] = {"subject_canonical_id": subject, "subject_name": next(n["canonical_name"] for n in r5_nodes if n["canonical_id"] == subject),
+                            "subject_type": next(n["type"] for n in r5_nodes if n["canonical_id"] == subject),
+                            "object_canonical_id": obj, "object_name": next(n["canonical_name"] for n in r5_nodes if n["canonical_id"] == obj),
+                            "object_type": next(n["type"] for n in r5_nodes if n["canonical_id"] == obj),
+                            "predicate": pred_id, "predicate_name": pred["canonical_name"], "pred_raw": fact.get("pred_raw"),
+                            "source_text": source_text, "news_id": fact["article_id"], "company": corp,
+                            "canonical_fact_key": key, "fact_ids": [], "article_ids": [], "evidence_ids": [], "corp_observation_ids": []}
+        row = grouped[key]
+        row["fact_ids"].append(fact_id)
+        row["article_ids"].append(fact["article_id"])
+        row["evidence_ids"].extend(evidence_ids)
+        row["corp_observation_ids"].append(obs)
+    for row in grouped.values():
+        for field in ("fact_ids", "article_ids", "evidence_ids", "corp_observation_ids"):
+            row[field] = sorted(set(row[field]))
+    r5_edges = [grouped[key] for key in sorted(grouped)]
+    for row in r5_edges:
+        if len(row["corp_observation_ids"]) > 1:
+            row["company"] = None  # provenance has the actual observation companies
+    counts = {"source_rows": len(source_rows), "facts": len(facts), "fact_status_counts": dict(status_counts),
+              "graph_nodes": len(nodes), "graph_edges": len(graph_edges), "r5_positive_edges": len(r5_edges),
+              "deduplicated_accepted_facts": status_counts["accepted"] - len(r5_edges),
+              "enterprise_denominator_nodes": sum(n["scope"] == "enterprise" for n in nodes.values()),
+              "third_party_nodes": sum(n["scope"] == "third_party" for n in nodes.values()),
+              "relations": len(relation_names)}
+    if sum(status_counts.values()) != len(facts) or status_counts["accepted"] != len(graph_edges) or len(r5_edges) + counts["deduplicated_accepted_facts"] != status_counts["accepted"]:
+        raise ContractError("count conservation failed")
+    return r5_nodes, r5_edges, {key: key for key in sorted(relation_names)}, counts
+
+
+def write_export(data: dict, output_dir: Path, *, run_id: str, fixture_only: bool = False,
+                 code_commit: str | None = None) -> dict:
+    if not run_id.strip():
+        raise ContractError("run_id required")
+    if not fixture_only and not code_commit:
+        raise ContractError("code_commit required in production mode")
+    if code_commit and (len(code_commit) != 40 or any(c not in "0123456789abcdef" for c in code_commit.lower())):
+        raise ContractError("code_commit must be a full 40-character Git SHA")
+    nodes, edges, relation_map, counts = build_export(data, fixture_only=fixture_only)
+    if not nodes or not edges:
+        raise ContractError("R5 loader requires nonempty entity and edge arrays")
+    input_hashes = sorted({r["input_sha256"] for r in data["source_rows"]})
+    if input_hashes != [INPUT_SHA256]:
+        raise ContractError("source rows do not match the frozen ten-company input_sha256")
+    if output_dir.exists() and any(output_dir.iterdir()):
+        raise ContractError("output generation directory is not empty")
+    output_dir.mkdir(parents=True, exist_ok=True)
+    artifacts = {"entities_v3.json": nodes, "edges_v3.json": edges, "_bucket_map.json": relation_map}
+    for name, content in artifacts.items():
+        (output_dir / name).write_text(json.dumps(content, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    for name, values in (("entity2id.txt", sorted(n["canonical_id"] for n in nodes)),
+                         ("relation2id.txt", sorted(relation_map))):
+        (output_dir / name).write_text(str(len(values)) + "\n" + "".join(f"{value}\t{i}\n" for i, value in enumerate(values)), encoding="utf-8")
+    (output_dir / "triples_no_selfloop.txt").write_text(
+        "".join(f"{e['subject_canonical_id']}\t{e['predicate']}\t{e['object_canonical_id']}\n" for e in edges), encoding="utf-8")
+    hashes = {name: _sha256(output_dir / name) for name in OUTPUTS if name != "manifest.json"}
+    manifest = {"run_id": run_id, "parent_run_id": None, "input_sha256": input_hashes[0],
+                "code_commit": code_commit, "contract_version": CONTRACT_VERSION,
+                "kb_versions": sorted({p["version"] for p in data["fixture_predicate_kb" if fixture_only else "predicate_kb"] if p["predicate_id"] in relation_map}),
+                "model_id": None, "model_digest": None, "prompt_sha256": None, "config_sha256": None,
+                "tokenizer_id": None, "output_root": str(output_dir.resolve()),
+                "created_at": datetime.now(timezone.utc).isoformat(),
+                "article_counts": None, "call_counts": None, "raw_counts": None,
+                "fact_status_counts": counts["fact_status_counts"],
+                "graph_counts": {"nodes": counts["graph_nodes"], "edges": counts["graph_edges"],
+                                 "enterprise_denominator_nodes": counts["enterprise_denominator_nodes"],
+                                 "third_party_nodes": counts["third_party_nodes"]},
+                "r5_counts": {"positive_edges": counts["r5_positive_edges"], "entity_vocab": counts["graph_nodes"],
+                              "relation_vocab": counts["relations"]},
+                "conservation": counts, "artifact_sha256": hashes,
+                "exclusion_reasons": {"review": counts["fact_status_counts"].get("review", 0),
+                                      "noise": counts["fact_status_counts"].get("noise", 0)},
+                "missing_reason": {"model_id": "adapter_does_not_call_model", "tokenizer_id": "adapter_does_not_tokenize",
+                                   "article_counts": "not_supplied_to_adapter", "call_counts": "not_supplied_to_adapter",
+                                   "raw_counts": "not_supplied_to_adapter",
+                                   **({"code_commit": "fixture_only"} if code_commit is None else {})},
+                "fixture_only": fixture_only}
+    (output_dir / "manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    return manifest
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--fixture", type=Path, help="P1 synthetic fixture JSON (test only)")
+    for section in SECTIONS:
+        parser.add_argument("--" + section.replace("_", "-"), type=Path)
+    parser.add_argument("--output-dir", type=Path, required=True)
+    parser.add_argument("--run-id", required=True)
+    parser.add_argument("--code-commit")
+    args = parser.parse_args()
+    if args.fixture:
+        if any(getattr(args, section) for section in SECTIONS):
+            parser.error("--fixture cannot be mixed with JSONL inputs")
+        data = json.loads(args.fixture.read_text(encoding="utf-8"), object_pairs_hook=_json_no_duplicates)
+        if not data.get("fixture_only"):
+            parser.error("fixture marker required")
+    else:
+        if any(getattr(args, section) is None for section in SECTIONS):
+            parser.error("all P1 JSONL inputs are required")
+        data = {section: read_jsonl(getattr(args, section)) for section in SECTIONS}
+        data["contract_version"] = CONTRACT_VERSION
+        data["fixture_only"] = False
+    manifest = write_export(data, args.output_dir, run_id=args.run_id,
+                            fixture_only=bool(args.fixture), code_commit=args.code_commit)
+    print(json.dumps({"r5_counts": manifest["r5_counts"], "output_root": manifest["output_root"]}, ensure_ascii=False))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
