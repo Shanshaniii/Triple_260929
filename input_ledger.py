@@ -1,0 +1,158 @@
+"""Versioned, conservative P2 input qualifications and ledger validation."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from typing import Callable
+
+from source_anchor import stable_id
+
+POLICY_VERSION = "p2-input-policy-v2"
+PLACEHOLDER_MARKER = "【结构化占位正文】"
+STATUSES = frozenset({"extractable", "duplicate", "skipped", "review_input"})
+
+# Each of these is a complete body, not a substring test on a news article.
+_COMPLETE_TEMPLATE = frozenset({"修改于", "阅读原文", "点击阅读原文", "END\n阅读原文"})
+
+# Individually cited cases from this frozen input, not a keyword classifier.
+# CA-001/002 were expressly found irrelevant in B01 and the total-control
+# pending-standards note. CA-005 is still awaiting the user's boundary ruling.
+_AUDITED_CASES = {
+    "src:f503c6c2e9129de2051ead563640102fdc6e8c1d484c1ff80fe0cfb8ea762b0c":
+        ("skipped", "B01_CA-001_obviously_unrelated"),
+    "src:d02a12b9f1ab040917b776e418d5ce9535d64a2043d5c114033a72a66338f2d3":
+        ("skipped", "B01_CA-002_obviously_unrelated"),
+    "src:156492cc54fdd6b65bc7f8267afcbe03154f4662f0b43eae048c318a921fbb07":
+        ("review_input", "B01_CA-005_A1A2_boundary_pending"),
+}
+
+
+@dataclass(frozen=True)
+class Qualification:
+    status: str
+    reason_code: str
+    evidence_span: dict | None = None
+
+
+# A1/A2 may install an approved, versioned rule later. It must return None
+# for uncertain/company-background articles; no keyword-only semantic verdict.
+RelevanceRule = Callable[[str, str, str], Qualification | None]
+
+
+@dataclass(frozen=True)
+class InputPolicy:
+    version: str = POLICY_VERSION
+    relevance_rule: RelevanceRule | None = None
+
+    def __post_init__(self) -> None:
+        if self.relevance_rule is not None and self.version == POLICY_VERSION:
+            raise ValueError("custom relevance rule requires a new policy version")
+
+    def classify(self, body: str, title: str, company: str,
+                 source_row_id: str | None = None) -> Qualification:
+        if not body.strip():
+            return Qualification("skipped", "empty_body")
+        pos = body.find(PLACEHOLDER_MARKER)
+        if pos >= 0:
+            return Qualification("skipped", "structured_placeholder",
+                                 {"start": pos, "end": pos + len(PLACEHOLDER_MARKER),
+                                  "text": PLACEHOLDER_MARKER})
+        compact = body.strip()
+        if compact in _COMPLETE_TEMPLATE:
+            start = body.index(compact)
+            return Qualification("skipped", "complete_navigation_template",
+                                 {"start": start, "end": start + len(compact),
+                                 "text": compact})
+        if source_row_id in _AUDITED_CASES:
+            status, reason = _AUDITED_CASES[source_row_id]
+            return Qualification(status, reason,
+                                 {"start": 0, "end": len(body), "text": body})
+        if self.relevance_rule:
+            verdict = self.relevance_rule(body, title, company)
+            if verdict is not None:
+                if verdict.status not in {"skipped", "review_input", "extractable"}:
+                    raise ValueError("relevance rule returned invalid status")
+                if verdict.status == "skipped" and not verdict.evidence_span:
+                    raise ValueError("skipped relevance decision requires evidence_span")
+                return verdict
+        # A short fragment without sentence punctuation needs human judgment.
+        # Length by itself never proves irrelevance.
+        if len(compact) < 30 and not any(x in compact for x in "。！？；!?;"):
+            return Qualification("review_input", "short_fragment_boundary_pending")
+        return Qualification("extractable", "no_exclusion_evidence")
+
+
+def qualification_record(source_row_id: str, article_id: str | None,
+                         primary_source_row_id: str | None, verdict: Qualification,
+                         policy_version: str, run_id: str) -> tuple[dict, dict]:
+    if verdict.status not in STATUSES:
+        raise ValueError("invalid qualification status")
+    if verdict.status == "duplicate" and not primary_source_row_id:
+        raise ValueError("duplicate without primary source")
+    decision_id = stable_id("dec", source_row_id, article_id,
+                            verdict.status, verdict.reason_code, policy_version)
+    record = {
+        "source_row_id": source_row_id,
+        "article_id": article_id,
+        "status": verdict.status,
+        "reason_code": verdict.reason_code,
+        "evidence_span": verdict.evidence_span,
+        "policy_version": policy_version,
+        "decision_id": decision_id,
+        "primary_source_row_id": primary_source_row_id,
+        "run_id": run_id,
+        "contract_version": "P1-v1",
+        "source_event_key": source_row_id,
+    }
+    event = {
+        "decision_id": decision_id, "target_kind": "source_row",
+        "target_id": source_row_id, "stage": "article_qualification",
+        "before": None, "after": {"status": verdict.status,
+                                   "reason_code": verdict.reason_code},
+        "candidate_ids": [], "evidence_ids": [], "method": "versioned_rule",
+        "rule_id": verdict.reason_code, "kb_version": None,
+        "reviewer": "p2-input-policy", "decided_at": None,
+        "status": "active", "supersedes": None,
+        "missing_reason": {"decided_at": "deterministic_prepare_has_no_event_time",
+                           "kb_version": "no_semantic_kb_used"},
+        "reason_code": verdict.reason_code,
+        "run_id": run_id, "contract_version": "P1-v1",
+        "source_event_key": source_row_id,
+    }
+    return record, event
+
+
+def assert_input_conservation(source_rows: list[dict], articles: list[dict],
+                              qualifications: list[dict], bodies: dict[str, str],
+                              sentences: list[dict]) -> None:
+    if len(source_rows) != len(qualifications):
+        raise ValueError("source row/qualification conservation failed")
+    source_ids = [r["source_row_id"] for r in source_rows]
+    if len(set(source_ids)) != len(source_ids):
+        raise ValueError("duplicate source_row_id")
+    if set(source_ids) != {q["source_row_id"] for q in qualifications}:
+        raise ValueError("qualification source row mismatch")
+    article_by_id = {a["article_id"]: a for a in articles}
+    if len(article_by_id) != len(articles):
+        raise ValueError("duplicate article_id")
+    for q in qualifications:
+        if q["status"] not in STATUSES:
+            raise ValueError("invalid qualification state")
+        article = article_by_id.get(q["article_id"])
+        if q["article_id"] is not None and article is None:
+            raise ValueError("dangling article reference")
+        if q["status"] == "duplicate":
+            if not article or q["primary_source_row_id"] != article["primary_source_row_id"]:
+                raise ValueError("invalid duplicate primary")
+            if q["source_row_id"] == q["primary_source_row_id"]:
+                raise ValueError("primary marked duplicate")
+        if q["status"] == "skipped" and not q["reason_code"]:
+            raise ValueError("unexplained skip")
+        span = q["evidence_span"]
+        if span and bodies[q["source_row_id"]][span["start"]:span["end"]] != span["text"]:
+            raise ValueError("qualification evidence does not match source")
+    for sentence in sentences:
+        article = article_by_id[sentence["article_id"]]
+        body = bodies[article["primary_source_row_id"]]
+        if body[sentence["start"]:sentence["end"]] != sentence["text"]:
+            raise ValueError("sentence span does not match raw source")
