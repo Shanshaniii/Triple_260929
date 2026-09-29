@@ -193,8 +193,16 @@ def run_company(csv_path: Path, out_dir: Path, config: Path,
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--input", required=True, type=Path, help="源 CSV/XLSX 或其目录")
+    parser.add_argument("--input", type=Path, help="源 CSV/XLSX 或其目录")
     parser.add_argument("--output-root", type=Path, default=ROOT / "runs")
+    parser.add_argument("--p1-v1-2", action="store_true",
+                        help="显式启用 P1-v1.2 同代入口；旧路径不自动升版")
+    parser.add_argument("--fixture-trace", type=Path,
+                        help="仅 v1.2 无模型合成闭环；输入为 P1 合同 trace")
+    parser.add_argument("--prior-generation", type=Path,
+                        help="正式 v1.2 prepare 的前代只读目录，用于逐条 ID 迁移")
+    parser.add_argument("--h04-cases", type=Path,
+                        help="可选 H04 旧记录号和源跨度桥接输入")
     parser.add_argument("--config", type=Path, default=ROOT / "configs" / "llm_endpoint.yaml")
     parser.add_argument("--company", action="append", help="限定公司，可重复指定")
     parser.add_argument("--limit-articles", type=int, help="每公司分层抽取至多 N 篇可抽取正文")
@@ -203,6 +211,31 @@ def main() -> int:
     parser.add_argument("--judge-disambiguation", action="store_true",
                         help="对候选执行 L3 上下文模型复判；建议仅试跑使用")
     args = parser.parse_args()
+    if args.p1_v1_2:
+        from v1_2_integration import _project_output, run_fixture, validate_prepared
+        out_root = _project_output(args.output_root)
+        if args.fixture_trace:
+            if args.input or args.prior_generation or not args.prepare_only:
+                parser.error("v1.2 fixture requires --prepare-only and no real input/prior generation")
+            report = run_fixture(args.fixture_trace.resolve(), out_root)
+            print(json.dumps(report, ensure_ascii=False))
+            return 0
+        if args.input is None or not args.prepare_only or args.prior_generation is None:
+            parser.error("v1.2 real mode currently requires --input, --prior-generation, --prepare-only; no model call")
+        if not args.input.is_file():
+            parser.error("v1.2 real prepare needs the single frozen source CSV")
+        if args.limit_articles or args.company or args.encoder_model or args.judge_disambiguation:
+            parser.error("v1.2 prepare uses full source rows; sampling occurs after qualification")
+        paths = [args.input.resolve()]
+        report = prepare(paths, out_root, prior_generation=args.prior_generation,
+                         h04_cases=args.h04_cases)
+        report["i1_prepare_audit"] = validate_prepared(out_root)
+        print(json.dumps(report, ensure_ascii=False))
+        return 0
+    if args.fixture_trace or args.prior_generation or args.h04_cases:
+        parser.error("v1.2 options require --p1-v1-2")
+    if args.input is None:
+        parser.error("--input is required for legacy pipeline")
     if args.limit_articles is not None and args.limit_articles < 1:
         parser.error("--limit-articles 必须大于 0")
     paths = sorted(p for p in args.input.iterdir() if p.suffix.lower() in SOURCE_SUFFIXES

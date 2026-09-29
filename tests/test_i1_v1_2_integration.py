@@ -1,0 +1,115 @@
+"""I1 same-generation boundaries and immutable raw lineage negative cases."""
+
+from __future__ import annotations
+
+import copy
+import json
+import tempfile
+import unittest
+from pathlib import Path
+
+from raw_trace_v1_2 import RawLedger, read_jsonl
+from v1_2_integration import inverse_provenance, validate_prepared
+
+ROOT = Path(__file__).resolve().parents[1]
+PROJECT = ROOT.parent
+FIXTURE = ROOT / "contracts" / "fixtures" / "trace_v1_2.json"
+
+
+class RawTraceTests(unittest.TestCase):
+    def setUp(self):
+        (PROJECT / "work").mkdir(exist_ok=True)
+        self.tmp = tempfile.TemporaryDirectory(dir=PROJECT / "work")
+        self.addCleanup(self.tmp.cleanup)
+        data = json.loads(FIXTURE.read_text(encoding="utf-8"))
+        self.meta = {k: data[k] for k in ("run_id", "contract_version", "input_sha256",
+                                         "code_commit", "kb_versions", "fixture_only",
+                                         "fixture_namespace")}
+        self.ledger = RawLedger(Path(self.tmp.name), self.meta)
+
+    def test_call_raw_parse_idempotence_zero_or_many(self):
+        call = self.ledger.call(article_id="art:test", window_sentence_ids=["sent:a"],
+                                request=b"hello", attempt=1, model_id="synthetic-no-model")
+        self.assertEqual(call, self.ledger.call(
+            article_id="art:test", window_sentence_ids=["sent:a"],
+            request=b"hello", attempt=1, model_id="synthetic-no-model"))
+        response = self.ledger.response(call_id=call["call_id"], raw_bytes=b'{"triples":[]}',
+                                        encoding="utf-8", received_at="2026-09-29T00:00:00Z")
+        parse, triples = self.ledger.parse(raw_response_id=response["raw_response_id"],
+                                           parser_id="json", parser_version="1",
+                                           parser_config={}, attempt_ordinal=1,
+                                           parsed={"triples": []})
+        self.assertEqual([], triples)
+        self.assertEqual(0, self.ledger.validate()["raw_extractions"])
+        self.assertEqual(parse, self.ledger.parse(
+            raw_response_id=response["raw_response_id"], parser_id="json",
+            parser_version="1", parser_config={}, attempt_ordinal=1,
+            parsed={"triples": []})[0])
+        _, two = self.ledger.parse(raw_response_id=response["raw_response_id"],
+                                   parser_id="json", parser_version="2",
+                                   parser_config={}, attempt_ordinal=1,
+                                   parsed={"triples": [{"head": "甲", "tail": "乙",
+                                                        "predicate": "合作"},
+                                                       {"head": "甲", "tail": "乙",
+                                                        "predicate": "合作"}]})
+        self.assertEqual(2, len(two))
+        self.assertNotEqual(two[0]["raw_triple_id"], two[1]["raw_triple_id"])
+        self.assertIsNone(two[0]["raw_head_type"])
+        self.assertEqual(2, self.ledger.validate()["raw_extractions"])
+        self.assertEqual(2, RawLedger(Path(self.tmp.name), self.meta).validate()["raw_extractions"])
+
+    def test_conflicting_retry_and_raw_tamper_fail(self):
+        call = self.ledger.call(article_id="art:test", window_sentence_ids=[],
+                                request=b"hello", attempt=1, model_id="synthetic-no-model")
+        with self.assertRaises(ValueError):
+            self.ledger.call(article_id="art:test", window_sentence_ids=[],
+                             request=b"hello", attempt=1, model_id="different")
+        response = self.ledger.response(call_id=call["call_id"], raw_bytes=b"invalid",
+                                        encoding="utf-8", received_at="2026-09-29T00:00:00Z")
+        with self.assertRaises(ValueError):
+            self.ledger.response(call_id=call["call_id"], raw_bytes=b"different",
+                                 encoding="utf-8", received_at="2026-09-29T00:00:00Z")
+        self.ledger.parse(raw_response_id=response["raw_response_id"], parser_id="json",
+                          parser_version="1", parser_config={}, attempt_ordinal=1,
+                          parsed=None, error_code="invalid_json")
+        (Path(self.tmp.name) / response["raw_bytes_ref"]).write_bytes(b"altered")
+        with self.assertRaisesRegex(ValueError, "bytes changed"):
+            self.ledger.validate()
+
+    def test_parse_conflict_and_missing_generation(self):
+        call = self.ledger.call(article_id="art:test", window_sentence_ids=[],
+                                request=b"hello", attempt=1, model_id="synthetic-no-model")
+        response = self.ledger.response(call_id=call["call_id"], raw_bytes=b"{}",
+                                        encoding="utf-8", received_at="2026-09-29T00:00:00Z")
+        self.ledger.parse(raw_response_id=response["raw_response_id"], parser_id="json",
+                          parser_version="1", parser_config={}, attempt_ordinal=1,
+                          parsed={"triples": []})
+        with self.assertRaises(ValueError):
+            self.ledger.parse(raw_response_id=response["raw_response_id"], parser_id="json",
+                              parser_version="1", parser_config={"changed": True},
+                              attempt_ordinal=1, parsed={"triples": []})
+        with self.assertRaises(ValueError):
+            RawLedger(Path(self.tmp.name), {**self.meta, "run_id": "synthetic-other"})
+
+
+class AssemblyTests(unittest.TestCase):
+    def test_fixture_inverse_and_wrong_bridge(self):
+        data = json.loads(FIXTURE.read_text(encoding="utf-8"))
+        result = inverse_provenance(data)
+        self.assertEqual(len(data["r5_export"]), len(result["r5_row_to_sources"]))
+        wrong = copy.deepcopy(data)
+        wrong["r5_row_ledger"][0]["provenance_paths"][0]["source_row_id"] = "src:wrong"
+        with self.assertRaises((KeyError, ValueError)):
+            inverse_provenance(wrong)
+
+    def test_existing_p2_prepare_is_read_only_valid(self):
+        prepared = PROJECT / "work" / "p2_input_20260929" / "prepare_v1_2"
+        if not prepared.exists():
+            self.skipTest("existing P2 audited generation not available")
+        result = validate_prepared(prepared)
+        self.assertEqual(4132, result["source_rows"])
+        self.assertEqual(4132, result["corp_observations"])
+
+
+if __name__ == "__main__":
+    unittest.main()
