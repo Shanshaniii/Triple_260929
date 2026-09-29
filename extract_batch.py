@@ -26,7 +26,9 @@ from json_repair import loads_repaired, is_json_balanced
 from quality_rules import article_key, locate_evidence, paragraph_for_evidence, stable_url
 from disambiguation import lexical_normalize
 from predicate_schema import PREDICATES
-from source_anchor import body_sha256, exact_mention, split_source_sentences, stable_id
+from contracts.v1_2_identity import CONTRACT, stable_id as contract_id
+from prepare_input import FROZEN_INPUT_SHA256, REAL_NAMESPACE
+from source_anchor import body_sha256, exact_mention, split_source_sentences
 
 # ---------------------------------------------------------------------------
 # 路径常量（46 号 A1 / C2 / D1）
@@ -192,6 +194,10 @@ class NewsRow:
     qualification_status: str = ""
     qualification_decision_id: str = ""
     run_id: str = ""
+    namespace: str = ""
+    input_sha256: str = ""
+    decision_cutoff_seq: int | None = None
+    fixture_only: bool = False
 
     @property
     def is_empty_body(self) -> bool:
@@ -225,9 +231,28 @@ def read_company_csv(csv_path: str) -> List[NewsRow]:
             declared_hash = (rec.get("_body_sha256") or "").strip()
             if declared_hash and declared_hash != body_sha256(body):
                 raise ValueError(f"prepared body hash mismatch: {i}")
+            namespace = (rec.get("_namespace") or "").strip()
+            input_sha256 = (rec.get("_input_sha256") or "").strip()
+            source_input_sha256 = (rec.get("_source_input_sha256") or "").strip()
+            source_row_number = (rec.get("_original_row") or "").strip()
+            code_commit = (rec.get("_code_commit") or "").strip()
+            kb_versions = (rec.get("_kb_versions") or "").strip()
+            cutoff_text = (rec.get("_decision_cutoff_seq") or "").strip()
+            fixture_text = (rec.get("_fixture_only") or "").strip()
             if qualification_status and (
-                not declared_hash or (rec.get("_article_id") or "").strip()
-                != stable_id("art", declared_hash)
+                not declared_hash or not namespace
+                or (rec.get("_contract_version") or "").strip() != CONTRACT
+                or (rec.get("_article_id") or "").strip()
+                != contract_id("article", namespace, declared_hash)
+                or not input_sha256 or not cutoff_text.isdecimal()
+                or int(cutoff_text) < 1
+                or fixture_text not in {"true", "false"}
+                or not source_input_sha256 or not source_row_number.isdecimal()
+                or int(source_row_number) < 1
+                or (rec.get("_source_row_id") or "").strip() != contract_id(
+                    "source_row", namespace, source_input_sha256,
+                    int(source_row_number))
+                or not code_commit or kb_versions != "{}"
             ):
                 raise ValueError(f"prepared article identity mismatch: {i}")
             key = article_key(link, body)
@@ -260,6 +285,10 @@ def read_company_csv(csv_path: str) -> List[NewsRow]:
                 qualification_status=qualification_status,
                 qualification_decision_id=(rec.get("_qualification_decision_id") or "").strip(),
                 run_id=(rec.get("_run_id") or "").strip(),
+                namespace=namespace,
+                input_sha256=input_sha256,
+                decision_cutoff_seq=int(cutoff_text) if cutoff_text.isdecimal() else None,
+                fixture_only=fixture_text == "true",
             ))
             seen_articles.setdefault(article_id, news_id)
         for row in rows:
@@ -267,7 +296,7 @@ def read_company_csv(csv_path: str) -> List[NewsRow]:
     return rows
 
 
-def source_mentions(row: NewsRow, raw_extraction_id: str,
+def source_mentions(row: NewsRow, raw_triple_id: str,
                     raw_name: str, endpoint_role: str,
                     occurrence_ordinal: int | None = None,
                     raw_type: str | None = None,
@@ -276,7 +305,7 @@ def source_mentions(row: NewsRow, raw_extraction_id: str,
                     allowed_span: tuple[int, int] | None = None) -> dict:
     """P2 mention anchor. Pass the extraction's evidence sentence or source span."""
     sentences = split_source_sentences(row.article_id, row.body)
-    return exact_mention(row.body, sentences, raw_extraction_id,
+    return exact_mention(row.body, sentences, raw_triple_id,
                          row.article_id, raw_name, endpoint_role,
                          occurrence_ordinal, raw_type, parsed_type,
                          sentence_id=sentence_id, allowed_span=allowed_span)
@@ -1514,7 +1543,10 @@ def main(argv=None) -> int:
     # The CLI used by run_pipeline may call a model only on P2-qualified rows.
     # The programmatic legacy fixture path is retained for read-only replay tests.
     if any(row.qualification_status != "extractable" or not row.source_row_id
-           or not row.qualification_decision_id or not row.run_id for row in rows):
+           or not row.qualification_decision_id or not row.run_id
+           or row.namespace != REAL_NAMESPACE
+           or row.input_sha256 != FROZEN_INPUT_SHA256
+           or row.decision_cutoff_seq is None or row.fixture_only for row in rows):
         print("[P2] model extraction requires a qualified prepare_input generation",
               file=sys.stderr)
         return 5

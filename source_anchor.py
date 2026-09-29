@@ -6,16 +6,19 @@ import hashlib
 import json
 from typing import Any
 
+from contracts.v1_2_identity import VERSION, sha256_text, stable_id as contract_id
+
 BOUNDARY_VERSION = "p2-codepoint-boundary-v1"
-ID_VERSION = "p2-id-v1"
-MENTION_ANCHOR_VERSION = "p2-mention-anchor-v4"
+ID_VERSION = VERSION
+LEGACY_ID_VERSION = "p2-id-v1"
+MENTION_ANCHOR_VERSION = "p2-mention-anchor-v5"
 _END = set("。！？；!?;")
 _IDS: dict[str, str] = {}
 
 
 def stable_id(prefix: str, *parts: Any) -> str:
-    """Typed SHA256 over a versioned, unambiguous UTF-8 serialization."""
-    payload = json.dumps([ID_VERSION, prefix, *parts], ensure_ascii=False,
+    """Read-only P2-v1 ID encoder, retained solely for migration."""
+    payload = json.dumps([LEGACY_ID_VERSION, prefix, *parts], ensure_ascii=False,
                          separators=(",", ":"))
     result = f"{prefix}:{hashlib.sha256(payload.encode('utf-8')).hexdigest()}"
     prior = _IDS.setdefault(result, payload)
@@ -25,7 +28,7 @@ def stable_id(prefix: str, *parts: Any) -> str:
 
 
 def body_sha256(body: str) -> str:
-    return hashlib.sha256(body.encode("utf-8")).hexdigest()
+    return sha256_text(body)
 
 
 def split_source_sentences(article_id: str, body: str) -> list[dict]:
@@ -69,7 +72,7 @@ def split_source_sentences(article_id: str, body: str) -> list[dict]:
 def _sentence(article_id: str, paragraph_index: int, sentence_index: int,
               start: int, end: int, body: str) -> dict:
     return {
-        "sentence_id": stable_id("sent", article_id, BOUNDARY_VERSION, start, end),
+        "sentence_id": contract_id("sentence", article_id, BOUNDARY_VERSION, start, end),
         "article_id": article_id,
         "paragraph_index": paragraph_index,
         "sentence_index": sentence_index,
@@ -80,9 +83,9 @@ def _sentence(article_id: str, paragraph_index: int, sentence_index: int,
     }
 
 
-def exact_mention(body: str, sentences: list[dict], raw_extraction_id: str,
+def exact_mention(body: str, sentences: list[dict], raw_triple_id: str,
                   article_id: str, raw_name: str, endpoint_role: str,
-                  occurrence_ordinal: int | None = None,
+                  raw_endpoint_ordinal: int | None = None,
                   raw_type: str | None = None,
                   parsed_type: str | None = None,
                   *, sentence_id: str | None = None,
@@ -95,7 +98,9 @@ def exact_mention(body: str, sentences: list[dict], raw_extraction_id: str,
     """
     if endpoint_role not in {"head", "tail", "entity"}:
         raise ValueError("invalid endpoint_role")
-    if occurrence_ordinal is not None and occurrence_ordinal < 0:
+    if not raw_triple_id.startswith("triple:"):
+        raise ValueError("v1.2 mention requires raw_triple_id")
+    if raw_endpoint_ordinal is not None and raw_endpoint_ordinal < 0:
         raise ValueError("negative occurrence_ordinal")
     scope_start, scope_end = 0, len(body)
     if allowed_span is not None:
@@ -126,27 +131,27 @@ def exact_mention(body: str, sentences: list[dict], raw_extraction_id: str,
         reason = "no_exact_match_in_scope"
     elif not scoped and len(matches) > 1:
         reason = "ambiguous_without_source_scope"
-    elif len(matches) > 1 and occurrence_ordinal is None:
+    elif len(matches) > 1 and raw_endpoint_ordinal is None:
         reason = "ambiguous_within_source_scope"
-    elif occurrence_ordinal is not None and occurrence_ordinal >= len(matches):
+    elif raw_endpoint_ordinal is not None and raw_endpoint_ordinal >= len(matches):
         reason = "occurrence_ordinal_out_of_scope"
-    hit = None if reason else matches[occurrence_ordinal or 0]
+    hit = None if reason else matches[raw_endpoint_ordinal or 0]
     start, end = hit if hit else (None, None)
     resolved_sentence_id = (next((s["sentence_id"] for s in sentences
                                   if s["article_id"] == article_id
                                   and s["start"] <= start and end <= s["end"]), None)
                             if hit else None)
     resolved_ordinal = (None if hit is None else
-                        (occurrence_ordinal if occurrence_ordinal is not None else 0))
-    mention_id = stable_id("men", MENTION_ANCHOR_VERSION, article_id, start, end,
-                           raw_extraction_id, endpoint_role, resolved_ordinal)
+                        (raw_endpoint_ordinal if raw_endpoint_ordinal is not None else 0))
+    mention_id = contract_id("mention", article_id, raw_triple_id, endpoint_role,
+                             resolved_ordinal, start, end)
     return {
-        "mention_id": mention_id, "raw_extraction_id": raw_extraction_id,
+        "mention_id": mention_id, "raw_triple_id": raw_triple_id,
         "article_id": article_id, "sentence_id": resolved_sentence_id,
         "start": start, "end": end,
         "surface": body[start:end] if start is not None else None,
         "endpoint_role": endpoint_role, "occurrence_ordinal": resolved_ordinal,
-        "requested_occurrence_ordinal": occurrence_ordinal,
+        "raw_endpoint_ordinal": raw_endpoint_ordinal,
         "raw_name": raw_name, "raw_type": raw_type, "parsed_type": parsed_type,
         "source_anchor_status": "exact" if start is not None else "unresolved",
         "source_anchor_reason": reason,
