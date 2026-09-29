@@ -26,6 +26,7 @@ from json_repair import loads_repaired, is_json_balanced
 from quality_rules import article_key, locate_evidence, paragraph_for_evidence, stable_url
 from disambiguation import lexical_normalize
 from predicate_schema import PREDICATES
+from source_anchor import body_sha256, exact_mention, split_source_sentences, stable_id
 
 # ---------------------------------------------------------------------------
 # 路径常量（46 号 A1 / C2 / D1）
@@ -187,6 +188,10 @@ class NewsRow:
     source: str = ""
     source_aliases: Tuple[str, ...] = ()
     duplicate_of: str = ""
+    source_row_id: str = ""
+    qualification_status: str = ""
+    qualification_decision_id: str = ""
+    run_id: str = ""
 
     @property
     def is_empty_body(self) -> bool:
@@ -213,7 +218,18 @@ def read_company_csv(csv_path: str) -> List[NewsRow]:
         for i, rec in enumerate(reader, start=1):
             company = (rec.get("公司名称") or company_guess).strip()
             link = (rec.get("新闻链接") or "").strip()
-            body = (rec.get("新闻正文") or "").strip()
+            body = rec.get("新闻正文") or ""  # P2: Unicode offsets need untouched source
+            qualification_status = (rec.get("_qualification_status") or "").strip()
+            if "_qualification_status" in cols and qualification_status != "extractable":
+                raise ValueError(f"non-extractable row in prepared CSV: {i}")
+            declared_hash = (rec.get("_body_sha256") or "").strip()
+            if declared_hash and declared_hash != body_sha256(body):
+                raise ValueError(f"prepared body hash mismatch: {i}")
+            if qualification_status and (
+                not declared_hash or (rec.get("_article_id") or "").strip()
+                != stable_id("art", declared_hash)
+            ):
+                raise ValueError(f"prepared article identity mismatch: {i}")
             key = article_key(link, body)
             news_id = (rec.get("_news_id") or "").strip() or make_news_id(company, i)
             article_id = (rec.get("_article_id") or "").strip() or key
@@ -240,11 +256,27 @@ def read_company_csv(csv_path: str) -> List[NewsRow]:
                 article_id=article_id,
                 source=source,
                 duplicate_of=seen_articles.get(article_id, ""),
+                source_row_id=(rec.get("_source_row_id") or "").strip(),
+                qualification_status=qualification_status,
+                qualification_decision_id=(rec.get("_qualification_decision_id") or "").strip(),
+                run_id=(rec.get("_run_id") or "").strip(),
             ))
             seen_articles.setdefault(article_id, news_id)
         for row in rows:
             row.source_aliases = tuple(sorted(source_by_article[row.article_id]))
     return rows
+
+
+def source_mentions(row: NewsRow, raw_extraction_id: str,
+                    raw_name: str, endpoint_role: str,
+                    occurrence_ordinal: int = 0,
+                    raw_type: str | None = None,
+                    parsed_type: str | None = None) -> dict:
+    """P2 mention anchor; canonical/identity IDs never enter its stable ID."""
+    sentences = split_source_sentences(row.article_id, row.body)
+    return exact_mention(row.body, sentences, raw_extraction_id,
+                         row.article_id, raw_name, endpoint_role,
+                         occurrence_ordinal, raw_type, parsed_type)
 
 
 # ---------------------------------------------------------------------------
@@ -1475,6 +1507,14 @@ def main(argv=None) -> int:
         print(build_extract_prompt(rows[0])[:2000])
         print(f"\n[dry-run] company={company} industry={industry} batch={bno} rows={len(rows)}")
         return 0
+
+    # The CLI used by run_pipeline may call a model only on P2-qualified rows.
+    # The programmatic legacy fixture path is retained for read-only replay tests.
+    if any(row.qualification_status != "extractable" or not row.source_row_id
+           or not row.qualification_decision_id or not row.run_id for row in rows):
+        print("[P2] model extraction requires a qualified prepare_input generation",
+              file=sys.stderr)
+        return 5
 
     if args.out_dir:
         out_dir = args.out_dir
