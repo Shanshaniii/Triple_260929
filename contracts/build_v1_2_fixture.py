@@ -170,11 +170,15 @@ def build():
             end = start + len(surface)
             ordinal, sid, status = 0, sentence["sentence_id"], "exact"
         mid = stable_id("mention", aid, tid, role, ordinal, start, end)
+        parsed_type = ("未知" if unresolved else "指标" if surface == "营收" else
+                       "企业主体" if surface.endswith("公司") else "未知")
         record("mentions", mention_id=mid, article_id=aid, raw_triple_id=tid,
                sentence_id=sid, start=start, end=end, surface=surface if not unresolved else None,
                endpoint_role=role, occurrence_ordinal=ordinal, raw_endpoint_ordinal=0,
-               raw_name=surface, raw_type=None, parsed_type="未知" if unresolved else
-               ("企业主体" if surface.endswith("公司") else "未知"),
+               raw_name=surface, raw_type=None, parsed_type=parsed_type,
+               final_type=parsed_type,
+               type_reason_code="synthetic_type_unresolved" if parsed_type == "未知" else
+                                "synthetic_type_reviewed",
                source_anchor_status=status)
         return mid
 
@@ -192,8 +196,8 @@ def build():
                       "synthetic-corp-A", "synthetic-approved-A")
     ent_b_key = stable_id("external_key", SYNTHETIC_NAMESPACE, "synthetic-B")
     ent_b = stable_id("canonical_third_party", SYNTHETIC_NAMESPACE, ent_b_key)
-    ent_revenue = stable_id("canonical_third_party", SYNTHETIC_NAMESPACE, "synthetic-metric-revenue")
-    ent_cloud = stable_id("canonical_unresolved", SYNTHETIC_NAMESPACE, a1, triple_ids1[2])
+    ent_revenue_key = stable_id("external_key", SYNTHETIC_NAMESPACE, "synthetic-metric-revenue")
+    ent_revenue = stable_id("canonical_third_party", SYNTHETIC_NAMESPACE, ent_revenue_key)
     pred_collab = stable_id("predicate", SYNTHETIC_NAMESPACE, "synthetic-collaboration")
     pred_revenue = stable_id("predicate", SYNTHETIC_NAMESPACE, "synthetic-revenue-level")
     for pid, name in ((pred_collab, "合作"), (pred_revenue, "达到")):
@@ -202,12 +206,22 @@ def build():
         record("fixture_predicate_kb", predicate_id=pid, canonical_name=name,
                review_status="fixture_approved", decision_id=did,
                version="fixture-v1.2", allowed_numeric_roles=["level"] if pid == pred_revenue else [])
-    record("external_identity_registry", external_identity_key=ent_b_key,
-           identity_kind="synthetic_third_party", canonical_id=ent_b,
-           review_status="fixture_approved", fixture_only=True,
-           fixture_namespace=SYNTHETIC_NAMESPACE)
-    decision("external_identity_key", ent_b_key, "identity_registry",
-             {"status": "approved", "canonical_id": ent_b}, "synthetic_external_key")
+    for external_key, canonical, kind, name, anchor_ids in (
+        (ent_b_key, ent_b, "synthetic_third_party", "乙公司", [evidences1[0]]),
+        (ent_revenue_key, ent_revenue, "synthetic_metric_indicator", "营收",
+         [evidences1[1], evidences2[0]]),
+    ):
+        did = decision("external_identity_key", external_key, "identity_registry",
+                       {"status": "approved", "canonical_id": canonical},
+                       "synthetic_external_key", evidence_ids=anchor_ids,
+                       origin_ref=external_key)
+        record("external_identity_registry", external_identity_key=external_key,
+               identity_kind=kind, canonical_id=canonical,
+               legal_identifier=None,
+               missing_reason="synthetic_fixture_no_legal_identifier",
+               normalized_name=name, evidence_ids=anchor_ids, decision_id=did,
+               supersedes=None, version="fixture-v1.2",
+               review_status="fixture_approved")
 
     def fact(aid, sentence, tid, ev_id, head_surface, tail_surface, predicate_surface,
              head_canonical, tail_canonical, predicate_id, status, value=None,
@@ -215,11 +229,20 @@ def build():
         body = BODY1 if aid == a1 else BODY2
         hmid = mention(aid, tid, "head", head_surface, sentence)
         tmid = mention(aid, tid, "tail", tail_surface, sentence)
+        tail_scope = "unresolved" if tail_canonical is None else "third_party"
+        if tail_canonical is None:
+            tail_canonical = stable_id("canonical_unresolved", SYNTHETIC_NAMESPACE, aid, tmid)
         for mid, canonical, scope in ((hmid, head_canonical, "enterprise"),
-                                      (tmid, tail_canonical, "third_party" if tail_canonical != ent_cloud else "unresolved")):
+                                      (tmid, tail_canonical, tail_scope)):
+            mention_row = next(m for m in data["mentions"] if m["mention_id"] == mid)
+            decision("mention", mid, "type", {
+                "final_type": mention_row["final_type"],
+                "type_reason_code": mention_row["type_reason_code"]},
+                "synthetic_type_review", evidence_ids=[ev_id], origin_ref=mid)
             decision("mention", mid, "identity", {"canonical_id": canonical,
                      "scope": scope, "corp_id": "synthetic-corp-A" if scope == "enterprise" else None,
-                     "external_identity_key": ent_b_key if canonical == ent_b else None},
+                     "external_identity_key": ent_b_key if canonical == ent_b else
+                                              ent_revenue_key if canonical == ent_revenue else None},
                      "synthetic_identity", evidence_ids=[ev_id], origin_ref=mid)
         oid = stable_id("fact_occurrence", aid, tid, hmid, tmid)
         pstart = body.index(predicate_surface, sentence["start"], sentence["end"])
@@ -269,7 +292,7 @@ def build():
                          "甲公司", "营收", "达到", ent_a, ent_revenue, pred_revenue,
                          "accepted", 13, numeric=True)
     planned, _ = fact(a1, s1[2], triple_ids1[2], evidences1[2],
-                      "甲公司", "云平台", "建设", ent_a, ent_cloud, None, "review", planned=True)
+                      "甲公司", "云平台", "建设", ent_a, None, None, "review", planned=True)
     rev15, head15 = fact(a2, s2[0], triple_id2, evidences2[0],
                          "甲公司", "营收", "达到", ent_a, ent_revenue, pred_revenue,
                          "accepted", 15, numeric=True)
@@ -332,7 +355,8 @@ def build():
     data["r5_relations"] = sorted({row[1] for row in triples})
     data["expected"] = {"source_rows": 3, "articles": 2, "model_calls": 3,
                         "raw_responses": 3, "parse_attempts": 3,
-                        "facts": 4, "graph_edges_before_revocation": 3,
+                        "facts": 4, "decision_events": len(data["decision_events"]),
+                        "graph_edges_before_revocation": 3,
                         "graph_edges_after_revocation": 2, "r5_rows": 2,
                         "enterprise_denominator_nodes": 1}
     validate(data)
