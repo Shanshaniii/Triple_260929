@@ -12,7 +12,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from extract_batch import main as extract_main, read_company_csv, source_mentions
 from input_ledger import InputPolicy
 from prepare_input import prepare
-from source_anchor import exact_mention, split_source_sentences
+from source_anchor import MENTION_ANCHOR_VERSION, exact_mention, split_source_sentences
 
 
 def read_jsonl(path: Path) -> list[dict]:
@@ -69,9 +69,13 @@ class P2InputTests(unittest.TestCase):
             prepared = read_company_csv(str(out / "甲公司.csv"))
             self.assertEqual(len(prepared), 1)
             self.assertEqual(prepared[0].body, body)
-            mention = source_mentions(prepared[0], "raw:one", "甲公司", "head", 1)
+            second_id = split_source_sentences(prepared[0].article_id, body)[2]["sentence_id"]
+            mention = source_mentions(prepared[0], "raw:one", "甲公司", "head",
+                                      sentence_id=second_id)
             self.assertEqual(body[mention["start"]:mention["end"]], "甲公司")
             self.assertEqual(mention["source_anchor_status"], "exact")
+            self.assertEqual(source_mentions(prepared[0], "raw:one", "甲公司", "head")
+                             ["source_anchor_status"], "unresolved")
             self.assertEqual(source_mentions(prepared[0], "raw:one", "不存在", "tail")
                              ["source_anchor_status"], "unresolved")
             self.assertEqual(extract_main(["--csv", str(src),
@@ -82,11 +86,45 @@ class P2InputTests(unittest.TestCase):
     def test_mention_id_ignores_canonical_identity(self):
         body = "甲🙂甲。"
         sentences = split_source_sentences("art:test", body)
-        a = exact_mention(body, sentences, "raw:test", "art:test", "甲", "head", 1)
+        sentence_id = sentences[0]["sentence_id"]
+        self.assertEqual(exact_mention(body, sentences, "raw:test", "art:test",
+                                       "甲", "head", sentence_id=sentence_id)
+                         ["source_anchor_status"], "unresolved")
+        a = exact_mention(body, sentences, "raw:test", "art:test", "甲", "head", 1,
+                          sentence_id=sentence_id)
         b = exact_mention(body, sentences, "raw:test", "art:test", "甲", "head", 1,
-                          raw_type="未知", parsed_type="企业主体")
+                          raw_type="未知", parsed_type="企业主体",
+                          sentence_id=sentence_id)
         self.assertEqual(a["mention_id"], b["mention_id"])
         self.assertEqual(body[a["start"]:a["end"]], "甲")
+
+    def test_repeated_name_requires_proven_source_scope(self):
+        body = "甲公司研发甲系统。甲公司部署乙系统。"
+        sentences = split_source_sentences("art:two", body)
+        second = sentences[1]
+        ambiguous = exact_mention(body, sentences, "raw:second", "art:two",
+                                  "甲公司", "head", 0)
+        self.assertEqual(ambiguous["source_anchor_status"], "unresolved")
+        self.assertIsNone(ambiguous["start"])
+        self.assertEqual(ambiguous["source_anchor_reason"],
+                         "ambiguous_without_source_scope")
+        anchored = exact_mention(body, sentences, "raw:second", "art:two",
+                                 "甲公司", "head", sentence_id=second["sentence_id"])
+        self.assertEqual(anchored["sentence_id"], second["sentence_id"])
+        self.assertEqual(anchored["source_anchor_version"], MENTION_ANCHOR_VERSION)
+        self.assertEqual(anchored["start"], second["start"])
+        self.assertEqual(body[anchored["start"]:anchored["end"]], "甲公司")
+        by_span = exact_mention(body, sentences, "raw:second", "art:two",
+                                "甲公司", "head",
+                                allowed_span=(second["start"], second["end"]))
+        self.assertEqual(by_span["mention_id"], anchored["mention_id"])
+        broad_span = exact_mention(body, sentences, "raw:second", "art:two",
+                                   "甲公司", "head", allowed_span=(0, len(body)))
+        self.assertEqual(broad_span["source_anchor_status"], "unresolved")
+        missing = exact_mention(body, sentences, "raw:second", "art:two",
+                                "甲系统", "tail", sentence_id=second["sentence_id"])
+        self.assertEqual(missing["source_anchor_status"], "unresolved")
+        self.assertEqual(missing["source_anchor_reason"], "no_exact_match_in_scope")
 
 
 if __name__ == "__main__":

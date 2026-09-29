@@ -21,7 +21,8 @@ from typing import Iterator
 from input_ledger import (InputPolicy, Qualification, assert_input_conservation,
                           qualification_record)
 from quality_rules import article_key, stable_url
-from source_anchor import BOUNDARY_VERSION, ID_VERSION, body_sha256, split_source_sentences, stable_id
+from source_anchor import (BOUNDARY_VERSION, ID_VERSION, MENTION_ANCHOR_VERSION,
+                           body_sha256, split_source_sentences, stable_id)
 
 REQUIRED = ("行业", "公司名称", "新闻日期", "新闻标题", "新闻正文")
 FIELDS = (*REQUIRED, "新闻链接", "_news_id", "_article_id", "_source",
@@ -258,6 +259,7 @@ def prepare(paths: list[Path], out_dir: Path, sheet: str | None = None,
         "input_sha256": generation_hash, "input_file_sha256": input_hashes,
         "policy_version": policy.version, "boundary_version": BOUNDARY_VERSION,
         "id_version": ID_VERSION,
+        "mention_anchor_version": MENTION_ANCHOR_VERSION,
         "input_rows": len(source_rows), "unique_articles": len(article_records),
         "duplicate_rows": counts["duplicate"],
         "empty_body_rows": sum(q["reason_code"] == "empty_body" for q in qualifications),
@@ -295,6 +297,7 @@ def prepare(paths: list[Path], out_dir: Path, sheet: str | None = None,
         "artifact_sha256": {p.name: _sha256_file(p) for p in artifacts},
         "exclusion_reasons": report["reason_counts"],
         "id_composition_version": ID_VERSION,
+        "mention_anchor_version": MENTION_ANCHOR_VERSION,
         "missing_reason": {"parent_run_id": "initial_p2_generation",
                            "model_id": "prepare_only_no_model",
                            "model_digest": "prepare_only_no_model",
