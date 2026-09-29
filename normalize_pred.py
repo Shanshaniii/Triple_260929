@@ -14,7 +14,9 @@ import os
 import sys
 from collections import Counter
 from typing import Any, Dict, Iterable, List, Optional, Tuple
-from predicate_schema import (CONTEXT_DEPENDENT, PREDICATE_CLASS, PREDICATES,
+from predicate_schema import (AMBIGUOUS_REVIEW_LEADS, CONTEXT_DEPENDENT,
+                              PREDICATE_CLASS, PREDICATES,
+                              is_ambiguous_expression,
                               fine_from_raw)
 
 # ---------------------------------------------------------------------------
@@ -108,6 +110,8 @@ def normalize_edge(edge: Dict[str, Any], bucket_map: Dict[str, str]) -> Dict[str
       miss_other — 未命中，落 OTHER
     """
     out = dict(edge)
+    if "pred_raw" in edge:
+        out["pred_raw_original"] = edge["pred_raw"]
     pred_raw = (edge.get("pred_raw") or edge.get("predicate") or "").strip()
     out["pred_raw"] = pred_raw
     # F13：predicate 已是 35 桶则直接保留（模型直出）
@@ -131,6 +135,8 @@ def normalize_edge_design(edge: Dict[str, Any], bucket_map: Dict[str, str]) -> D
     never forced into a nearby relation solely to improve coverage.
     """
     out = dict(edge)
+    if "pred_raw" in edge:
+        out["pred_raw_original"] = edge["pred_raw"]
     raw = str(edge.get("pred_raw") or edge.get("predicate_raw") or "").strip()
     model = str(edge.get("predicate") or "").strip()
     evidence = str(edge.get("evidence_full_sent") or edge.get("source_text") or "")
@@ -175,6 +181,9 @@ def normalize_edge_design(edge: Dict[str, Any], bucket_map: Dict[str, str]) -> D
     elif (recovered_literal or edge.get("pred_raw_model")) and not pending:
         status = "recovered_literal_predicate"
     old_bucket = model if model in BUCKET_35 else lookup_bucket(raw, bucket_map)[0]
+    if is_ambiguous_expression(raw) or is_ambiguous_expression(model):
+        pending = True
+        status = "ambiguous_context_required"
     out.update({
         "pred_raw": raw, "predicate": fine,
         "predicate_class": PREDICATE_CLASS.get(fine),
@@ -185,6 +194,32 @@ def normalize_edge_design(edge: Dict[str, Any], bucket_map: Dict[str, str]) -> D
         "pred_norm_mode": status,
     })
     return out
+
+
+def predicate_review_leads(raw: str, kb: Any, evidence: str = "") -> Dict[str, Any]:
+    """P1 adapter: preserve wording and offer KB candidates without approval.
+
+    `kb` is a kb_loader.PredicateKB. Context clues and B01 counterexample IDs
+    are review aids only; no legacy bucket or model label can become final here.
+    """
+    raw_value = raw  # even whitespace/case is part of the immutable model value
+    lookup = (raw or "").strip()
+    candidates = kb.candidates(lookup)
+    result = {
+        "pred_raw": raw_value,
+        "parsed_predicate": None,
+        "reviewed_predicate": None,
+        "final_predicate_id": None,
+        "predicate_candidate_ids": [e["predicate_id"] for e in candidates],
+        "predicate_status": "pending",
+        "reason_code": "ambiguous_context_required" if is_ambiguous_expression(lookup) else
+                       "candidate_conflict" if len(candidates) > 1 else
+                       "candidate_requires_review" if candidates else "unmapped",
+        "evidence_literal": bool(lookup and lookup in evidence),
+    }
+    if lookup in AMBIGUOUS_REVIEW_LEADS:
+        result["review_leads"] = AMBIGUOUS_REVIEW_LEADS[lookup]
+    return result
 
 
 def normalize_edges_file(
