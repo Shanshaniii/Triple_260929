@@ -1,42 +1,21 @@
-# Secrets and local environment settings
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+venv/
+.mypy_cache/
+.ruff_cache/
+.ipynb_checkpoints/
 .env
 .env.*
 !.env.example
-*.key
-*.pem
-*.p12
-*.pfx
-
-# Python environments, caches, and test artifacts
-.venv/
-venv/
-env/
-__pycache__/
-*.py[cod]
-.pytest_cache/
-.mypy_cache/
-.ruff_cache/
-.coverage
-htmlcov/
-
-# Notebook and IDE state
-.ipynb_checkpoints/
-.vscode/
-.idea/
-
-# Local runtime output (keep the folders themselves)
-work/*
-!work/.gitkeep
-outputs/*
-!outputs/.gitkeep
+configs/llm_endpoint.yaml
+runs/
+outputs/
+work/
 logs/
-
-# Local Ollama and model artifacts
 models/
 *.gguf
 *.safetensors
-*.bin
-
-# Operating system files
-.DS_Store
-Thumbs.db
+*.pem
+*.key

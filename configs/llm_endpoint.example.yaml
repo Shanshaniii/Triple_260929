@@ -1,0 +1,12 @@
+# 仅作字段模板。真实端点与密钥放在忽略的本地配置中。
+kind: ollama
+base_url: ""
+model: ""
+api_key: ""
+num_predict: 4096
+max_chars: 6000
+timeout_sec: 120
+temperature: 0
+think: false
+stream: true
+retry_max: 2

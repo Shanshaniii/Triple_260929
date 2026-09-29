@@ -1,0 +1,3372 @@
+{
+  "run_id": "synthetic-run-p1-v1.2",
+  "as_of_run_id": "synthetic-run-p1-v1.2",
+  "contract_version": "P1-v1.2",
+  "input_sha256": "0ab98257929c46dbc6ae8f6456ad5b840be82eb129367bfa8ad41105767bd8dd",
+  "code_commit": "synthetic-fixture-generator-v1",
+  "kb_versions": {
+    "predicate": "fixture-v1.2",
+    "identity": "fixture-v1.2"
+  },
+  "fixture_only": true,
+  "fixture_namespace": "synthetic:p1-v1.2",
+  "source_rows": [
+    {
+      "run_id": "synthetic-run-p1-v1.2",
+      "contract_version": "P1-v1.2",
+      "input_sha256": "0ab98257929c46dbc6ae8f6456ad5b840be82eb129367bfa8ad41105767bd8dd",
+      "code_commit": "synthetic-fixture-generator-v1",
+      "kb_versions": {
+        "predicate": "fixture-v1.2",
+        "identity": "fixture-v1.2"
+      },
+      "fixture_only": true,
+      "fixture_namespace": "synthetic:p1-v1.2",
+      "source_row_id": "src:2c7ad8eed7d49c5032b801f54ec7587099d98762bb8aae12d167010f678ceaaa",
+      "namespace": "synthetic:p1-v1.2",
+      "row_number": 1,
+      "corp_observation_id": "obs:e4c308ddfc2cc0ae245e61ff554ef0b4e62c652e85a0d1927a54c0294339c64b",
+      "corp_id": "synthetic-corp-A",
+      "article_id": "art:ca936588509596a9a1444dcccb2b4313f29989f2ebce6e43582161e9f1ae5685",
+      "body_sha256": "1ff92040dd3e437ed9e23a045cb27ad8bdb13e60335e60341fd002be040936a4"
+    },
+    {
+      "run_id": "synthetic-run-p1-v1.2",
+      "contract_version": "P1-v1.2",
+      "input_sha256": "0ab98257929c46dbc6ae8f6456ad5b840be82eb129367bfa8ad41105767bd8dd",
+      "code_commit": "synthetic-fixture-generator-v1",
+      "kb_versions": {
+        "predicate": "fixture-v1.2",
+        "identity": "fixture-v1.2"
+      },
+      "fixture_only": true,
+      "fixture_namespace": "synthetic:p1-v1.2",
+      "source_row_id": "src:d893b1e0c6080b906f15bce31e6aff2bad58d44d750e5150d8cee4a749eac119",
+      "namespace": "synthetic:p1-v1.2",
+      "row_number": 2,
+      "corp_observation_id": "obs:028d5c32e1c040b7cdef6f42d4d5f688a5ce5cdb9a13ce5efb04920b49d369d4",
+      "corp_id": "synthetic-corp-B",
+      "article_id": "art:ca936588509596a9a1444dcccb2b4313f29989f2ebce6e43582161e9f1ae5685",
+      "body_sha256": "1ff92040dd3e437ed9e23a045cb27ad8bdb13e60335e60341fd002be040936a4"
+    },
+    {
+      "run_id": "synthetic-run-p1-v1.2",
+      "contract_version": "P1-v1.2",
+      "input_sha256": "0ab98257929c46dbc6ae8f6456ad5b840be82eb129367bfa8ad41105767bd8dd",
+      "code_commit": "synthetic-fixture-generator-v1",
+      "kb_versions": {
+        "predicate": "fixture-v1.2",
+        "identity": "fixture-v1.2"
+      },
+      "fixture_only": true,
+      "fixture_namespace": "synthetic:p1-v1.2",
+      "source_row_id": "src:252d647ae3303c83431face887252aa7c7b14e63735b94cc998541a162aa0854",
+      "namespace": "synthetic:p1-v1.2",
+      "row_number": 3,
+      "corp_observation_id": "obs:2e81f9e61059ed5964a8ee8516d475686164842902b83d12eae6f9053d66fe36",
+      "corp_id": "synthetic-corp-A",
+      "article_id": "art:05ea556199f7bec74c7005a1421f0dddd6d403950938104ebbe8bb5296dd26b1",
+      "body_sha256": "0bed2cc09713c3d6143b71b8d8ef28a704ea6983386c1d70106533f3d81c171d"
+    }
+  ],
+  "corp_observations": [
+    {
+      "run_id": "synthetic-run-p1-v1.2",
+      "contract_version": "P1-v1.2",
+      "input_sha256": "0ab98257929c46dbc6ae8f6456ad5b840be82eb129367bfa8ad41105767bd8dd",
+      "code_commit": "synthetic-fixture-generator-v1",
+      "kb_versions": {
+        "predicate": "fixture-v1.2",
+        "identity": "fixture-v1.2"
+      },
+      "fixture_only": true,
+      "fixture_namespace": "synthetic:p1-v1.2",
+      "corp_observation_id": "obs:e4c308ddfc2cc0ae245e61ff554ef0b4e62c652e85a0d1927a54c0294339c64b",
+      "source_row_id": "src:2c7ad8eed7d49c5032b801f54ec7587099d98762bb8aae12d167010f678ceaaa",
+      "observation_corp_id": "synthetic-corp-A",
+      "article_id": "art:ca936588509596a9a1444dcccb2b4313f29989f2ebce6e43582161e9f1ae5685",
+      "source_context": "synthetic"
+    },
+    {
+      "run_id": "synthetic-run-p1-v1.2",
+      "contract_version": "P1-v1.2",
+      "input_sha256": "0ab98257929c46dbc6ae8f6456ad5b840be82eb129367bfa8ad41105767bd8dd",
+      "code_commit": "synthetic-fixture-generator-v1",
+      "kb_versions": {
+        "predicate": "fixture-v1.2",
+        "identity": "fixture-v1.2"
+      },
+      "fixture_only": true,
+      "fixture_namespace": "synthetic:p1-v1.2",
+      "corp_observation_id": "obs:028d5c32e1c040b7cdef6f42d4d5f688a5ce5cdb9a13ce5efb04920b49d369d4",
+      "source_row_id": "src:d893b1e0c6080b906f15bce31e6aff2bad58d44d750e5150d8cee4a749eac119",
+      "observation_corp_id": "synthetic-corp-B",
+      "article_id": "art:ca936588509596a9a1444dcccb2b4313f29989f2ebce6e43582161e9f1ae5685",
+      "source_context": "synthetic"
+    },
+    {
+      "run_id": "synthetic-run-p1-v1.2",
+      "contract_version": "P1-v1.2",
+      "input_sha256": "0ab98257929c46dbc6ae8f6456ad5b840be82eb129367bfa8ad41105767bd8dd",
+      "code_commit": "synthetic-fixture-generator-v1",
+      "kb_versions": {
+        "predicate": "fixture-v1.2",
+        "identity": "fixture-v1.2"
+      },
+      "fixture_only": true,
+      "fixture_namespace": "synthetic:p1-v1.2",
+      "corp_observation_id": "obs:2e81f9e61059ed5964a8ee8516d475686164842902b83d12eae6f9053d66fe36",
+      "source_row_id": "src:252d647ae3303c83431face887252aa7c7b14e63735b94cc998541a162aa0854",
+      "observation_corp_id": "synthetic-corp-A",
+      "article_id": "art:05ea556199f7bec74c7005a1421f0dddd6d403950938104ebbe8bb5296dd26b1",
+      "source_context": "synthetic"
+    }
+  ],
+  "articles": [
+    {
+      "run_id": "synthetic-run-p1-v1.2",
+      "contract_version": "P1-v1.2",
+      "input_sha256": "0ab98257929c46dbc6ae8f6456ad5b840be82eb129367bfa8ad41105767bd8dd",
+      "code_commit": "synthetic-fixture-generator-v1",
+      "kb_versions": {
+        "predicate": "fixture-v1.2",
+        "identity": "fixture-v1.2"
+      },
+      "fixture_only": true,
+      "fixture_namespace": "synthetic:p1-v1.2",
+      "article_id": "art:ca936588509596a9a1444dcccb2b4313f29989f2ebce6e43582161e9f1ae5685",
+      "primary_source_row_id": "src:2c7ad8eed7d49c5032b801f54ec7587099d98762bb8aae12d167010f678ceaaa",
+      "body": "甲公司与乙公司合作。甲公司营收达到13亿元。甲公司计划建设云平台。甲公司推出甲型产品。",
+      "body_sha256": "1ff92040dd3e437ed9e23a045cb27ad8bdb13e60335e60341fd002be040936a4",
+      "body_ref": "inline:synthetic",
+      "body_length": 43,
+      "sentence_boundary_version": "fixture-boundary-v1"
+    },
+    {
+      "run_id": "synthetic-run-p1-v1.2",
+      "contract_version": "P1-v1.2",
+      "input_sha256": "0ab98257929c46dbc6ae8f6456ad5b840be82eb129367bfa8ad41105767bd8dd",
+      "code_commit": "synthetic-fixture-generator-v1",
+      "kb_versions": {
+        "predicate": "fixture-v1.2",
+        "identity": "fixture-v1.2"
+      },
+      "fixture_only": true,
+      "fixture_namespace": "synthetic:p1-v1.2",
+      "article_id": "art:05ea556199f7bec74c7005a1421f0dddd6d403950938104ebbe8bb5296dd26b1",
+      "primary_source_row_id": "src:252d647ae3303c83431face887252aa7c7b14e63735b94cc998541a162aa0854",
+      "body": "甲公司营收达到15亿元。甲公司推出乙型产品。",
+      "body_sha256": "0bed2cc09713c3d6143b71b8d8ef28a704ea6983386c1d70106533f3d81c171d",
+      "body_ref": "inline:synthetic",
+      "body_length": 22,
+      "sentence_boundary_version": "fixture-boundary-v1"
+    }
+  ],
+  "article_qualifications": [
+    {
+      "run_id": "synthetic-run-p1-v1.2",
+      "contract_version": "P1-v1.2",
+      "input_sha256": "0ab98257929c46dbc6ae8f6456ad5b840be82eb129367bfa8ad41105767bd8dd",
+      "code_commit": "synthetic-fixture-generator-v1",
+      "kb_versions": {
+        "predicate": "fixture-v1.2",
+        "identity": "fixture-v1.2"
+      },
+      "fixture_only": true,
+      "fixture_namespace": "synthetic:p1-v1.2",
+      "source_row_id": "src:2c7ad8eed7d49c5032b801f54ec7587099d98762bb8aae12d167010f678ceaaa",
+      "article_id": "art:ca936588509596a9a1444dcccb2b4313f29989f2ebce6e43582161e9f1ae5685",
+      "status": "extractable",
+      "reason_code": "synthetic_fixture",
+      "decision_id": "dec:e523b64f444b16f2cd74b075b71e1eae804f599ec78fe333bcc7d8809a093297",
+      "primary_source_row_id": "src:2c7ad8eed7d49c5032b801f54ec7587099d98762bb8aae12d167010f678ceaaa"
+    },
+    {
+      "run_id": "synthetic-run-p1-v1.2",
+      "contract_version": "P1-v1.2",
+      "input_sha256": "0ab98257929c46dbc6ae8f6456ad5b840be82eb129367bfa8ad41105767bd8dd",
+      "code_commit": "synthetic-fixture-generator-v1",
+      "kb_versions": {
+        "predicate": "fixture-v1.2",
+        "identity": "fixture-v1.2"
+      },
+      "fixture_only": true,
+      "fixture_namespace": "synthetic:p1-v1.2",
+      "source_row_id": "src:d893b1e0c6080b906f15bce31e6aff2bad58d44d750e5150d8cee4a749eac119",
+      "article_id": "art:ca936588509596a9a1444dcccb2b4313f29989f2ebce6e43582161e9f1ae5685",
+      "status": "duplicate",
+      "reason_code": "synthetic_fixture",
+      "decision_id": "dec:8aca2a3c95363e56818b76c8e602d9bde1f946112cece1875efc6ecd9502d7b7",
+      "primary_source_row_id": "src:2c7ad8eed7d49c5032b801f54ec7587099d98762bb8aae12d167010f678ceaaa"
+    },
+    {
+      "run_id": "synthetic-run-p1-v1.2",
+      "contract_version": "P1-v1.2",
+      "input_sha256": "0ab98257929c46dbc6ae8f6456ad5b840be82eb129367bfa8ad41105767bd8dd",
+      "code_commit": "synthetic-fixture-generator-v1",
+      "kb_versions": {
+        "predicate": "fixture-v1.2",
+        "identity": "fixture-v1.2"
+      },
+      "fixture_only": true,
+      "fixture_namespace": "synthetic:p1-v1.2",
+      "source_row_id": "src:252d647ae3303c83431face887252aa7c7b14e63735b94cc998541a162aa0854",
+      "article_id": "art:05ea556199f7bec74c7005a1421f0dddd6d403950938104ebbe8bb5296dd26b1",
+      "status": "extractable",
+      "reason_code": "synthetic_fixture",
+      "decision_id": "dec:4a79e4f9059ccf7ed02a22b091ad1b6ab3bb68287c71c57e3a50b0e639632f74",
+      "primary_source_row_id": "src:252d647ae3303c83431face887252aa7c7b14e63735b94cc998541a162aa0854"
+    }
+  ],
+  "sentences": [
+    {
+      "run_id": "synthetic-run-p1-v1.2",
+      "contract_version": "P1-v1.2",
+      "input_sha256": "0ab98257929c46dbc6ae8f6456ad5b840be82eb129367bfa8ad41105767bd8dd",
+      "code_commit": "synthetic-fixture-generator-v1",
+      "kb_versions": {
+        "predicate": "fixture-v1.2",
+        "identity": "fixture-v1.2"
+      },
+      "fixture_only": true,
+      "fixture_namespace": "synthetic:p1-v1.2",
+      "sentence_id": "sent:26c89838bc35996edefce1ccc88083de45a20871f342778d574996d73dec2c98",
+      "article_id": "art:ca936588509596a9a1444dcccb2b4313f29989f2ebce6e43582161e9f1ae5685",
+      "sentence_index": 0,
+      "boundary_version": "fixture-boundary-v1",
+      "start": 0,
+      "end": 10,
+      "text": "甲公司与乙公司合作。"
+    },
+    {
+      "run_id": "synthetic-run-p1-v1.2",
+      "contract_version": "P1-v1.2",
+      "input_sha256": "0ab98257929c46dbc6ae8f6456ad5b840be82eb129367bfa8ad41105767bd8dd",
+      "code_commit": "synthetic-fixture-generator-v1",
+      "kb_versions": {
+        "predicate": "fixture-v1.2",
+        "identity": "fixture-v1.2"
+      },
+      "fixture_only": true,
+      "fixture_namespace": "synthetic:p1-v1.2",
+      "sentence_id": "sent:b74a6efae2326d169517adbb899b0f3afa425be4b2a1ff275e54ad4b639dfa4a",
+      "article_id": "art:ca936588509596a9a1444dcccb2b4313f29989f2ebce6e43582161e9f1ae5685",
+      "sentence_index": 1,
+      "boundary_version": "fixture-boundary-v1",
+      "start": 10,
+      "end": 22,
+      "text": "甲公司营收达到13亿元。"
+    },
+    {
+      "run_id": "synthetic-run-p1-v1.2",
+      "contract_version": "P1-v1.2",
+      "input_sha256": "0ab98257929c46dbc6ae8f6456ad5b840be82eb129367bfa8ad41105767bd8dd",
+      "code_commit": "synthetic-fixture-generator-v1",
+      "kb_versions": {
+        "predicate": "fixture-v1.2",
+        "identity": "fixture-v1.2"
+      },
+      "fixture_only": true,
+      "fixture_namespace": "synthetic:p1-v1.2",
+      "sentence_id": "sent:8856a21f38d5937c36a857000549856b7fc4e8a947e7c9f379f2f8d7d89926b5",
+      "article_id": "art:ca936588509596a9a1444dcccb2b4313f29989f2ebce6e43582161e9f1ae5685",
+      "sentence_index": 2,
+      "boundary_version": "fixture-boundary-v1",
+      "start": 22,
+      "end": 33,
+      "text": "甲公司计划建设云平台。"
+    },
+    {
+      "run_id": "synthetic-run-p1-v1.2",
+      "contract_version": "P1-v1.2",
+      "input_sha256": "0ab98257929c46dbc6ae8f6456ad5b840be82eb129367bfa8ad41105767bd8dd",
+      "code_commit": "synthetic-fixture-generator-v1",
+      "kb_versions": {
+        "predicate": "fixture-v1.2",
+        "identity": "fixture-v1.2"
+      },
+      "fixture_only": true,
+      "fixture_namespace": "synthetic:p1-v1.2",
+      "sentence_id": "sent:ef9b42a697afd334b0c3559d41175030f6ae33a098f974ed8f2285a191c13707",
+      "article_id": "art:ca936588509596a9a1444dcccb2b4313f29989f2ebce6e43582161e9f1ae5685",
+      "sentence_index": 3,
+      "boundary_version": "fixture-boundary-v1",
+      "start": 33,
+      "end": 43,
+      "text": "甲公司推出甲型产品。"
+    },
+    {
+      "run_id": "synthetic-run-p1-v1.2",
+      "contract_version": "P1-v1.2",
+      "input_sha256": "0ab98257929c46dbc6ae8f6456ad5b840be82eb129367bfa8ad41105767bd8dd",
+      "code_commit": "synthetic-fixture-generator-v1",
+      "kb_versions": {
+        "predicate": "fixture-v1.2",
+        "identity": "fixture-v1.2"
+      },
+      "fixture_only": true,
+      "fixture_namespace": "synthetic:p1-v1.2",
+      "sentence_id": "sent:4f1d8a0aa203eba2b8d97fd48162184285fd46d53dd3ceaa89b13885e0018e5c",
+      "article_id": "art:05ea556199f7bec74c7005a1421f0dddd6d403950938104ebbe8bb5296dd26b1",
+      "sentence_index": 0,
+      "boundary_version": "fixture-boundary-v1",
+      "start": 0,
+      "end": 12,
+      "text": "甲公司营收达到15亿元。"
+    },
+    {
+      "run_id": "synthetic-run-p1-v1.2",
+      "contract_version": "P1-v1.2",
+      "input_sha256": "0ab98257929c46dbc6ae8f6456ad5b840be82eb129367bfa8ad41105767bd8dd",
+      "code_commit": "synthetic-fixture-generator-v1",
+      "kb_versions": {
+        "predicate": "fixture-v1.2",
+        "identity": "fixture-v1.2"
+      },
+      "fixture_only": true,
+      "fixture_namespace": "synthetic:p1-v1.2",
+      "sentence_id": "sent:f543863ffdfc5172c51d317d6fbfd91d2d9f2e03613ed5511edbd38507af9317",
+      "article_id": "art:05ea556199f7bec74c7005a1421f0dddd6d403950938104ebbe8bb5296dd26b1",
+      "sentence_index": 1,
+      "boundary_version": "fixture-boundary-v1",
+      "start": 12,
+      "end": 22,
+      "text": "甲公司推出乙型产品。"
+    }
+  ],
+  "model_calls": [
+    {
+      "run_id": "synthetic-run-p1-v1.2",
+      "contract_version": "P1-v1.2",
+      "input_sha256": "0ab98257929c46dbc6ae8f6456ad5b840be82eb129367bfa8ad41105767bd8dd",
+      "code_commit": "synthetic-fixture-generator-v1",
+      "kb_versions": {
+        "predicate": "fixture-v1.2",
+        "identity": "fixture-v1.2"
+      },
+      "fixture_only": true,
+      "fixture_namespace": "synthetic:p1-v1.2",
+      "call_id": "call:20904e518eac085fc04c784eab877989abf9ba030ff79832beaaf92433af1c90",
+      "article_id": "art:ca936588509596a9a1444dcccb2b4313f29989f2ebce6e43582161e9f1ae5685",
+      "window_sentence_ids": [
+        "sent:26c89838bc35996edefce1ccc88083de45a20871f342778d574996d73dec2c98",
+        "sent:b74a6efae2326d169517adbb899b0f3afa425be4b2a1ff275e54ad4b639dfa4a",
+        "sent:8856a21f38d5937c36a857000549856b7fc4e8a947e7c9f379f2f8d7d89926b5",
+        "sent:ef9b42a697afd334b0c3559d41175030f6ae33a098f974ed8f2285a191c13707"
+      ],
+      "request_sha256": "d3d511b116f06467c48d1680f4054882bd73a5f0e77672e9b5237c8abc9cf35e",
+      "attempt": 1,
+      "status": "failed",
+      "model_id": "synthetic-no-model",
+      "prompt_sha256": "194713ad972b9125a463802fa203cc68e814e7b681bece09a1975df5efd0fa11",
+      "response_sha256": "40b5cafe045b9c9e31a1c3fdcfbc89f934906ff06a6276b55c2a0e517be21655"
+    },
+    {
+      "run_id": "synthetic-run-p1-v1.2",
+      "contract_version": "P1-v1.2",
+      "input_sha256": "0ab98257929c46dbc6ae8f6456ad5b840be82eb129367bfa8ad41105767bd8dd",
+      "code_commit": "synthetic-fixture-generator-v1",
+      "kb_versions": {
+        "predicate": "fixture-v1.2",
+        "identity": "fixture-v1.2"
+      },
+      "fixture_only": true,
+      "fixture_namespace": "synthetic:p1-v1.2",
+      "call_id": "call:f09fe0fae0e303ca58f655b5ddb45ac455d9a9b4bd072e6a44fb09d2310de70d",
+      "article_id": "art:ca936588509596a9a1444dcccb2b4313f29989f2ebce6e43582161e9f1ae5685",
+      "window_sentence_ids": [
+        "sent:26c89838bc35996edefce1ccc88083de45a20871f342778d574996d73dec2c98",
+        "sent:b74a6efae2326d169517adbb899b0f3afa425be4b2a1ff275e54ad4b639dfa4a",
+        "sent:8856a21f38d5937c36a857000549856b7fc4e8a947e7c9f379f2f8d7d89926b5",
+        "sent:ef9b42a697afd334b0c3559d41175030f6ae33a098f974ed8f2285a191c13707"
+      ],
+      "request_sha256": "d3d511b116f06467c48d1680f4054882bd73a5f0e77672e9b5237c8abc9cf35e",
+      "attempt": 2,
+      "status": "succeeded",
+      "model_id": "synthetic-no-model",
+      "prompt_sha256": "194713ad972b9125a463802fa203cc68e814e7b681bece09a1975df5efd0fa11",
+      "response_sha256": "232471df380bc3d24de78065c7a47a5d4fb5ee0715276e16230a0a5e11b2ce62"
+    },
+    {
+      "run_id": "synthetic-run-p1-v1.2",
+      "contract_version": "P1-v1.2",
+      "input_sha256": "0ab98257929c46dbc6ae8f6456ad5b840be82eb129367bfa8ad41105767bd8dd",
+      "code_commit": "synthetic-fixture-generator-v1",
+      "kb_versions": {
+        "predicate": "fixture-v1.2",
+        "identity": "fixture-v1.2"
+      },
+      "fixture_only": true,
+      "fixture_namespace": "synthetic:p1-v1.2",
+      "call_id": "call:f672e8d4647e74a46c68fedb759284edf5f6ef0fe7a8dd4afdb56627f1828223",
+      "article_id": "art:05ea556199f7bec74c7005a1421f0dddd6d403950938104ebbe8bb5296dd26b1",
+      "window_sentence_ids": [
+        "sent:4f1d8a0aa203eba2b8d97fd48162184285fd46d53dd3ceaa89b13885e0018e5c",
+        "sent:f543863ffdfc5172c51d317d6fbfd91d2d9f2e03613ed5511edbd38507af9317"
+      ],
+      "request_sha256": "91fc28f64ac3cc2867b5fa7e1c75834941764653db54acc512536f97af384e0a",
+      "attempt": 1,
+      "status": "succeeded",
+      "model_id": "synthetic-no-model",
+      "prompt_sha256": "194713ad972b9125a463802fa203cc68e814e7b681bece09a1975df5efd0fa11",
+      "response_sha256": "4e53a6b1be8027e091b9459ef2bd9a0e92e4dee0f56ab6fc712b94d212e661fd"
+    }
+  ],
+  "model_response_raw": [
+    {
+      "run_id": "synthetic-run-p1-v1.2",
+      "contract_version": "P1-v1.2",
+      "input_sha256": "0ab98257929c46dbc6ae8f6456ad5b840be82eb129367bfa8ad41105767bd8dd",
+      "code_commit": "synthetic-fixture-generator-v1",
+      "kb_versions": {
+        "predicate": "fixture-v1.2",
+        "identity": "fixture-v1.2"
+      },
+      "fixture_only": true,
+      "fixture_namespace": "synthetic:p1-v1.2",
+      "raw_response_id": "resp:485ba204429602627baad68bde0fa0ce28ddb64cb51f51ddb15ef0889e212acc",
+      "call_id": "call:20904e518eac085fc04c784eab877989abf9ba030ff79832beaaf92433af1c90",
+      "attempt": 1,
+      "response_sha256": "40b5cafe045b9c9e31a1c3fdcfbc89f934906ff06a6276b55c2a0e517be21655",
+      "byte_length": 8,
+      "encoding": "utf-8",
+      "raw_bytes_b64": "e2ludmFsaWQ=",
+      "received_at": "2026-09-29T00:00:00Z",
+      "provider_metadata": {
+        "kind": "synthetic"
+      }
+    },
+    {
+      "run_id": "synthetic-run-p1-v1.2",
+      "contract_version": "P1-v1.2",
+      "input_sha256": "0ab98257929c46dbc6ae8f6456ad5b840be82eb129367bfa8ad41105767bd8dd",
+      "code_commit": "synthetic-fixture-generator-v1",
+      "kb_versions": {
+        "predicate": "fixture-v1.2",
+        "identity": "fixture-v1.2"
+      },
+      "fixture_only": true,
+      "fixture_namespace": "synthetic:p1-v1.2",
+      "raw_response_id": "resp:c7492ab8b622baa264a75a52e9808d8cd780ba3e5efc316f2cb492f38e4af9f1",
+      "call_id": "call:f09fe0fae0e303ca58f655b5ddb45ac455d9a9b4bd072e6a44fb09d2310de70d",
+      "attempt": 2,
+      "response_sha256": "232471df380bc3d24de78065c7a47a5d4fb5ee0715276e16230a0a5e11b2ce62",
+      "byte_length": 287,
+      "encoding": "utf-8",
+      "raw_bytes_b64": "eyJ0cmlwbGVzIjogW3siaGVhZCI6ICLnlLLlhazlj7giLCAidGFpbCI6ICLkuZnlhazlj7giLCAicHJlZGljYXRlIjogIuWQiOS9nCJ9LCB7ImhlYWQiOiAi55Sy5YWs5Y+4IiwgInRhaWwiOiAi6JCl5pS2IiwgInByZWRpY2F0ZSI6ICLovr7liLAifSwgeyJoZWFkIjogIueUsuWFrOWPuCIsICJ0YWlsIjogIuS6keW5s+WPsCIsICJwcmVkaWNhdGUiOiAi5bu66K6+In0sIHsiaGVhZCI6ICLnlLLlhazlj7giLCAidGFpbCI6ICLkuI3lrZjlnKjnmoTlrp7kvZMiLCAicHJlZGljYXRlIjogIuWFs+iBlCJ9XX0=",
+      "received_at": "2026-09-29T00:00:00Z",
+      "provider_metadata": {
+        "kind": "synthetic"
+      }
+    },
+    {
+      "run_id": "synthetic-run-p1-v1.2",
+      "contract_version": "P1-v1.2",
+      "input_sha256": "0ab98257929c46dbc6ae8f6456ad5b840be82eb129367bfa8ad41105767bd8dd",
+      "code_commit": "synthetic-fixture-generator-v1",
+      "kb_versions": {
+        "predicate": "fixture-v1.2",
+        "identity": "fixture-v1.2"
+      },
+      "fixture_only": true,
+      "fixture_namespace": "synthetic:p1-v1.2",
+      "raw_response_id": "resp:547fea4b6ff57b7ccdc815d8e641a03a3dc59befba3f075ab45eab1046b4a06f",
+      "call_id": "call:f672e8d4647e74a46c68fedb759284edf5f6ef0fe7a8dd4afdb56627f1828223",
+      "attempt": 1,
+      "response_sha256": "4e53a6b1be8027e091b9459ef2bd9a0e92e4dee0f56ab6fc712b94d212e661fd",
+      "byte_length": 77,
+      "encoding": "utf-8",
+      "raw_bytes_b64": "eyJ0cmlwbGVzIjogW3siaGVhZCI6ICLnlLLlhazlj7giLCAidGFpbCI6ICLokKXmlLYiLCAicHJlZGljYXRlIjogIui+vuWIsCJ9XX0=",
+      "received_at": "2026-09-29T00:00:00Z",
+      "provider_metadata": {
+        "kind": "synthetic"
+      }
+    }
+  ],
+  "parse_attempts": [
+    {
+      "run_id": "synthetic-run-p1-v1.2",
+      "contract_version": "P1-v1.2",
+      "input_sha256": "0ab98257929c46dbc6ae8f6456ad5b840be82eb129367bfa8ad41105767bd8dd",
+      "code_commit": "synthetic-fixture-generator-v1",
+      "kb_versions": {
+        "predicate": "fixture-v1.2",
+        "identity": "fixture-v1.2"
+      },
+      "fixture_only": true,
+      "fixture_namespace": "synthetic:p1-v1.2",
+      "parse_attempt_id": "parse:5c005d0be12449ab08f56d295c5e113a8b922fa214aacb82af19933dc8177b17",
+      "raw_response_id": "resp:c7492ab8b622baa264a75a52e9808d8cd780ba3e5efc316f2cb492f38e4af9f1",
+      "parser_id": "fixture-json",
+      "parser_version": "v1",
+      "parser_config_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "attempt_ordinal": 1,
+      "status": "parsed",
+      "error_code": null,
+      "parsed_ref": "inline:synthetic",
+      "parsed_payload": {
+        "triples": [
+          {
+            "head": "甲公司",
+            "tail": "乙公司",
+            "predicate": "合作"
+          },
+          {
+            "head": "甲公司",
+            "tail": "营收",
+            "predicate": "达到"
+          },
+          {
+            "head": "甲公司",
+            "tail": "云平台",
+            "predicate": "建设"
+          },
+          {
+            "head": "甲公司",
+            "tail": "不存在的实体",
+            "predicate": "关联"
+          }
+        ]
+      },
+      "parsed_sha256": "3ecf50e48f3afeb9586d2ef1fdb9ffd7bf5e69d479925ce30d4841d8068adc9d"
+    },
+    {
+      "run_id": "synthetic-run-p1-v1.2",
+      "contract_version": "P1-v1.2",
+      "input_sha256": "0ab98257929c46dbc6ae8f6456ad5b840be82eb129367bfa8ad41105767bd8dd",
+      "code_commit": "synthetic-fixture-generator-v1",
+      "kb_versions": {
+        "predicate": "fixture-v1.2",
+        "identity": "fixture-v1.2"
+      },
+      "fixture_only": true,
+      "fixture_namespace": "synthetic:p1-v1.2",
+      "parse_attempt_id": "parse:50daf324689ec192c0195c8435010209ff6cf4e343f55c95850e3773a80d47d2",
+      "raw_response_id": "resp:c7492ab8b622baa264a75a52e9808d8cd780ba3e5efc316f2cb492f38e4af9f1",
+      "parser_id": "fixture-json",
+      "parser_version": "v2",
+      "parser_config_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "attempt_ordinal": 1,
+      "status": "parsed",
+      "error_code": null,
+      "parsed_ref": "inline:synthetic",
+      "parsed_payload": {
+        "triples": [
+          {
+            "head": "甲公司",
+            "tail": "乙公司",
+            "predicate": "合作"
+          },
+          {
+            "head": "甲公司",
+            "tail": "营收",
+            "predicate": "达到"
+          },
+          {
+            "head": "甲公司",
+            "tail": "云平台",
+            "predicate": "建设"
+          },
+          {
+            "head": "甲公司",
+            "tail": "不存在的实体",
+            "predicate": "关联"
+          }
+        ]
+      },
+      "parsed_sha256": "3ecf50e48f3afeb9586d2ef1fdb9ffd7bf5e69d479925ce30d4841d8068adc9d"
+    },
+    {
+      "run_id": "synthetic-run-p1-v1.2",
+      "contract_version": "P1-v1.2",
+      "input_sha256": "0ab98257929c46dbc6ae8f6456ad5b840be82eb129367bfa8ad41105767bd8dd",
+      "code_commit": "synthetic-fixture-generator-v1",
+      "kb_versions": {
+        "predicate": "fixture-v1.2",
+        "identity": "fixture-v1.2"
+      },
+      "fixture_only": true,
+      "fixture_namespace": "synthetic:p1-v1.2",
+      "parse_attempt_id": "parse:8cbb4577a182bba486a02a75d48843371ecac149fa3644e57764f25aaa972f7d",
+      "raw_response_id": "resp:547fea4b6ff57b7ccdc815d8e641a03a3dc59befba3f075ab45eab1046b4a06f",
+      "parser_id": "fixture-json",
+      "parser_version": "v2",
+      "parser_config_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "attempt_ordinal": 1,
+      "status": "parsed",
+      "error_code": null,
+      "parsed_ref": "inline:synthetic",
+      "parsed_payload": {
+        "triples": [
+          {
+            "head": "甲公司",
+            "tail": "营收",
+            "predicate": "达到"
+          }
+        ]
+      },
+      "parsed_sha256": "f8b8cd6b292a59fb96fc8f1717133e27bca539c7255128c67e024fe09fb12f22"
+    }
+  ],
+  "raw_extractions": [
+    {
+      "run_id": "synthetic-run-p1-v1.2",
+      "contract_version": "P1-v1.2",
+      "input_sha256": "0ab98257929c46dbc6ae8f6456ad5b840be82eb129367bfa8ad41105767bd8dd",
+      "code_commit": "synthetic-fixture-generator-v1",
+      "kb_versions": {
+        "predicate": "fixture-v1.2",
+        "identity": "fixture-v1.2"
+      },
+      "fixture_only": true,
+      "fixture_namespace": "synthetic:p1-v1.2",
+      "raw_triple_id": "triple:fb5d63c20f4e4fb537f4897254e0e6d623cb8463450ab689ef7198097a5a2f65",
+      "article_id": "art:ca936588509596a9a1444dcccb2b4313f29989f2ebce6e43582161e9f1ae5685",
+      "raw_response_id": "resp:c7492ab8b622baa264a75a52e9808d8cd780ba3e5efc316f2cb492f38e4af9f1",
+      "parse_attempt_id": "parse:50daf324689ec192c0195c8435010209ff6cf4e343f55c95850e3773a80d47d2",
+      "json_path": "$.triples[0]",
+      "triple_ordinal": 0,
+      "raw_head": "甲公司",
+      "raw_tail": "乙公司",
+      "raw_predicate": "合作",
+      "raw_head_type": null,
+      "raw_tail_type": null,
+      "raw_paths": {
+        "raw_head": "$.triples[0].head",
+        "raw_tail": "$.triples[0].tail",
+        "raw_predicate": "$.triples[0].predicate"
+      }
+    },
+    {
+      "run_id": "synthetic-run-p1-v1.2",
+      "contract_version": "P1-v1.2",
+      "input_sha256": "0ab98257929c46dbc6ae8f6456ad5b840be82eb129367bfa8ad41105767bd8dd",
+      "code_commit": "synthetic-fixture-generator-v1",
+      "kb_versions": {
+        "predicate": "fixture-v1.2",
+        "identity": "fixture-v1.2"
+      },
+      "fixture_only": true,
+      "fixture_namespace": "synthetic:p1-v1.2",
+      "raw_triple_id": "triple:bb24cec6e4691938995c8e8a7eb654ec41b0dd02ca86463251be1f1c571cf337",
+      "article_id": "art:ca936588509596a9a1444dcccb2b4313f29989f2ebce6e43582161e9f1ae5685",
+      "raw_response_id": "resp:c7492ab8b622baa264a75a52e9808d8cd780ba3e5efc316f2cb492f38e4af9f1",
+      "parse_attempt_id": "parse:50daf324689ec192c0195c8435010209ff6cf4e343f55c95850e3773a80d47d2",
+      "json_path": "$.triples[1]",
+      "triple_ordinal": 1,
+      "raw_head": "甲公司",
+      "raw_tail": "营收",
+      "raw_predicate": "达到",
+      "raw_head_type": null,
+      "raw_tail_type": null,
+      "raw_paths": {
+        "raw_head": "$.triples[1].head",
+        "raw_tail": "$.triples[1].tail",
+        "raw_predicate": "$.triples[1].predicate"
+      }
+    },
+    {
+      "run_id": "synthetic-run-p1-v1.2",
+      "contract_version": "P1-v1.2",
+      "input_sha256": "0ab98257929c46dbc6ae8f6456ad5b840be82eb129367bfa8ad41105767bd8dd",
+      "code_commit": "synthetic-fixture-generator-v1",
+      "kb_versions": {
+        "predicate": "fixture-v1.2",
+        "identity": "fixture-v1.2"
+      },
+      "fixture_only": true,
+      "fixture_namespace": "synthetic:p1-v1.2",
+      "raw_triple_id": "triple:dc1ea829915ed6a2201cec1e9e09d612799936bfcf8fda02551c64a18470708b",
+      "article_id": "art:ca936588509596a9a1444dcccb2b4313f29989f2ebce6e43582161e9f1ae5685",
+      "raw_response_id": "resp:c7492ab8b622baa264a75a52e9808d8cd780ba3e5efc316f2cb492f38e4af9f1",
+      "parse_attempt_id": "parse:50daf324689ec192c0195c8435010209ff6cf4e343f55c95850e3773a80d47d2",
+      "json_path": "$.triples[2]",
+      "triple_ordinal": 2,
+      "raw_head": "甲公司",
+      "raw_tail": "云平台",
+      "raw_predicate": "建设",
+      "raw_head_type": null,
+      "raw_tail_type": null,
+      "raw_paths": {
+        "raw_head": "$.triples[2].head",
+        "raw_tail": "$.triples[2].tail",
+        "raw_predicate": "$.triples[2].predicate"
+      }
+    },
+    {
+      "run_id": "synthetic-run-p1-v1.2",
+      "contract_version": "P1-v1.2",
+      "input_sha256": "0ab98257929c46dbc6ae8f6456ad5b840be82eb129367bfa8ad41105767bd8dd",
+      "code_commit": "synthetic-fixture-generator-v1",
+      "kb_versions": {
+        "predicate": "fixture-v1.2",
+        "identity": "fixture-v1.2"
+      },
+      "fixture_only": true,
+      "fixture_namespace": "synthetic:p1-v1.2",
+      "raw_triple_id": "triple:9107e250ef4dd85151c4b2535813158509be4f26444c829cc096a2815212883a",
+      "article_id": "art:ca936588509596a9a1444dcccb2b4313f29989f2ebce6e43582161e9f1ae5685",
+      "raw_response_id": "resp:c7492ab8b622baa264a75a52e9808d8cd780ba3e5efc316f2cb492f38e4af9f1",
+      "parse_attempt_id": "parse:50daf324689ec192c0195c8435010209ff6cf4e343f55c95850e3773a80d47d2",
+      "json_path": "$.triples[3]",
+      "triple_ordinal": 3,
+      "raw_head": "甲公司",
+      "raw_tail": "不存在的实体",
+      "raw_predicate": "关联",
+      "raw_head_type": null,
+      "raw_tail_type": null,
+      "raw_paths": {
+        "raw_head": "$.triples[3].head",
+        "raw_tail": "$.triples[3].tail",
+        "raw_predicate": "$.triples[3].predicate"
+      }
+    },
+    {
+      "run_id": "synthetic-run-p1-v1.2",
+      "contract_version": "P1-v1.2",
+      "input_sha256": "0ab98257929c46dbc6ae8f6456ad5b840be82eb129367bfa8ad41105767bd8dd",
+      "code_commit": "synthetic-fixture-generator-v1",
+      "kb_versions": {
+        "predicate": "fixture-v1.2",
+        "identity": "fixture-v1.2"
+      },
+      "fixture_only": true,
+      "fixture_namespace": "synthetic:p1-v1.2",
+      "raw_triple_id": "triple:6c2e62962926cad715640c5c233ed0177d0c7736fa1bd47ca26a78134cbd295d",
+      "article_id": "art:05ea556199f7bec74c7005a1421f0dddd6d403950938104ebbe8bb5296dd26b1",
+      "raw_response_id": "resp:547fea4b6ff57b7ccdc815d8e641a03a3dc59befba3f075ab45eab1046b4a06f",
+      "parse_attempt_id": "parse:8cbb4577a182bba486a02a75d48843371ecac149fa3644e57764f25aaa972f7d",
+      "json_path": "$.triples[0]",
+      "triple_ordinal": 0,
+      "raw_head": "甲公司",
+      "raw_tail": "营收",
+      "raw_predicate": "达到",
+      "raw_head_type": null,
+      "raw_tail_type": null,
+      "raw_paths": {
+        "raw_head": "$.triples[0].head",
+        "raw_tail": "$.triples[0].tail",
+        "raw_predicate": "$.triples[0].predicate"
+      }
+    }
+  ],
+  "mentions": [
+    {
+      "run_id": "synthetic-run-p1-v1.2",
+      "contract_version": "P1-v1.2",
+      "input_sha256": "0ab98257929c46dbc6ae8f6456ad5b840be82eb129367bfa8ad41105767bd8dd",
+      "code_commit": "synthetic-fixture-generator-v1",
+      "kb_versions": {
+        "predicate": "fixture-v1.2",
+        "identity": "fixture-v1.2"
+      },
+      "fixture_only": true,
+      "fixture_namespace": "synthetic:p1-v1.2",
+      "mention_id": "men:ec5e4c67cdca8c955fe6a9384f09ef5a180f4679b1a68f54e2d9419ef43abe4d",
+      "article_id": "art:ca936588509596a9a1444dcccb2b4313f29989f2ebce6e43582161e9f1ae5685",
+      "raw_triple_id": "triple:fb5d63c20f4e4fb537f4897254e0e6d623cb8463450ab689ef7198097a5a2f65",
+      "sentence_id": "sent:26c89838bc35996edefce1ccc88083de45a20871f342778d574996d73dec2c98",
+      "start": 0,
+      "end": 3,
+      "surface": "甲公司",
+      "endpoint_role": "head",
+      "occurrence_ordinal": 0,
+      "raw_endpoint_ordinal": 0,
+      "raw_name": "甲公司",
+      "raw_type": null,
+      "parsed_type": "企业主体",
+      "final_type": "企业主体",
+      "type_reason_code": "synthetic_type_reviewed",
+      "source_anchor_status": "exact"
+    },
+    {
+      "run_id": "synthetic-run-p1-v1.2",
+      "contract_version": "P1-v1.2",
+      "input_sha256": "0ab98257929c46dbc6ae8f6456ad5b840be82eb129367bfa8ad41105767bd8dd",
+      "code_commit": "synthetic-fixture-generator-v1",
+      "kb_versions": {
+        "predicate": "fixture-v1.2",
+        "identity": "fixture-v1.2"
+      },
+      "fixture_only": true,
+      "fixture_namespace": "synthetic:p1-v1.2",
+      "mention_id": "men:77e5eda95caad4ef24f0dac33a635a23eaf189f85b1e0e7913c904f3bae112a3",
+      "article_id": "art:ca936588509596a9a1444dcccb2b4313f29989f2ebce6e43582161e9f1ae5685",
+      "raw_triple_id": "triple:fb5d63c20f4e4fb537f4897254e0e6d623cb8463450ab689ef7198097a5a2f65",
+      "sentence_id": "sent:26c89838bc35996edefce1ccc88083de45a20871f342778d574996d73dec2c98",
+      "start": 4,
+      "end": 7,
+      "surface": "乙公司",
+      "endpoint_role": "tail",
+      "occurrence_ordinal": 0,
+      "raw_endpoint_ordinal": 0,
+      "raw_name": "乙公司",
+      "raw_type": null,
+      "parsed_type": "企业主体",
+      "final_type": "企业主体",
+      "type_reason_code": "synthetic_type_reviewed",
+      "source_anchor_status": "exact"
+    },
+    {
+      "run_id": "synthetic-run-p1-v1.2",
+      "contract_version": "P1-v1.2",
+      "input_sha256": "0ab98257929c46dbc6ae8f6456ad5b840be82eb129367bfa8ad41105767bd8dd",
+      "code_commit": "synthetic-fixture-generator-v1",
+      "kb_versions": {
+        "predicate": "fixture-v1.2",
+        "identity": "fixture-v1.2"
+      },
+      "fixture_only": true,
+      "fixture_namespace": "synthetic:p1-v1.2",
+      "mention_id": "men:e636592bebc52f0e63ebd9970cc4dae609446b93f728a7b0c03ab35ab173e509",
+      "article_id": "art:ca936588509596a9a1444dcccb2b4313f29989f2ebce6e43582161e9f1ae5685",
+      "raw_triple_id": "triple:bb24cec6e4691938995c8e8a7eb654ec41b0dd02ca86463251be1f1c571cf337",
+      "sentence_id": "sent:b74a6efae2326d169517adbb899b0f3afa425be4b2a1ff275e54ad4b639dfa4a",
+      "start": 10,
+      "end": 13,
+      "surface": "甲公司",
+      "endpoint_role": "head",
+      "occurrence_ordinal": 0,
+      "raw_endpoint_ordinal": 0,
+      "raw_name": "甲公司",
+      "raw_type": null,
+      "parsed_type": "企业主体",
+      "final_type": "企业主体",
+      "type_reason_code": "synthetic_type_reviewed",
+      "source_anchor_status": "exact"
+    },
+    {
+      "run_id": "synthetic-run-p1-v1.2",
+      "contract_version": "P1-v1.2",
+      "input_sha256": "0ab98257929c46dbc6ae8f6456ad5b840be82eb129367bfa8ad41105767bd8dd",
+      "code_commit": "synthetic-fixture-generator-v1",
+      "kb_versions": {
+        "predicate": "fixture-v1.2",
+        "identity": "fixture-v1.2"
+      },
+      "fixture_only": true,
+      "fixture_namespace": "synthetic:p1-v1.2",
+      "mention_id": "men:c4345545ddb7715cf6353a4f78e61c0f270e19e8cf9a2fc1e38c57c77675aba0",
+      "article_id": "art:ca936588509596a9a1444dcccb2b4313f29989f2ebce6e43582161e9f1ae5685",
+      "raw_triple_id": "triple:bb24cec6e4691938995c8e8a7eb654ec41b0dd02ca86463251be1f1c571cf337",
+      "sentence_id": "sent:b74a6efae2326d169517adbb899b0f3afa425be4b2a1ff275e54ad4b639dfa4a",
+      "start": 13,
+      "end": 15,
+      "surface": "营收",
+      "endpoint_role": "tail",
+      "occurrence_ordinal": 0,
+      "raw_endpoint_ordinal": 0,
+      "raw_name": "营收",
+      "raw_type": null,
+      "parsed_type": "指标",
+      "final_type": "指标",
+      "type_reason_code": "synthetic_type_reviewed",
+      "source_anchor_status": "exact"
+    },
+    {
+      "run_id": "synthetic-run-p1-v1.2",
+      "contract_version": "P1-v1.2",
+      "input_sha256": "0ab98257929c46dbc6ae8f6456ad5b840be82eb129367bfa8ad41105767bd8dd",
+      "code_commit": "synthetic-fixture-generator-v1",
+      "kb_versions": {
+        "predicate": "fixture-v1.2",
+        "identity": "fixture-v1.2"
+      },
+      "fixture_only": true,
+      "fixture_namespace": "synthetic:p1-v1.2",
+      "mention_id": "men:41bac54b5f6bbc19b1a3635c4731f852d926acde0c64f999189619faf3ceec36",
+      "article_id": "art:ca936588509596a9a1444dcccb2b4313f29989f2ebce6e43582161e9f1ae5685",
+      "raw_triple_id": "triple:dc1ea829915ed6a2201cec1e9e09d612799936bfcf8fda02551c64a18470708b",
+      "sentence_id": "sent:8856a21f38d5937c36a857000549856b7fc4e8a947e7c9f379f2f8d7d89926b5",
+      "start": 22,
+      "end": 25,
+      "surface": "甲公司",
+      "endpoint_role": "head",
+      "occurrence_ordinal": 0,
+      "raw_endpoint_ordinal": 0,
+      "raw_name": "甲公司",
+      "raw_type": null,
+      "parsed_type": "企业主体",
+      "final_type": "企业主体",
+      "type_reason_code": "synthetic_type_reviewed",
+      "source_anchor_status": "exact"
+    },
+    {
+      "run_id": "synthetic-run-p1-v1.2",
+      "contract_version": "P1-v1.2",
+      "input_sha256": "0ab98257929c46dbc6ae8f6456ad5b840be82eb129367bfa8ad41105767bd8dd",
+      "code_commit": "synthetic-fixture-generator-v1",
+      "kb_versions": {
+        "predicate": "fixture-v1.2",
+        "identity": "fixture-v1.2"
+      },
+      "fixture_only": true,
+      "fixture_namespace": "synthetic:p1-v1.2",
+      "mention_id": "men:23b9f93ef908b3a6d40d9cda5a586dd54ecabe8d7d3b1f747f91142b356b5643",
+      "article_id": "art:ca936588509596a9a1444dcccb2b4313f29989f2ebce6e43582161e9f1ae5685",
+      "raw_triple_id": "triple:dc1ea829915ed6a2201cec1e9e09d612799936bfcf8fda02551c64a18470708b",
+      "sentence_id": "sent:8856a21f38d5937c36a857000549856b7fc4e8a947e7c9f379f2f8d7d89926b5",
+      "start": 29,
+      "end": 32,
+      "surface": "云平台",
+      "endpoint_role": "tail",
+      "occurrence_ordinal": 0,
+      "raw_endpoint_ordinal": 0,
+      "raw_name": "云平台",
+      "raw_type": null,
+      "parsed_type": "未知",
+      "final_type": "未知",
+      "type_reason_code": "synthetic_type_unresolved",
+      "source_anchor_status": "exact"
+    },
+    {
+      "run_id": "synthetic-run-p1-v1.2",
+      "contract_version": "P1-v1.2",
+      "input_sha256": "0ab98257929c46dbc6ae8f6456ad5b840be82eb129367bfa8ad41105767bd8dd",
+      "code_commit": "synthetic-fixture-generator-v1",
+      "kb_versions": {
+        "predicate": "fixture-v1.2",
+        "identity": "fixture-v1.2"
+      },
+      "fixture_only": true,
+      "fixture_namespace": "synthetic:p1-v1.2",
+      "mention_id": "men:d7fc899026d51e279968f7bbdf4fcdcbd1a33fd9391bc2def200eaad1e5b6656",
+      "article_id": "art:05ea556199f7bec74c7005a1421f0dddd6d403950938104ebbe8bb5296dd26b1",
+      "raw_triple_id": "triple:6c2e62962926cad715640c5c233ed0177d0c7736fa1bd47ca26a78134cbd295d",
+      "sentence_id": "sent:4f1d8a0aa203eba2b8d97fd48162184285fd46d53dd3ceaa89b13885e0018e5c",
+      "start": 0,
+      "end": 3,
+      "surface": "甲公司",
+      "endpoint_role": "head",
+      "occurrence_ordinal": 0,
+      "raw_endpoint_ordinal": 0,
+      "raw_name": "甲公司",
+      "raw_type": null,
+      "parsed_type": "企业主体",
+      "final_type": "企业主体",
+      "type_reason_code": "synthetic_type_reviewed",
+      "source_anchor_status": "exact"
+    },
+    {
+      "run_id": "synthetic-run-p1-v1.2",
+      "contract_version": "P1-v1.2",
+      "input_sha256": "0ab98257929c46dbc6ae8f6456ad5b840be82eb129367bfa8ad41105767bd8dd",
+      "code_commit": "synthetic-fixture-generator-v1",
+      "kb_versions": {
+        "predicate": "fixture-v1.2",
+        "identity": "fixture-v1.2"
+      },
+      "fixture_only": true,
+      "fixture_namespace": "synthetic:p1-v1.2",
+      "mention_id": "men:556183723ad3f6cff78e1ccf97377beb6a861154681a9e776e8d105ebabeec1a",
+      "article_id": "art:05ea556199f7bec74c7005a1421f0dddd6d403950938104ebbe8bb5296dd26b1",
+      "raw_triple_id": "triple:6c2e62962926cad715640c5c233ed0177d0c7736fa1bd47ca26a78134cbd295d",
+      "sentence_id": "sent:4f1d8a0aa203eba2b8d97fd48162184285fd46d53dd3ceaa89b13885e0018e5c",
+      "start": 3,
+      "end": 5,
+      "surface": "营收",
+      "endpoint_role": "tail",
+      "occurrence_ordinal": 0,
+      "raw_endpoint_ordinal": 0,
+      "raw_name": "营收",
+      "raw_type": null,
+      "parsed_type": "指标",
+      "final_type": "指标",
+      "type_reason_code": "synthetic_type_reviewed",
+      "source_anchor_status": "exact"
+    },
+    {
+      "run_id": "synthetic-run-p1-v1.2",
+      "contract_version": "P1-v1.2",
+      "input_sha256": "0ab98257929c46dbc6ae8f6456ad5b840be82eb129367bfa8ad41105767bd8dd",
+      "code_commit": "synthetic-fixture-generator-v1",
+      "kb_versions": {
+        "predicate": "fixture-v1.2",
+        "identity": "fixture-v1.2"
+      },
+      "fixture_only": true,
+      "fixture_namespace": "synthetic:p1-v1.2",
+      "mention_id": "men:75ef5a3260eb859f5771b412f9ffb276fb4d5bd1d568cc32933f57ac1b803382",
+      "article_id": "art:ca936588509596a9a1444dcccb2b4313f29989f2ebce6e43582161e9f1ae5685",
+      "raw_triple_id": "triple:9107e250ef4dd85151c4b2535813158509be4f26444c829cc096a2815212883a",
+      "sentence_id": null,
+      "start": null,
+      "end": null,
+      "surface": null,
+      "endpoint_role": "tail",
+      "occurrence_ordinal": null,
+      "raw_endpoint_ordinal": 0,
+      "raw_name": "不存在的实体",
+      "raw_type": null,
+      "parsed_type": "未知",
+      "final_type": "未知",
+      "type_reason_code": "synthetic_type_unresolved",
+      "source_anchor_status": "unresolved"
+    }
+  ],
+  "evidence": [
+    {
+      "run_id": "synthetic-run-p1-v1.2",
+      "contract_version": "P1-v1.2",
+      "input_sha256": "0ab98257929c46dbc6ae8f6456ad5b840be82eb129367bfa8ad41105767bd8dd",
+      "code_commit": "synthetic-fixture-generator-v1",
+      "kb_versions": {
+        "predicate": "fixture-v1.2",
+        "identity": "fixture-v1.2"
+      },
+      "fixture_only": true,
+      "fixture_namespace": "synthetic:p1-v1.2",
+      "evidence_id": "ev:f00f13246135de96a3d36e3371876cb82248d5d87e7d4bebfc9d528adb367037",
+      "article_id": "art:ca936588509596a9a1444dcccb2b4313f29989f2ebce6e43582161e9f1ae5685",
+      "sentence_id": "sent:26c89838bc35996edefce1ccc88083de45a20871f342778d574996d73dec2c98",
+      "start": 0,
+      "end": 10,
+      "text": "甲公司与乙公司合作。"
+    },
+    {
+      "run_id": "synthetic-run-p1-v1.2",
+      "contract_version": "P1-v1.2",
+      "input_sha256": "0ab98257929c46dbc6ae8f6456ad5b840be82eb129367bfa8ad41105767bd8dd",
+      "code_commit": "synthetic-fixture-generator-v1",
+      "kb_versions": {
+        "predicate": "fixture-v1.2",
+        "identity": "fixture-v1.2"
+      },
+      "fixture_only": true,
+      "fixture_namespace": "synthetic:p1-v1.2",
+      "evidence_id": "ev:ce94992d51de7a235884b4820f6d7a215f607b85cfb33687a705aed5644e9ee6",
+      "article_id": "art:ca936588509596a9a1444dcccb2b4313f29989f2ebce6e43582161e9f1ae5685",
+      "sentence_id": "sent:b74a6efae2326d169517adbb899b0f3afa425be4b2a1ff275e54ad4b639dfa4a",
+      "start": 10,
+      "end": 22,
+      "text": "甲公司营收达到13亿元。"
+    },
+    {
+      "run_id": "synthetic-run-p1-v1.2",
+      "contract_version": "P1-v1.2",
+      "input_sha256": "0ab98257929c46dbc6ae8f6456ad5b840be82eb129367bfa8ad41105767bd8dd",
+      "code_commit": "synthetic-fixture-generator-v1",
+      "kb_versions": {
+        "predicate": "fixture-v1.2",
+        "identity": "fixture-v1.2"
+      },
+      "fixture_only": true,
+      "fixture_namespace": "synthetic:p1-v1.2",
+      "evidence_id": "ev:d8a9fa4d96bf949bf625a8a5367dcf374e844985b0280172eb6eb640126a75ec",
+      "article_id": "art:ca936588509596a9a1444dcccb2b4313f29989f2ebce6e43582161e9f1ae5685",
+      "sentence_id": "sent:8856a21f38d5937c36a857000549856b7fc4e8a947e7c9f379f2f8d7d89926b5",
+      "start": 22,
+      "end": 33,
+      "text": "甲公司计划建设云平台。"
+    },
+    {
+      "run_id": "synthetic-run-p1-v1.2",
+      "contract_version": "P1-v1.2",
+      "input_sha256": "0ab98257929c46dbc6ae8f6456ad5b840be82eb129367bfa8ad41105767bd8dd",
+      "code_commit": "synthetic-fixture-generator-v1",
+      "kb_versions": {
+        "predicate": "fixture-v1.2",
+        "identity": "fixture-v1.2"
+      },
+      "fixture_only": true,
+      "fixture_namespace": "synthetic:p1-v1.2",
+      "evidence_id": "ev:7cad551471258cb04cd21550e0ae87c7cf80ec55232e62aca77051851653f09b",
+      "article_id": "art:ca936588509596a9a1444dcccb2b4313f29989f2ebce6e43582161e9f1ae5685",
+      "sentence_id": "sent:ef9b42a697afd334b0c3559d41175030f6ae33a098f974ed8f2285a191c13707",
+      "start": 33,
+      "end": 43,
+      "text": "甲公司推出甲型产品。"
+    },
+    {
+      "run_id": "synthetic-run-p1-v1.2",
+      "contract_version": "P1-v1.2",
+      "input_sha256": "0ab98257929c46dbc6ae8f6456ad5b840be82eb129367bfa8ad41105767bd8dd",
+      "code_commit": "synthetic-fixture-generator-v1",
+      "kb_versions": {
+        "predicate": "fixture-v1.2",
+        "identity": "fixture-v1.2"
+      },
+      "fixture_only": true,
+      "fixture_namespace": "synthetic:p1-v1.2",
+      "evidence_id": "ev:373e6df8ae21fb0475c30264c2bfe4b748190bd6a679b5dc65187fb48d6e3187",
+      "article_id": "art:05ea556199f7bec74c7005a1421f0dddd6d403950938104ebbe8bb5296dd26b1",
+      "sentence_id": "sent:4f1d8a0aa203eba2b8d97fd48162184285fd46d53dd3ceaa89b13885e0018e5c",
+      "start": 0,
+      "end": 12,
+      "text": "甲公司营收达到15亿元。"
+    },
+    {
+      "run_id": "synthetic-run-p1-v1.2",
+      "contract_version": "P1-v1.2",
+      "input_sha256": "0ab98257929c46dbc6ae8f6456ad5b840be82eb129367bfa8ad41105767bd8dd",
+      "code_commit": "synthetic-fixture-generator-v1",
+      "kb_versions": {
+        "predicate": "fixture-v1.2",
+        "identity": "fixture-v1.2"
+      },
+      "fixture_only": true,
+      "fixture_namespace": "synthetic:p1-v1.2",
+      "evidence_id": "ev:538bdfb26908922cb84b73185017f9f78516c35ccf5ba48e72b6dc8382831a8f",
+      "article_id": "art:05ea556199f7bec74c7005a1421f0dddd6d403950938104ebbe8bb5296dd26b1",
+      "sentence_id": "sent:f543863ffdfc5172c51d317d6fbfd91d2d9f2e03613ed5511edbd38507af9317",
+      "start": 12,
+      "end": 22,
+      "text": "甲公司推出乙型产品。"
+    }
+  ],
+  "fact_occurrences": [
+    {
+      "run_id": "synthetic-run-p1-v1.2",
+      "contract_version": "P1-v1.2",
+      "input_sha256": "0ab98257929c46dbc6ae8f6456ad5b840be82eb129367bfa8ad41105767bd8dd",
+      "code_commit": "synthetic-fixture-generator-v1",
+      "kb_versions": {
+        "predicate": "fixture-v1.2",
+        "identity": "fixture-v1.2"
+      },
+      "fixture_only": true,
+      "fixture_namespace": "synthetic:p1-v1.2",
+      "fact_occurrence_id": "occ:8d80db8cc83c053776acc4d4fdffbe1da8e115ff9be6ff8d78df796b7e2ea2e5",
+      "article_id": "art:ca936588509596a9a1444dcccb2b4313f29989f2ebce6e43582161e9f1ae5685",
+      "raw_triple_id": "triple:fb5d63c20f4e4fb537f4897254e0e6d623cb8463450ab689ef7198097a5a2f65",
+      "head_mention_id": "men:ec5e4c67cdca8c955fe6a9384f09ef5a180f4679b1a68f54e2d9419ef43abe4d",
+      "tail_mention_id": "men:77e5eda95caad4ef24f0dac33a635a23eaf189f85b1e0e7913c904f3bae112a3",
+      "head_canonical_id": "ent:5990d792567bd4f7c6ac7fb2fa9f79cbfd70c7dc787a38120f77772140049f77",
+      "tail_canonical_id": "ent:622c6d77a2cdeacc6ea87e7572b6e4332e19158b85f1e428ddb3502b67755437",
+      "predicate_id": "pred:22567de5da94afa7178fb6a74943b971c8127d6d4958c104b098cfc41b8e8849",
+      "direction": "head_to_tail",
+      "value_role": null,
+      "value": null,
+      "unit": null,
+      "comparison_kind": null,
+      "comparison_period": null,
+      "measurement_period": null,
+      "event_time": null,
+      "assertion_state": "actual_candidate",
+      "relation_event": {
+        "sentence_id": "sent:26c89838bc35996edefce1ccc88083de45a20871f342778d574996d73dec2c98",
+        "head_mention_id": "men:ec5e4c67cdca8c955fe6a9384f09ef5a180f4679b1a68f54e2d9419ef43abe4d",
+        "tail_mention_id": "men:77e5eda95caad4ef24f0dac33a635a23eaf189f85b1e0e7913c904f3bae112a3",
+        "event_span": [
+          0,
+          10
+        ],
+        "predicate_span": [
+          7,
+          9
+        ],
+        "predicate_surface": "合作",
+        "cue_spans": [],
+        "assertion_state": "actual_candidate"
+      },
+      "numeric_evidence": null,
+      "evidence_ids": [
+        "ev:f00f13246135de96a3d36e3371876cb82248d5d87e7d4bebfc9d528adb367037"
+      ],
+      "canonical_fact_key": "cfact:5acd2dedbc80e4d1f0206104c873907616dd2f73617a002b96572d3b48fd93ad",
+      "split_group_key": "split:4aaafa98c177841eda18c3b9ac48b4610aed9942339cd73ccd71829b4f149345"
+    },
+    {
+      "run_id": "synthetic-run-p1-v1.2",
+      "contract_version": "P1-v1.2",
+      "input_sha256": "0ab98257929c46dbc6ae8f6456ad5b840be82eb129367bfa8ad41105767bd8dd",
+      "code_commit": "synthetic-fixture-generator-v1",
+      "kb_versions": {
+        "predicate": "fixture-v1.2",
+        "identity": "fixture-v1.2"
+      },
+      "fixture_only": true,
+      "fixture_namespace": "synthetic:p1-v1.2",
+      "fact_occurrence_id": "occ:c9f859687adb940f2712037cc2de6cc91aae92e1645410e7602f61379e65d72a",
+      "article_id": "art:ca936588509596a9a1444dcccb2b4313f29989f2ebce6e43582161e9f1ae5685",
+      "raw_triple_id": "triple:bb24cec6e4691938995c8e8a7eb654ec41b0dd02ca86463251be1f1c571cf337",
+      "head_mention_id": "men:e636592bebc52f0e63ebd9970cc4dae609446b93f728a7b0c03ab35ab173e509",
+      "tail_mention_id": "men:c4345545ddb7715cf6353a4f78e61c0f270e19e8cf9a2fc1e38c57c77675aba0",
+      "head_canonical_id": "ent:5990d792567bd4f7c6ac7fb2fa9f79cbfd70c7dc787a38120f77772140049f77",
+      "tail_canonical_id": "ent:763deab9aeadfe38d5e96b2781e38f3c0694e58ea7f8e7d51f4e714c013b2552",
+      "predicate_id": "pred:f1af87c7fcd2097f5d294f46e06624986881a392f2dfde99a5104ce668a8f94d",
+      "direction": "head_to_tail",
+      "value_role": "level",
+      "value": "13",
+      "unit": "亿元",
+      "comparison_kind": "none",
+      "comparison_period": null,
+      "measurement_period": null,
+      "event_time": null,
+      "assertion_state": "actual_candidate",
+      "relation_event": {
+        "sentence_id": "sent:b74a6efae2326d169517adbb899b0f3afa425be4b2a1ff275e54ad4b639dfa4a",
+        "head_mention_id": "men:e636592bebc52f0e63ebd9970cc4dae609446b93f728a7b0c03ab35ab173e509",
+        "tail_mention_id": "men:c4345545ddb7715cf6353a4f78e61c0f270e19e8cf9a2fc1e38c57c77675aba0",
+        "event_span": [
+          10,
+          22
+        ],
+        "predicate_span": [
+          15,
+          17
+        ],
+        "predicate_surface": "达到",
+        "cue_spans": [],
+        "assertion_state": "actual_candidate"
+      },
+      "numeric_evidence": {
+        "number_span": [
+          17,
+          19
+        ],
+        "quantity_span": [
+          17,
+          21
+        ],
+        "unit_span": [
+          19,
+          21
+        ],
+        "binding_span": [
+          13,
+          21
+        ],
+        "value_role": "level",
+        "comparison_kind": "none",
+        "comparison_marker_span": null,
+        "comparison_period_span": null,
+        "measurement_period_span": null,
+        "event_time_span": null,
+        "time_span": null,
+        "time_surface": null,
+        "time_role": null,
+        "modality_span": null,
+        "missing_reasons": {
+          "comparison_marker_span": "not_stated",
+          "comparison_period_span": "not_stated",
+          "measurement_period_span": "not_stated",
+          "event_time_span": "not_stated",
+          "time_span": "not_stated",
+          "modality_span": "not_stated"
+        }
+      },
+      "evidence_ids": [
+        "ev:ce94992d51de7a235884b4820f6d7a215f607b85cfb33687a705aed5644e9ee6"
+      ],
+      "canonical_fact_key": "cfact:6045fa259b1a972a4f6ca3277bc9bb19769e8e8c9dd5e17ae67cf6316860ce2d",
+      "split_group_key": "split:e52b762c35af672e3077215437554d3f5d0b6e3c812a8bfb2745597638997c46"
+    },
+    {
+      "run_id": "synthetic-run-p1-v1.2",
+      "contract_version": "P1-v1.2",
+      "input_sha256": "0ab98257929c46dbc6ae8f6456ad5b840be82eb129367bfa8ad41105767bd8dd",
+      "code_commit": "synthetic-fixture-generator-v1",
+      "kb_versions": {
+        "predicate": "fixture-v1.2",
+        "identity": "fixture-v1.2"
+      },
+      "fixture_only": true,
+      "fixture_namespace": "synthetic:p1-v1.2",
+      "fact_occurrence_id": "occ:4cd59080cd27e607ba9d49f5a30f6f8fb44cf0ff42b0e644f4513db4ef064b46",
+      "article_id": "art:ca936588509596a9a1444dcccb2b4313f29989f2ebce6e43582161e9f1ae5685",
+      "raw_triple_id": "triple:dc1ea829915ed6a2201cec1e9e09d612799936bfcf8fda02551c64a18470708b",
+      "head_mention_id": "men:41bac54b5f6bbc19b1a3635c4731f852d926acde0c64f999189619faf3ceec36",
+      "tail_mention_id": "men:23b9f93ef908b3a6d40d9cda5a586dd54ecabe8d7d3b1f747f91142b356b5643",
+      "head_canonical_id": "ent:5990d792567bd4f7c6ac7fb2fa9f79cbfd70c7dc787a38120f77772140049f77",
+      "tail_canonical_id": "ent:07cd77646080a5e111677f07c3631b3fd6455e2177556061326bac60ccff67f0",
+      "predicate_id": null,
+      "direction": "head_to_tail",
+      "value_role": null,
+      "value": null,
+      "unit": null,
+      "comparison_kind": null,
+      "comparison_period": null,
+      "measurement_period": null,
+      "event_time": null,
+      "assertion_state": "planned",
+      "relation_event": {
+        "sentence_id": "sent:8856a21f38d5937c36a857000549856b7fc4e8a947e7c9f379f2f8d7d89926b5",
+        "head_mention_id": "men:41bac54b5f6bbc19b1a3635c4731f852d926acde0c64f999189619faf3ceec36",
+        "tail_mention_id": "men:23b9f93ef908b3a6d40d9cda5a586dd54ecabe8d7d3b1f747f91142b356b5643",
+        "event_span": [
+          22,
+          33
+        ],
+        "predicate_span": [
+          27,
+          29
+        ],
+        "predicate_surface": "建设",
+        "cue_spans": [
+          {
+            "kind": "planned",
+            "span": [
+              25,
+              27
+            ],
+            "surface": "计划"
+          }
+        ],
+        "assertion_state": "planned"
+      },
+      "numeric_evidence": null,
+      "evidence_ids": [
+        "ev:d8a9fa4d96bf949bf625a8a5367dcf374e844985b0280172eb6eb640126a75ec"
+      ],
+      "canonical_fact_key": "cfact:d3378ce7c285916bcc30cf78925a357ebe205c0a5e256a089514d93795f0ff79",
+      "split_group_key": "split:45bde21755d283e96be9d88424d1ef8ced3d5d8ff38129b6cb5a27cd2e645544"
+    },
+    {
+      "run_id": "synthetic-run-p1-v1.2",
+      "contract_version": "P1-v1.2",
+      "input_sha256": "0ab98257929c46dbc6ae8f6456ad5b840be82eb129367bfa8ad41105767bd8dd",
+      "code_commit": "synthetic-fixture-generator-v1",
+      "kb_versions": {
+        "predicate": "fixture-v1.2",
+        "identity": "fixture-v1.2"
+      },
+      "fixture_only": true,
+      "fixture_namespace": "synthetic:p1-v1.2",
+      "fact_occurrence_id": "occ:3c8d4eef937cd7a3432ce30b193b71710859aa7f8fc224476db1566d2daf574b",
+      "article_id": "art:05ea556199f7bec74c7005a1421f0dddd6d403950938104ebbe8bb5296dd26b1",
+      "raw_triple_id": "triple:6c2e62962926cad715640c5c233ed0177d0c7736fa1bd47ca26a78134cbd295d",
+      "head_mention_id": "men:d7fc899026d51e279968f7bbdf4fcdcbd1a33fd9391bc2def200eaad1e5b6656",
+      "tail_mention_id": "men:556183723ad3f6cff78e1ccf97377beb6a861154681a9e776e8d105ebabeec1a",
+      "head_canonical_id": "ent:5990d792567bd4f7c6ac7fb2fa9f79cbfd70c7dc787a38120f77772140049f77",
+      "tail_canonical_id": "ent:763deab9aeadfe38d5e96b2781e38f3c0694e58ea7f8e7d51f4e714c013b2552",
+      "predicate_id": "pred:f1af87c7fcd2097f5d294f46e06624986881a392f2dfde99a5104ce668a8f94d",
+      "direction": "head_to_tail",
+      "value_role": "level",
+      "value": "15",
+      "unit": "亿元",
+      "comparison_kind": "none",
+      "comparison_period": null,
+      "measurement_period": null,
+      "event_time": null,
+      "assertion_state": "actual_candidate",
+      "relation_event": {
+        "sentence_id": "sent:4f1d8a0aa203eba2b8d97fd48162184285fd46d53dd3ceaa89b13885e0018e5c",
+        "head_mention_id": "men:d7fc899026d51e279968f7bbdf4fcdcbd1a33fd9391bc2def200eaad1e5b6656",
+        "tail_mention_id": "men:556183723ad3f6cff78e1ccf97377beb6a861154681a9e776e8d105ebabeec1a",
+        "event_span": [
+          0,
+          12
+        ],
+        "predicate_span": [
+          5,
+          7
+        ],
+        "predicate_surface": "达到",
+        "cue_spans": [],
+        "assertion_state": "actual_candidate"
+      },
+      "numeric_evidence": {
+        "number_span": [
+          7,
+          9
+        ],
+        "quantity_span": [
+          7,
+          11
+        ],
+        "unit_span": [
+          9,
+          11
+        ],
+        "binding_span": [
+          3,
+          11
+        ],
+        "value_role": "level",
+        "comparison_kind": "none",
+        "comparison_marker_span": null,
+        "comparison_period_span": null,
+        "measurement_period_span": null,
+        "event_time_span": null,
+        "time_span": null,
+        "time_surface": null,
+        "time_role": null,
+        "modality_span": null,
+        "missing_reasons": {
+          "comparison_marker_span": "not_stated",
+          "comparison_period_span": "not_stated",
+          "measurement_period_span": "not_stated",
+          "event_time_span": "not_stated",
+          "time_span": "not_stated",
+          "modality_span": "not_stated"
+        }
+      },
+      "evidence_ids": [
+        "ev:373e6df8ae21fb0475c30264c2bfe4b748190bd6a679b5dc65187fb48d6e3187"
+      ],
+      "canonical_fact_key": "cfact:8ccaedb6de1aa5546521cbfacfc20b760ed849beac22f76c99d7b92657a96053",
+      "split_group_key": "split:e52b762c35af672e3077215437554d3f5d0b6e3c812a8bfb2745597638997c46"
+    }
+  ],
+  "fact_observations": [
+    {
+      "run_id": "synthetic-run-p1-v1.2",
+      "contract_version": "P1-v1.2",
+      "input_sha256": "0ab98257929c46dbc6ae8f6456ad5b840be82eb129367bfa8ad41105767bd8dd",
+      "code_commit": "synthetic-fixture-generator-v1",
+      "kb_versions": {
+        "predicate": "fixture-v1.2",
+        "identity": "fixture-v1.2"
+      },
+      "fixture_only": true,
+      "fixture_namespace": "synthetic:p1-v1.2",
+      "fact_observation_id": "fobs:2085358082973a8e6fb26b6ece0e3d1da962d10044600ba947f491de32e7c7ee",
+      "fact_occurrence_id": "occ:8d80db8cc83c053776acc4d4fdffbe1da8e115ff9be6ff8d78df796b7e2ea2e5",
+      "corp_observation_id": "obs:e4c308ddfc2cc0ae245e61ff554ef0b4e62c652e85a0d1927a54c0294339c64b",
+      "source_row_id": "src:2c7ad8eed7d49c5032b801f54ec7587099d98762bb8aae12d167010f678ceaaa",
+      "relevance_status": "relevant",
+      "relevance_reason": "synthetic_case",
+      "evidence_ids": [
+        "ev:f00f13246135de96a3d36e3371876cb82248d5d87e7d4bebfc9d528adb367037"
+      ],
+      "decision_id": "dec:fe3817ae568e5d2939490819a86fb8cce92f0832d00d6bf2fba6cd5996293b5b",
+      "decision_cutoff_seq": 28
+    },
+    {
+      "run_id": "synthetic-run-p1-v1.2",
+      "contract_version": "P1-v1.2",
+      "input_sha256": "0ab98257929c46dbc6ae8f6456ad5b840be82eb129367bfa8ad41105767bd8dd",
+      "code_commit": "synthetic-fixture-generator-v1",
+      "kb_versions": {
+        "predicate": "fixture-v1.2",
+        "identity": "fixture-v1.2"
+      },
+      "fixture_only": true,
+      "fixture_namespace": "synthetic:p1-v1.2",
+      "fact_observation_id": "fobs:3e602fa5e738bddf0e1b6acf76fcfd8b18faa0d3d02942e9c4823603c2983988",
+      "fact_occurrence_id": "occ:8d80db8cc83c053776acc4d4fdffbe1da8e115ff9be6ff8d78df796b7e2ea2e5",
+      "corp_observation_id": "obs:028d5c32e1c040b7cdef6f42d4d5f688a5ce5cdb9a13ce5efb04920b49d369d4",
+      "source_row_id": "src:d893b1e0c6080b906f15bce31e6aff2bad58d44d750e5150d8cee4a749eac119",
+      "relevance_status": "irrelevant",
+      "relevance_reason": "synthetic_case",
+      "evidence_ids": [
+        "ev:f00f13246135de96a3d36e3371876cb82248d5d87e7d4bebfc9d528adb367037"
+      ],
+      "decision_id": "dec:33096f13aedc2eab223ef93ae699bfeb4ceec42267ad05b750d953a2490b2706",
+      "decision_cutoff_seq": 29
+    },
+    {
+      "run_id": "synthetic-run-p1-v1.2",
+      "contract_version": "P1-v1.2",
+      "input_sha256": "0ab98257929c46dbc6ae8f6456ad5b840be82eb129367bfa8ad41105767bd8dd",
+      "code_commit": "synthetic-fixture-generator-v1",
+      "kb_versions": {
+        "predicate": "fixture-v1.2",
+        "identity": "fixture-v1.2"
+      },
+      "fixture_only": true,
+      "fixture_namespace": "synthetic:p1-v1.2",
+      "fact_observation_id": "fobs:bbd657c8a20ebe58ece77f7bc7352e34cc408687f8f8c64014d0a6553f39f114",
+      "fact_occurrence_id": "occ:c9f859687adb940f2712037cc2de6cc91aae92e1645410e7602f61379e65d72a",
+      "corp_observation_id": "obs:e4c308ddfc2cc0ae245e61ff554ef0b4e62c652e85a0d1927a54c0294339c64b",
+      "source_row_id": "src:2c7ad8eed7d49c5032b801f54ec7587099d98762bb8aae12d167010f678ceaaa",
+      "relevance_status": "relevant",
+      "relevance_reason": "synthetic_case",
+      "evidence_ids": [
+        "ev:ce94992d51de7a235884b4820f6d7a215f607b85cfb33687a705aed5644e9ee6"
+      ],
+      "decision_id": "dec:80b4aa51b7b78f10e01f1a6c639bf49bc888742f22634d06f5e252ef347f1373",
+      "decision_cutoff_seq": 30
+    },
+    {
+      "run_id": "synthetic-run-p1-v1.2",
+      "contract_version": "P1-v1.2",
+      "input_sha256": "0ab98257929c46dbc6ae8f6456ad5b840be82eb129367bfa8ad41105767bd8dd",
+      "code_commit": "synthetic-fixture-generator-v1",
+      "kb_versions": {
+        "predicate": "fixture-v1.2",
+        "identity": "fixture-v1.2"
+      },
+      "fixture_only": true,
+      "fixture_namespace": "synthetic:p1-v1.2",
+      "fact_observation_id": "fobs:3aa574c79f9d75125bcc49c54b17dc58300f75280e8e7b69935236cf78c0ff7c",
+      "fact_occurrence_id": "occ:c9f859687adb940f2712037cc2de6cc91aae92e1645410e7602f61379e65d72a",
+      "corp_observation_id": "obs:028d5c32e1c040b7cdef6f42d4d5f688a5ce5cdb9a13ce5efb04920b49d369d4",
+      "source_row_id": "src:d893b1e0c6080b906f15bce31e6aff2bad58d44d750e5150d8cee4a749eac119",
+      "relevance_status": "irrelevant",
+      "relevance_reason": "synthetic_case",
+      "evidence_ids": [
+        "ev:ce94992d51de7a235884b4820f6d7a215f607b85cfb33687a705aed5644e9ee6"
+      ],
+      "decision_id": "dec:ff4d0bc7d93d33491f80ef632506edecef9145a73223d0ee21d6dcf55e6cdd7e",
+      "decision_cutoff_seq": 31
+    },
+    {
+      "run_id": "synthetic-run-p1-v1.2",
+      "contract_version": "P1-v1.2",
+      "input_sha256": "0ab98257929c46dbc6ae8f6456ad5b840be82eb129367bfa8ad41105767bd8dd",
+      "code_commit": "synthetic-fixture-generator-v1",
+      "kb_versions": {
+        "predicate": "fixture-v1.2",
+        "identity": "fixture-v1.2"
+      },
+      "fixture_only": true,
+      "fixture_namespace": "synthetic:p1-v1.2",
+      "fact_observation_id": "fobs:da694e19979620812f639a18624bcb4de48a1e18309f4e724ebacaba49d0067a",
+      "fact_occurrence_id": "occ:4cd59080cd27e607ba9d49f5a30f6f8fb44cf0ff42b0e644f4513db4ef064b46",
+      "corp_observation_id": "obs:e4c308ddfc2cc0ae245e61ff554ef0b4e62c652e85a0d1927a54c0294339c64b",
+      "source_row_id": "src:2c7ad8eed7d49c5032b801f54ec7587099d98762bb8aae12d167010f678ceaaa",
+      "relevance_status": "review",
+      "relevance_reason": "synthetic_case",
+      "evidence_ids": [
+        "ev:d8a9fa4d96bf949bf625a8a5367dcf374e844985b0280172eb6eb640126a75ec"
+      ],
+      "decision_id": "dec:70183ae0e74ab206698bea0a8f2243c240991a7bd5d119b7364b4bdc94b52a07",
+      "decision_cutoff_seq": 32
+    },
+    {
+      "run_id": "synthetic-run-p1-v1.2",
+      "contract_version": "P1-v1.2",
+      "input_sha256": "0ab98257929c46dbc6ae8f6456ad5b840be82eb129367bfa8ad41105767bd8dd",
+      "code_commit": "synthetic-fixture-generator-v1",
+      "kb_versions": {
+        "predicate": "fixture-v1.2",
+        "identity": "fixture-v1.2"
+      },
+      "fixture_only": true,
+      "fixture_namespace": "synthetic:p1-v1.2",
+      "fact_observation_id": "fobs:d18cf4887cf95e361d219f124510842e50a9f4bb124191af61f8bee80d853582",
+      "fact_occurrence_id": "occ:4cd59080cd27e607ba9d49f5a30f6f8fb44cf0ff42b0e644f4513db4ef064b46",
+      "corp_observation_id": "obs:028d5c32e1c040b7cdef6f42d4d5f688a5ce5cdb9a13ce5efb04920b49d369d4",
+      "source_row_id": "src:d893b1e0c6080b906f15bce31e6aff2bad58d44d750e5150d8cee4a749eac119",
+      "relevance_status": "irrelevant",
+      "relevance_reason": "synthetic_case",
+      "evidence_ids": [
+        "ev:d8a9fa4d96bf949bf625a8a5367dcf374e844985b0280172eb6eb640126a75ec"
+      ],
+      "decision_id": "dec:19fbcde68d2a6a72ae3b9aac61f278bcf372672b131a069347e3eefd50c352d4",
+      "decision_cutoff_seq": 33
+    },
+    {
+      "run_id": "synthetic-run-p1-v1.2",
+      "contract_version": "P1-v1.2",
+      "input_sha256": "0ab98257929c46dbc6ae8f6456ad5b840be82eb129367bfa8ad41105767bd8dd",
+      "code_commit": "synthetic-fixture-generator-v1",
+      "kb_versions": {
+        "predicate": "fixture-v1.2",
+        "identity": "fixture-v1.2"
+      },
+      "fixture_only": true,
+      "fixture_namespace": "synthetic:p1-v1.2",
+      "fact_observation_id": "fobs:32e27a6edb2185779f13a277baef60c55dd0086cb58579b254cc6a95b61f5a6f",
+      "fact_occurrence_id": "occ:3c8d4eef937cd7a3432ce30b193b71710859aa7f8fc224476db1566d2daf574b",
+      "corp_observation_id": "obs:2e81f9e61059ed5964a8ee8516d475686164842902b83d12eae6f9053d66fe36",
+      "source_row_id": "src:252d647ae3303c83431face887252aa7c7b14e63735b94cc998541a162aa0854",
+      "relevance_status": "relevant",
+      "relevance_reason": "synthetic_case",
+      "evidence_ids": [
+        "ev:373e6df8ae21fb0475c30264c2bfe4b748190bd6a679b5dc65187fb48d6e3187"
+      ],
+      "decision_id": "dec:ceacbbc685ecc2c25ee805422ea24cba12282e6b04fd73f6b0859eb4fa6052f5",
+      "decision_cutoff_seq": 34
+    }
+  ],
+  "attribute_assertions": [
+    {
+      "run_id": "synthetic-run-p1-v1.2",
+      "contract_version": "P1-v1.2",
+      "input_sha256": "0ab98257929c46dbc6ae8f6456ad5b840be82eb129367bfa8ad41105767bd8dd",
+      "code_commit": "synthetic-fixture-generator-v1",
+      "kb_versions": {
+        "predicate": "fixture-v1.2",
+        "identity": "fixture-v1.2"
+      },
+      "fixture_only": true,
+      "fixture_namespace": "synthetic:p1-v1.2",
+      "attribute_assertion_id": "attr:0c8e9e6659917ac8dbdd4ba458d7283b43723af70743b1d43a1ef49f3dfcef8b",
+      "canonical_id": "ent:5990d792567bd4f7c6ac7fb2fa9f79cbfd70c7dc787a38120f77772140049f77",
+      "attribute_kind": "SpecificForms",
+      "value_id_or_literal": "甲型产品",
+      "mention_id": "men:ec5e4c67cdca8c955fe6a9384f09ef5a180f4679b1a68f54e2d9419ef43abe4d",
+      "article_id": "art:ca936588509596a9a1444dcccb2b4313f29989f2ebce6e43582161e9f1ae5685",
+      "source_row_id": "src:2c7ad8eed7d49c5032b801f54ec7587099d98762bb8aae12d167010f678ceaaa",
+      "corp_observation_id": "obs:e4c308ddfc2cc0ae245e61ff554ef0b4e62c652e85a0d1927a54c0294339c64b",
+      "evidence_ids": [
+        "ev:7cad551471258cb04cd21550e0ae87c7cf80ec55232e62aca77051851653f09b"
+      ],
+      "decision_id": "dec:5499e851187e1735310a4b65e88daf04e00a6bb8006c78a89a600b4405b66434",
+      "kb_version": "fixture-v1.2",
+      "status": "revoked",
+      "valid_from_seq": 36,
+      "valid_through_seq": 38,
+      "value_span": [
+        38,
+        42
+      ]
+    },
+    {
+      "run_id": "synthetic-run-p1-v1.2",
+      "contract_version": "P1-v1.2",
+      "input_sha256": "0ab98257929c46dbc6ae8f6456ad5b840be82eb129367bfa8ad41105767bd8dd",
+      "code_commit": "synthetic-fixture-generator-v1",
+      "kb_versions": {
+        "predicate": "fixture-v1.2",
+        "identity": "fixture-v1.2"
+      },
+      "fixture_only": true,
+      "fixture_namespace": "synthetic:p1-v1.2",
+      "attribute_assertion_id": "attr:8ab05df1ebe3c4a84a0e2edea21da666c4b4812bbc74c0570763f52b5d4979f4",
+      "canonical_id": "ent:5990d792567bd4f7c6ac7fb2fa9f79cbfd70c7dc787a38120f77772140049f77",
+      "attribute_kind": "SpecificForms",
+      "value_id_or_literal": "乙型产品",
+      "mention_id": "men:d7fc899026d51e279968f7bbdf4fcdcbd1a33fd9391bc2def200eaad1e5b6656",
+      "article_id": "art:05ea556199f7bec74c7005a1421f0dddd6d403950938104ebbe8bb5296dd26b1",
+      "source_row_id": "src:252d647ae3303c83431face887252aa7c7b14e63735b94cc998541a162aa0854",
+      "corp_observation_id": "obs:2e81f9e61059ed5964a8ee8516d475686164842902b83d12eae6f9053d66fe36",
+      "evidence_ids": [
+        "ev:538bdfb26908922cb84b73185017f9f78516c35ccf5ba48e72b6dc8382831a8f"
+      ],
+      "decision_id": "dec:c07379529cf141d2b8c70473899991071a6890de1503d09f3842f6def42a0717",
+      "kb_version": "fixture-v1.2",
+      "status": "approved",
+      "valid_from_seq": 37,
+      "valid_through_seq": null,
+      "value_span": [
+        17,
+        21
+      ]
+    }
+  ],
+  "decision_events": [
+    {
+      "run_id": "synthetic-run-p1-v1.2",
+      "contract_version": "P1-v1.2",
+      "target_kind": "source_row",
+      "target_id": "src:2c7ad8eed7d49c5032b801f54ec7587099d98762bb8aae12d167010f678ceaaa",
+      "stage": "qualification",
+      "after": {
+        "status": "extractable"
+      },
+      "candidate_ids": [],
+      "evidence_ids": [],
+      "method": "synthetic_fixture",
+      "rule_id": "fixture-only",
+      "kb_version": "fixture-v1.2",
+      "reviewer": "synthetic-fixture",
+      "decided_at": "2026-09-29T00:00:00Z",
+      "status": "active",
+      "reason_code": "synthetic_qualification",
+      "step": "qualification",
+      "origin_kind": "synthetic_case",
+      "origin_ref": "source-1",
+      "origin_action_ordinal": 1,
+      "request_value": {
+        "status": "extractable"
+      },
+      "source_event_key": "sourceevt:a0d2b824cd67df02fc4a6d24059659db0292e3e04c840bd139ef3e8f37b7e258",
+      "request_fingerprint": "016d81f4c935c120d90b5720dac9f922f1c8772a42adb80b6d204e3da48e9e94",
+      "ledger_seq": 1,
+      "target_seq": 1,
+      "supersedes": null,
+      "before": null,
+      "decision_id": "dec:e523b64f444b16f2cd74b075b71e1eae804f599ec78fe333bcc7d8809a093297"
+    },
+    {
+      "run_id": "synthetic-run-p1-v1.2",
+      "contract_version": "P1-v1.2",
+      "target_kind": "source_row",
+      "target_id": "src:d893b1e0c6080b906f15bce31e6aff2bad58d44d750e5150d8cee4a749eac119",
+      "stage": "qualification",
+      "after": {
+        "status": "duplicate"
+      },
+      "candidate_ids": [],
+      "evidence_ids": [],
+      "method": "synthetic_fixture",
+      "rule_id": "fixture-only",
+      "kb_version": "fixture-v1.2",
+      "reviewer": "synthetic-fixture",
+      "decided_at": "2026-09-29T00:00:00Z",
+      "status": "active",
+      "reason_code": "synthetic_qualification",
+      "step": "qualification",
+      "origin_kind": "synthetic_case",
+      "origin_ref": "source-2",
+      "origin_action_ordinal": 1,
+      "request_value": {
+        "status": "duplicate"
+      },
+      "source_event_key": "sourceevt:5315a727037fdadc6787cf132cacd856a2bbc15444b74f3d34e1c84e91dd3af9",
+      "request_fingerprint": "24eda3b259796486a28b86959758720b2a435eef37bd83054f9c6c764b161b6b",
+      "ledger_seq": 2,
+      "target_seq": 1,
+      "supersedes": null,
+      "before": null,
+      "decision_id": "dec:8aca2a3c95363e56818b76c8e602d9bde1f946112cece1875efc6ecd9502d7b7"
+    },
+    {
+      "run_id": "synthetic-run-p1-v1.2",
+      "contract_version": "P1-v1.2",
+      "target_kind": "source_row",
+      "target_id": "src:252d647ae3303c83431face887252aa7c7b14e63735b94cc998541a162aa0854",
+      "stage": "qualification",
+      "after": {
+        "status": "extractable"
+      },
+      "candidate_ids": [],
+      "evidence_ids": [],
+      "method": "synthetic_fixture",
+      "rule_id": "fixture-only",
+      "kb_version": "fixture-v1.2",
+      "reviewer": "synthetic-fixture",
+      "decided_at": "2026-09-29T00:00:00Z",
+      "status": "active",
+      "reason_code": "synthetic_qualification",
+      "step": "qualification",
+      "origin_kind": "synthetic_case",
+      "origin_ref": "source-3",
+      "origin_action_ordinal": 1,
+      "request_value": {
+        "status": "extractable"
+      },
+      "source_event_key": "sourceevt:a56c624d69798d9da1b673c14bdb950e398f99f0e81e18084fbabb14761fd424",
+      "request_fingerprint": "3cbf1bc58aa676df013a319c56daf11ed27cce271d5ebe479d48f69e6dfe13e7",
+      "ledger_seq": 3,
+      "target_seq": 1,
+      "supersedes": null,
+      "before": null,
+      "decision_id": "dec:4a79e4f9059ccf7ed02a22b091ad1b6ab3bb68287c71c57e3a50b0e639632f74"
+    },
+    {
+      "run_id": "synthetic-run-p1-v1.2",
+      "contract_version": "P1-v1.2",
+      "target_kind": "predicate",
+      "target_id": "pred:22567de5da94afa7178fb6a74943b971c8127d6d4958c104b098cfc41b8e8849",
+      "stage": "predicate_kb",
+      "after": {
+        "status": "approved"
+      },
+      "candidate_ids": [],
+      "evidence_ids": [],
+      "method": "synthetic_fixture",
+      "rule_id": "fixture-only",
+      "kb_version": "fixture-v1.2",
+      "reviewer": "synthetic-fixture",
+      "decided_at": "2026-09-29T00:00:00Z",
+      "status": "active",
+      "reason_code": "synthetic_predicate",
+      "step": "predicate_kb",
+      "origin_kind": "synthetic_case",
+      "origin_ref": "pred:22567de5da94afa7178fb6a74943b971c8127d6d4958c104b098cfc41b8e8849",
+      "origin_action_ordinal": 1,
+      "request_value": {
+        "status": "approved"
+      },
+      "source_event_key": "sourceevt:f91ff07e589c10d25b8293ee3e4d3d1674bb29834d87b10a0482b59fbb1428ca",
+      "request_fingerprint": "146afd6da771e63093f9390fb86769b0ab4810770d4cca88b71185701f75d9ea",
+      "ledger_seq": 4,
+      "target_seq": 1,
+      "supersedes": null,
+      "before": null,
+      "decision_id": "dec:1575dabc8f45a45fe80422b83274b0adbd93bd276200398be86ab2071940c6a9"
+    },
+    {
+      "run_id": "synthetic-run-p1-v1.2",
+      "contract_version": "P1-v1.2",
+      "target_kind": "predicate",
+      "target_id": "pred:f1af87c7fcd2097f5d294f46e06624986881a392f2dfde99a5104ce668a8f94d",
+      "stage": "predicate_kb",
+      "after": {
+        "status": "approved"
+      },
+      "candidate_ids": [],
+      "evidence_ids": [],
+      "method": "synthetic_fixture",
+      "rule_id": "fixture-only",
+      "kb_version": "fixture-v1.2",
+      "reviewer": "synthetic-fixture",
+      "decided_at": "2026-09-29T00:00:00Z",
+      "status": "active",
+      "reason_code": "synthetic_predicate",
+      "step": "predicate_kb",
+      "origin_kind": "synthetic_case",
+      "origin_ref": "pred:f1af87c7fcd2097f5d294f46e06624986881a392f2dfde99a5104ce668a8f94d",
+      "origin_action_ordinal": 1,
+      "request_value": {
+        "status": "approved"
+      },
+      "source_event_key": "sourceevt:fdadd3739d6f87ea23df76152089c14494a126081a3d3c543a7b3e98be77fcf6",
+      "request_fingerprint": "09cf9ac65d7983c06ac9720af356b3a8b1895de6a9d77ab2eac126ba4b20843d",
+      "ledger_seq": 5,
+      "target_seq": 1,
+      "supersedes": null,
+      "before": null,
+      "decision_id": "dec:92b815b52955a5b68c2464ac2293bbe4513ff23130230c97f3b8aff54fd568aa"
+    },
+    {
+      "run_id": "synthetic-run-p1-v1.2",
+      "contract_version": "P1-v1.2",
+      "target_kind": "external_identity_key",
+      "target_id": "extkey:2697f1f9b3da1fb0f5bee9cbe98d88d56a8fd3fe299cc4780abeb2975a80170b",
+      "stage": "identity_registry",
+      "after": {
+        "status": "approved",
+        "canonical_id": "ent:622c6d77a2cdeacc6ea87e7572b6e4332e19158b85f1e428ddb3502b67755437"
+      },
+      "candidate_ids": [],
+      "evidence_ids": [
+        "ev:f00f13246135de96a3d36e3371876cb82248d5d87e7d4bebfc9d528adb367037"
+      ],
+      "method": "synthetic_fixture",
+      "rule_id": "fixture-only",
+      "kb_version": "fixture-v1.2",
+      "reviewer": "synthetic-fixture",
+      "decided_at": "2026-09-29T00:00:00Z",
+      "status": "active",
+      "reason_code": "synthetic_external_key",
+      "step": "identity_registry",
+      "origin_kind": "synthetic_case",
+      "origin_ref": "extkey:2697f1f9b3da1fb0f5bee9cbe98d88d56a8fd3fe299cc4780abeb2975a80170b",
+      "origin_action_ordinal": 1,
+      "request_value": {
+        "status": "approved",
+        "canonical_id": "ent:622c6d77a2cdeacc6ea87e7572b6e4332e19158b85f1e428ddb3502b67755437"
+      },
+      "source_event_key": "sourceevt:89983a2a82931edd47a4d59f72487ccb5d56fac5ea25c49490dc7e70b70a2231",
+      "request_fingerprint": "c0a947044d3e5ec4617155175f425d1630e6a8251477655496312423c8b0d67a",
+      "ledger_seq": 6,
+      "target_seq": 1,
+      "supersedes": null,
+      "before": null,
+      "decision_id": "dec:ec0e13bd38d99bc114e0e71a437a890b581260eabb42e2c493ce6e8714dfa41c"
+    },
+    {
+      "run_id": "synthetic-run-p1-v1.2",
+      "contract_version": "P1-v1.2",
+      "target_kind": "external_identity_key",
+      "target_id": "extkey:8280bede6eaf325d201df785b17d594dad14152ba0b410118de8188ca436349c",
+      "stage": "identity_registry",
+      "after": {
+        "status": "approved",
+        "canonical_id": "ent:763deab9aeadfe38d5e96b2781e38f3c0694e58ea7f8e7d51f4e714c013b2552"
+      },
+      "candidate_ids": [],
+      "evidence_ids": [
+        "ev:373e6df8ae21fb0475c30264c2bfe4b748190bd6a679b5dc65187fb48d6e3187",
+        "ev:ce94992d51de7a235884b4820f6d7a215f607b85cfb33687a705aed5644e9ee6"
+      ],
+      "method": "synthetic_fixture",
+      "rule_id": "fixture-only",
+      "kb_version": "fixture-v1.2",
+      "reviewer": "synthetic-fixture",
+      "decided_at": "2026-09-29T00:00:00Z",
+      "status": "active",
+      "reason_code": "synthetic_external_key",
+      "step": "identity_registry",
+      "origin_kind": "synthetic_case",
+      "origin_ref": "extkey:8280bede6eaf325d201df785b17d594dad14152ba0b410118de8188ca436349c",
+      "origin_action_ordinal": 1,
+      "request_value": {
+        "status": "approved",
+        "canonical_id": "ent:763deab9aeadfe38d5e96b2781e38f3c0694e58ea7f8e7d51f4e714c013b2552"
+      },
+      "source_event_key": "sourceevt:1f7bb457156f7d7245d68772eebeade468038dfab1d65fc2f99ac68eb5a76951",
+      "request_fingerprint": "e4a8cff4a388b5bbfb4924015ab0d25cdcaf0af2ac65f4ff169b24d80d5cf4f6",
+      "ledger_seq": 7,
+      "target_seq": 1,
+      "supersedes": null,
+      "before": null,
+      "decision_id": "dec:a5ce284651b3118c55a89c12834496773b5ab0faa506884fbda11a95d26f81d9"
+    },
+    {
+      "run_id": "synthetic-run-p1-v1.2",
+      "contract_version": "P1-v1.2",
+      "target_kind": "mention",
+      "target_id": "men:ec5e4c67cdca8c955fe6a9384f09ef5a180f4679b1a68f54e2d9419ef43abe4d",
+      "stage": "type",
+      "after": {
+        "final_type": "企业主体",
+        "type_reason_code": "synthetic_type_reviewed"
+      },
+      "candidate_ids": [],
+      "evidence_ids": [
+        "ev:f00f13246135de96a3d36e3371876cb82248d5d87e7d4bebfc9d528adb367037"
+      ],
+      "method": "synthetic_fixture",
+      "rule_id": "fixture-only",
+      "kb_version": "fixture-v1.2",
+      "reviewer": "synthetic-fixture",
+      "decided_at": "2026-09-29T00:00:00Z",
+      "status": "active",
+      "reason_code": "synthetic_type_review",
+      "step": "type",
+      "origin_kind": "synthetic_case",
+      "origin_ref": "men:ec5e4c67cdca8c955fe6a9384f09ef5a180f4679b1a68f54e2d9419ef43abe4d",
+      "origin_action_ordinal": 1,
+      "request_value": {
+        "final_type": "企业主体",
+        "type_reason_code": "synthetic_type_reviewed"
+      },
+      "source_event_key": "sourceevt:340318c319456ad48867e9306645b983ace0b2e92e3902cfc27c46eaa7eb9473",
+      "request_fingerprint": "381157339943c905634399bd6309d4924e58147a7fb871fa8cb2827fb999285e",
+      "ledger_seq": 8,
+      "target_seq": 1,
+      "supersedes": null,
+      "before": null,
+      "decision_id": "dec:d266b07190cb8fcbc00712de522fc1f9b0d1c2272861ac341aa86c4411fa7349"
+    },
+    {
+      "run_id": "synthetic-run-p1-v1.2",
+      "contract_version": "P1-v1.2",
+      "target_kind": "mention",
+      "target_id": "men:ec5e4c67cdca8c955fe6a9384f09ef5a180f4679b1a68f54e2d9419ef43abe4d",
+      "stage": "identity",
+      "after": {
+        "canonical_id": "ent:5990d792567bd4f7c6ac7fb2fa9f79cbfd70c7dc787a38120f77772140049f77",
+        "scope": "enterprise",
+        "corp_id": "synthetic-corp-A",
+        "external_identity_key": null
+      },
+      "candidate_ids": [],
+      "evidence_ids": [
+        "ev:f00f13246135de96a3d36e3371876cb82248d5d87e7d4bebfc9d528adb367037"
+      ],
+      "method": "synthetic_fixture",
+      "rule_id": "fixture-only",
+      "kb_version": "fixture-v1.2",
+      "reviewer": "synthetic-fixture",
+      "decided_at": "2026-09-29T00:00:00Z",
+      "status": "active",
+      "reason_code": "synthetic_identity",
+      "step": "identity",
+      "origin_kind": "synthetic_case",
+      "origin_ref": "men:ec5e4c67cdca8c955fe6a9384f09ef5a180f4679b1a68f54e2d9419ef43abe4d",
+      "origin_action_ordinal": 1,
+      "request_value": {
+        "canonical_id": "ent:5990d792567bd4f7c6ac7fb2fa9f79cbfd70c7dc787a38120f77772140049f77",
+        "scope": "enterprise",
+        "corp_id": "synthetic-corp-A",
+        "external_identity_key": null
+      },
+      "source_event_key": "sourceevt:ea4df8597fadb90d49e065b38e3176f8423b9f067c4ee80c9d99541873ef2c60",
+      "request_fingerprint": "88dd136f3f4f82559ef8433a4356047c3413711d9c8373d9adaac86b024554b6",
+      "ledger_seq": 9,
+      "target_seq": 1,
+      "supersedes": null,
+      "before": null,
+      "decision_id": "dec:07f1889c1ff09d5ada771044cafa5befc9b16efd75a18d07de8d47293d7b7129"
+    },
+    {
+      "run_id": "synthetic-run-p1-v1.2",
+      "contract_version": "P1-v1.2",
+      "target_kind": "mention",
+      "target_id": "men:77e5eda95caad4ef24f0dac33a635a23eaf189f85b1e0e7913c904f3bae112a3",
+      "stage": "type",
+      "after": {
+        "final_type": "企业主体",
+        "type_reason_code": "synthetic_type_reviewed"
+      },
+      "candidate_ids": [],
+      "evidence_ids": [
+        "ev:f00f13246135de96a3d36e3371876cb82248d5d87e7d4bebfc9d528adb367037"
+      ],
+      "method": "synthetic_fixture",
+      "rule_id": "fixture-only",
+      "kb_version": "fixture-v1.2",
+      "reviewer": "synthetic-fixture",
+      "decided_at": "2026-09-29T00:00:00Z",
+      "status": "active",
+      "reason_code": "synthetic_type_review",
+      "step": "type",
+      "origin_kind": "synthetic_case",
+      "origin_ref": "men:77e5eda95caad4ef24f0dac33a635a23eaf189f85b1e0e7913c904f3bae112a3",
+      "origin_action_ordinal": 1,
+      "request_value": {
+        "final_type": "企业主体",
+        "type_reason_code": "synthetic_type_reviewed"
+      },
+      "source_event_key": "sourceevt:ff10a7b6182c9c27fca404a8f184be76e1b9a504e5b4299cdf94b2a4d43ce779",
+      "request_fingerprint": "a18c2581e66a9b94c847df2ce09303191c110eeac85ee057e85b30bf1718edf0",
+      "ledger_seq": 10,
+      "target_seq": 1,
+      "supersedes": null,
+      "before": null,
+      "decision_id": "dec:4a5c3f7c4826d0c4961165848e7a6dac92684a0482c62bae0e30490017fb5a4a"
+    },
+    {
+      "run_id": "synthetic-run-p1-v1.2",
+      "contract_version": "P1-v1.2",
+      "target_kind": "mention",
+      "target_id": "men:77e5eda95caad4ef24f0dac33a635a23eaf189f85b1e0e7913c904f3bae112a3",
+      "stage": "identity",
+      "after": {
+        "canonical_id": "ent:622c6d77a2cdeacc6ea87e7572b6e4332e19158b85f1e428ddb3502b67755437",
+        "scope": "third_party",
+        "corp_id": null,
+        "external_identity_key": "extkey:2697f1f9b3da1fb0f5bee9cbe98d88d56a8fd3fe299cc4780abeb2975a80170b"
+      },
+      "candidate_ids": [],
+      "evidence_ids": [
+        "ev:f00f13246135de96a3d36e3371876cb82248d5d87e7d4bebfc9d528adb367037"
+      ],
+      "method": "synthetic_fixture",
+      "rule_id": "fixture-only",
+      "kb_version": "fixture-v1.2",
+      "reviewer": "synthetic-fixture",
+      "decided_at": "2026-09-29T00:00:00Z",
+      "status": "active",
+      "reason_code": "synthetic_identity",
+      "step": "identity",
+      "origin_kind": "synthetic_case",
+      "origin_ref": "men:77e5eda95caad4ef24f0dac33a635a23eaf189f85b1e0e7913c904f3bae112a3",
+      "origin_action_ordinal": 1,
+      "request_value": {
+        "canonical_id": "ent:622c6d77a2cdeacc6ea87e7572b6e4332e19158b85f1e428ddb3502b67755437",
+        "scope": "third_party",
+        "corp_id": null,
+        "external_identity_key": "extkey:2697f1f9b3da1fb0f5bee9cbe98d88d56a8fd3fe299cc4780abeb2975a80170b"
+      },
+      "source_event_key": "sourceevt:7033e0663342afb4e397438a9fdd310903eab19807b8515ba007ed7cbc099624",
+      "request_fingerprint": "d8f006fa65ad0328c58ca54c01c8d5a8706c7b418b289d054a836f339276bad7",
+      "ledger_seq": 11,
+      "target_seq": 1,
+      "supersedes": null,
+      "before": null,
+      "decision_id": "dec:cb9000d02d52fc9506ecf193f8fbf8892b2f35f0dba53a537a21aac97b73174b"
+    },
+    {
+      "run_id": "synthetic-run-p1-v1.2",
+      "contract_version": "P1-v1.2",
+      "target_kind": "fact_occurrence",
+      "target_id": "occ:8d80db8cc83c053776acc4d4fdffbe1da8e115ff9be6ff8d78df796b7e2ea2e5",
+      "stage": "fact_status",
+      "after": {
+        "status": "accepted"
+      },
+      "candidate_ids": [
+        "pred:22567de5da94afa7178fb6a74943b971c8127d6d4958c104b098cfc41b8e8849"
+      ],
+      "evidence_ids": [
+        "ev:f00f13246135de96a3d36e3371876cb82248d5d87e7d4bebfc9d528adb367037"
+      ],
+      "method": "synthetic_fixture",
+      "rule_id": "fixture-only",
+      "kb_version": "fixture-v1.2",
+      "reviewer": "synthetic-fixture",
+      "decided_at": "2026-09-29T00:00:00Z",
+      "status": "active",
+      "reason_code": "synthetic_fact",
+      "step": "fact_status",
+      "origin_kind": "synthetic_case",
+      "origin_ref": "occ:8d80db8cc83c053776acc4d4fdffbe1da8e115ff9be6ff8d78df796b7e2ea2e5",
+      "origin_action_ordinal": 1,
+      "request_value": {
+        "status": "accepted"
+      },
+      "source_event_key": "sourceevt:85e19a8868d31b527d955c9b4094427e2759e07b755d5f00789c9e038e27498d",
+      "request_fingerprint": "a127f541769c7e2840e4f02af079d9b33b40d72ff2f4a11367e83eb526c96ba4",
+      "ledger_seq": 12,
+      "target_seq": 1,
+      "supersedes": null,
+      "before": null,
+      "decision_id": "dec:47de046f8a857075afbcd23b5418f26c2ef2f1f84919d666b5272f5a23162fe8"
+    },
+    {
+      "run_id": "synthetic-run-p1-v1.2",
+      "contract_version": "P1-v1.2",
+      "target_kind": "mention",
+      "target_id": "men:e636592bebc52f0e63ebd9970cc4dae609446b93f728a7b0c03ab35ab173e509",
+      "stage": "type",
+      "after": {
+        "final_type": "企业主体",
+        "type_reason_code": "synthetic_type_reviewed"
+      },
+      "candidate_ids": [],
+      "evidence_ids": [
+        "ev:ce94992d51de7a235884b4820f6d7a215f607b85cfb33687a705aed5644e9ee6"
+      ],
+      "method": "synthetic_fixture",
+      "rule_id": "fixture-only",
+      "kb_version": "fixture-v1.2",
+      "reviewer": "synthetic-fixture",
+      "decided_at": "2026-09-29T00:00:00Z",
+      "status": "active",
+      "reason_code": "synthetic_type_review",
+      "step": "type",
+      "origin_kind": "synthetic_case",
+      "origin_ref": "men:e636592bebc52f0e63ebd9970cc4dae609446b93f728a7b0c03ab35ab173e509",
+      "origin_action_ordinal": 1,
+      "request_value": {
+        "final_type": "企业主体",
+        "type_reason_code": "synthetic_type_reviewed"
+      },
+      "source_event_key": "sourceevt:1135b37f0d88606ed27ba166fdc10c0f1fad53d46392d42f870687c05ca81e4e",
+      "request_fingerprint": "aebf1530483f6eb8758773a677786c528282f4a373380ebf621e12b1511f021c",
+      "ledger_seq": 13,
+      "target_seq": 1,
+      "supersedes": null,
+      "before": null,
+      "decision_id": "dec:60d9108aec4eb7a817b174a45bb076d9fa576fae5773f079c6a17e1b3b90ae91"
+    },
+    {
+      "run_id": "synthetic-run-p1-v1.2",
+      "contract_version": "P1-v1.2",
+      "target_kind": "mention",
+      "target_id": "men:e636592bebc52f0e63ebd9970cc4dae609446b93f728a7b0c03ab35ab173e509",
+      "stage": "identity",
+      "after": {
+        "canonical_id": "ent:5990d792567bd4f7c6ac7fb2fa9f79cbfd70c7dc787a38120f77772140049f77",
+        "scope": "enterprise",
+        "corp_id": "synthetic-corp-A",
+        "external_identity_key": null
+      },
+      "candidate_ids": [],
+      "evidence_ids": [
+        "ev:ce94992d51de7a235884b4820f6d7a215f607b85cfb33687a705aed5644e9ee6"
+      ],
+      "method": "synthetic_fixture",
+      "rule_id": "fixture-only",
+      "kb_version": "fixture-v1.2",
+      "reviewer": "synthetic-fixture",
+      "decided_at": "2026-09-29T00:00:00Z",
+      "status": "active",
+      "reason_code": "synthetic_identity",
+      "step": "identity",
+      "origin_kind": "synthetic_case",
+      "origin_ref": "men:e636592bebc52f0e63ebd9970cc4dae609446b93f728a7b0c03ab35ab173e509",
+      "origin_action_ordinal": 1,
+      "request_value": {
+        "canonical_id": "ent:5990d792567bd4f7c6ac7fb2fa9f79cbfd70c7dc787a38120f77772140049f77",
+        "scope": "enterprise",
+        "corp_id": "synthetic-corp-A",
+        "external_identity_key": null
+      },
+      "source_event_key": "sourceevt:31eed01348034a40709849f19ea8d0a559e8b0922cb4515869033a08355db378",
+      "request_fingerprint": "a57221a797874508c7643af0310fab64c8808413669aa6ae2fb231f712ef67fd",
+      "ledger_seq": 14,
+      "target_seq": 1,
+      "supersedes": null,
+      "before": null,
+      "decision_id": "dec:0abf5f079fc94191229d010ef9bbe877828bad7f0d61987f5e2efc688cfdd5b6"
+    },
+    {
+      "run_id": "synthetic-run-p1-v1.2",
+      "contract_version": "P1-v1.2",
+      "target_kind": "mention",
+      "target_id": "men:c4345545ddb7715cf6353a4f78e61c0f270e19e8cf9a2fc1e38c57c77675aba0",
+      "stage": "type",
+      "after": {
+        "final_type": "指标",
+        "type_reason_code": "synthetic_type_reviewed"
+      },
+      "candidate_ids": [],
+      "evidence_ids": [
+        "ev:ce94992d51de7a235884b4820f6d7a215f607b85cfb33687a705aed5644e9ee6"
+      ],
+      "method": "synthetic_fixture",
+      "rule_id": "fixture-only",
+      "kb_version": "fixture-v1.2",
+      "reviewer": "synthetic-fixture",
+      "decided_at": "2026-09-29T00:00:00Z",
+      "status": "active",
+      "reason_code": "synthetic_type_review",
+      "step": "type",
+      "origin_kind": "synthetic_case",
+      "origin_ref": "men:c4345545ddb7715cf6353a4f78e61c0f270e19e8cf9a2fc1e38c57c77675aba0",
+      "origin_action_ordinal": 1,
+      "request_value": {
+        "final_type": "指标",
+        "type_reason_code": "synthetic_type_reviewed"
+      },
+      "source_event_key": "sourceevt:8710362865d201485e002b6d0d9251ffc7cea89f2fbbdc4f526d267d7e02f69d",
+      "request_fingerprint": "02418697bb45f9ac24b20a43af635139973256978e8280bbdcf5f6346a666ecb",
+      "ledger_seq": 15,
+      "target_seq": 1,
+      "supersedes": null,
+      "before": null,
+      "decision_id": "dec:8f8a3cbad305cdf4cc4390f0118c2963736d307b7a9b7c349f04c35081ca0167"
+    },
+    {
+      "run_id": "synthetic-run-p1-v1.2",
+      "contract_version": "P1-v1.2",
+      "target_kind": "mention",
+      "target_id": "men:c4345545ddb7715cf6353a4f78e61c0f270e19e8cf9a2fc1e38c57c77675aba0",
+      "stage": "identity",
+      "after": {
+        "canonical_id": "ent:763deab9aeadfe38d5e96b2781e38f3c0694e58ea7f8e7d51f4e714c013b2552",
+        "scope": "third_party",
+        "corp_id": null,
+        "external_identity_key": "extkey:8280bede6eaf325d201df785b17d594dad14152ba0b410118de8188ca436349c"
+      },
+      "candidate_ids": [],
+      "evidence_ids": [
+        "ev:ce94992d51de7a235884b4820f6d7a215f607b85cfb33687a705aed5644e9ee6"
+      ],
+      "method": "synthetic_fixture",
+      "rule_id": "fixture-only",
+      "kb_version": "fixture-v1.2",
+      "reviewer": "synthetic-fixture",
+      "decided_at": "2026-09-29T00:00:00Z",
+      "status": "active",
+      "reason_code": "synthetic_identity",
+      "step": "identity",
+      "origin_kind": "synthetic_case",
+      "origin_ref": "men:c4345545ddb7715cf6353a4f78e61c0f270e19e8cf9a2fc1e38c57c77675aba0",
+      "origin_action_ordinal": 1,
+      "request_value": {
+        "canonical_id": "ent:763deab9aeadfe38d5e96b2781e38f3c0694e58ea7f8e7d51f4e714c013b2552",
+        "scope": "third_party",
+        "corp_id": null,
+        "external_identity_key": "extkey:8280bede6eaf325d201df785b17d594dad14152ba0b410118de8188ca436349c"
+      },
+      "source_event_key": "sourceevt:98012d2000fdaed992a0e26d22dd8f0fe26824f84a0a7a6c0bf83a5ce5a7954b",
+      "request_fingerprint": "e935e19c2a5b0dcf96cbc60c649bd65e7e104eb43f291c9f13e458a3fd7f5119",
+      "ledger_seq": 16,
+      "target_seq": 1,
+      "supersedes": null,
+      "before": null,
+      "decision_id": "dec:0f5c108deb68d60daa5cecff4542099dd130e17eb699139ac1d0408ebe4f100f"
+    },
+    {
+      "run_id": "synthetic-run-p1-v1.2",
+      "contract_version": "P1-v1.2",
+      "target_kind": "fact_occurrence",
+      "target_id": "occ:c9f859687adb940f2712037cc2de6cc91aae92e1645410e7602f61379e65d72a",
+      "stage": "fact_status",
+      "after": {
+        "status": "accepted"
+      },
+      "candidate_ids": [
+        "pred:f1af87c7fcd2097f5d294f46e06624986881a392f2dfde99a5104ce668a8f94d"
+      ],
+      "evidence_ids": [
+        "ev:ce94992d51de7a235884b4820f6d7a215f607b85cfb33687a705aed5644e9ee6"
+      ],
+      "method": "synthetic_fixture",
+      "rule_id": "fixture-only",
+      "kb_version": "fixture-v1.2",
+      "reviewer": "synthetic-fixture",
+      "decided_at": "2026-09-29T00:00:00Z",
+      "status": "active",
+      "reason_code": "synthetic_fact",
+      "step": "fact_status",
+      "origin_kind": "synthetic_case",
+      "origin_ref": "occ:c9f859687adb940f2712037cc2de6cc91aae92e1645410e7602f61379e65d72a",
+      "origin_action_ordinal": 1,
+      "request_value": {
+        "status": "accepted"
+      },
+      "source_event_key": "sourceevt:11d8580f57853bbd03f8febd6bcaa1960d4e68f71a1e39af4dafb2ff87020e7e",
+      "request_fingerprint": "9de08a8b6b053c1b79ad10c81ce59701b19aece6a36a1e906ea00aa96bbc1113",
+      "ledger_seq": 17,
+      "target_seq": 1,
+      "supersedes": null,
+      "before": null,
+      "decision_id": "dec:7760b9414291cfd4539572309566daa7c636483a0f7a40e80d0d4b35dd36ed7e"
+    },
+    {
+      "run_id": "synthetic-run-p1-v1.2",
+      "contract_version": "P1-v1.2",
+      "target_kind": "mention",
+      "target_id": "men:41bac54b5f6bbc19b1a3635c4731f852d926acde0c64f999189619faf3ceec36",
+      "stage": "type",
+      "after": {
+        "final_type": "企业主体",
+        "type_reason_code": "synthetic_type_reviewed"
+      },
+      "candidate_ids": [],
+      "evidence_ids": [
+        "ev:d8a9fa4d96bf949bf625a8a5367dcf374e844985b0280172eb6eb640126a75ec"
+      ],
+      "method": "synthetic_fixture",
+      "rule_id": "fixture-only",
+      "kb_version": "fixture-v1.2",
+      "reviewer": "synthetic-fixture",
+      "decided_at": "2026-09-29T00:00:00Z",
+      "status": "active",
+      "reason_code": "synthetic_type_review",
+      "step": "type",
+      "origin_kind": "synthetic_case",
+      "origin_ref": "men:41bac54b5f6bbc19b1a3635c4731f852d926acde0c64f999189619faf3ceec36",
+      "origin_action_ordinal": 1,
+      "request_value": {
+        "final_type": "企业主体",
+        "type_reason_code": "synthetic_type_reviewed"
+      },
+      "source_event_key": "sourceevt:51c4671c7b74dc037f573c1248bbb4f548e8189b76a457c679677a283ffdda69",
+      "request_fingerprint": "0a66dbbef37d9519beb2e36f8ca3855f07fc4a089ba09358461e3164e33ffdaf",
+      "ledger_seq": 18,
+      "target_seq": 1,
+      "supersedes": null,
+      "before": null,
+      "decision_id": "dec:ce538b8d916afc89f57ccd0620ff5859c52a46e8209cbec86bce05add7e18490"
+    },
+    {
+      "run_id": "synthetic-run-p1-v1.2",
+      "contract_version": "P1-v1.2",
+      "target_kind": "mention",
+      "target_id": "men:41bac54b5f6bbc19b1a3635c4731f852d926acde0c64f999189619faf3ceec36",
+      "stage": "identity",
+      "after": {
+        "canonical_id": "ent:5990d792567bd4f7c6ac7fb2fa9f79cbfd70c7dc787a38120f77772140049f77",
+        "scope": "enterprise",
+        "corp_id": "synthetic-corp-A",
+        "external_identity_key": null
+      },
+      "candidate_ids": [],
+      "evidence_ids": [
+        "ev:d8a9fa4d96bf949bf625a8a5367dcf374e844985b0280172eb6eb640126a75ec"
+      ],
+      "method": "synthetic_fixture",
+      "rule_id": "fixture-only",
+      "kb_version": "fixture-v1.2",
+      "reviewer": "synthetic-fixture",
+      "decided_at": "2026-09-29T00:00:00Z",
+      "status": "active",
+      "reason_code": "synthetic_identity",
+      "step": "identity",
+      "origin_kind": "synthetic_case",
+      "origin_ref": "men:41bac54b5f6bbc19b1a3635c4731f852d926acde0c64f999189619faf3ceec36",
+      "origin_action_ordinal": 1,
+      "request_value": {
+        "canonical_id": "ent:5990d792567bd4f7c6ac7fb2fa9f79cbfd70c7dc787a38120f77772140049f77",
+        "scope": "enterprise",
+        "corp_id": "synthetic-corp-A",
+        "external_identity_key": null
+      },
+      "source_event_key": "sourceevt:620959700192657251f05cae904bd907f814e7725384d576d12fce89cc81aa83",
+      "request_fingerprint": "222b5d711e9280adf753ed907feb0970da6eddc4c828259b7159a523403eaee8",
+      "ledger_seq": 19,
+      "target_seq": 1,
+      "supersedes": null,
+      "before": null,
+      "decision_id": "dec:753891cf29590f84d017f208a7abe83516b7c8e8d2810696236194dc398e98b9"
+    },
+    {
+      "run_id": "synthetic-run-p1-v1.2",
+      "contract_version": "P1-v1.2",
+      "target_kind": "mention",
+      "target_id": "men:23b9f93ef908b3a6d40d9cda5a586dd54ecabe8d7d3b1f747f91142b356b5643",
+      "stage": "type",
+      "after": {
+        "final_type": "未知",
+        "type_reason_code": "synthetic_type_unresolved"
+      },
+      "candidate_ids": [],
+      "evidence_ids": [
+        "ev:d8a9fa4d96bf949bf625a8a5367dcf374e844985b0280172eb6eb640126a75ec"
+      ],
+      "method": "synthetic_fixture",
+      "rule_id": "fixture-only",
+      "kb_version": "fixture-v1.2",
+      "reviewer": "synthetic-fixture",
+      "decided_at": "2026-09-29T00:00:00Z",
+      "status": "active",
+      "reason_code": "synthetic_type_review",
+      "step": "type",
+      "origin_kind": "synthetic_case",
+      "origin_ref": "men:23b9f93ef908b3a6d40d9cda5a586dd54ecabe8d7d3b1f747f91142b356b5643",
+      "origin_action_ordinal": 1,
+      "request_value": {
+        "final_type": "未知",
+        "type_reason_code": "synthetic_type_unresolved"
+      },
+      "source_event_key": "sourceevt:10d124e743c47ca77a4963c82356d3ea5b0f65d6ec36383d2f95e38e37f10298",
+      "request_fingerprint": "d115aa10b5bf7b6c7bb6f9f8e53c548aecc174ee908c1f9fc94abfbbe6f6518a",
+      "ledger_seq": 20,
+      "target_seq": 1,
+      "supersedes": null,
+      "before": null,
+      "decision_id": "dec:f59adb8b2ef53d1c9784f3a8f5ea2c6f35e475a8a432a35fc0e91a10275c9325"
+    },
+    {
+      "run_id": "synthetic-run-p1-v1.2",
+      "contract_version": "P1-v1.2",
+      "target_kind": "mention",
+      "target_id": "men:23b9f93ef908b3a6d40d9cda5a586dd54ecabe8d7d3b1f747f91142b356b5643",
+      "stage": "identity",
+      "after": {
+        "canonical_id": "ent:07cd77646080a5e111677f07c3631b3fd6455e2177556061326bac60ccff67f0",
+        "scope": "unresolved",
+        "corp_id": null,
+        "external_identity_key": null
+      },
+      "candidate_ids": [],
+      "evidence_ids": [
+        "ev:d8a9fa4d96bf949bf625a8a5367dcf374e844985b0280172eb6eb640126a75ec"
+      ],
+      "method": "synthetic_fixture",
+      "rule_id": "fixture-only",
+      "kb_version": "fixture-v1.2",
+      "reviewer": "synthetic-fixture",
+      "decided_at": "2026-09-29T00:00:00Z",
+      "status": "active",
+      "reason_code": "synthetic_identity",
+      "step": "identity",
+      "origin_kind": "synthetic_case",
+      "origin_ref": "men:23b9f93ef908b3a6d40d9cda5a586dd54ecabe8d7d3b1f747f91142b356b5643",
+      "origin_action_ordinal": 1,
+      "request_value": {
+        "canonical_id": "ent:07cd77646080a5e111677f07c3631b3fd6455e2177556061326bac60ccff67f0",
+        "scope": "unresolved",
+        "corp_id": null,
+        "external_identity_key": null
+      },
+      "source_event_key": "sourceevt:1715e595b2801eb8714e5e3eb361234adef7574c267fd69c2299f839a4db04db",
+      "request_fingerprint": "fa62f3042b9db327f3bbd8ecc2b234c6b7c168951d902fca751e309417e4fc16",
+      "ledger_seq": 21,
+      "target_seq": 1,
+      "supersedes": null,
+      "before": null,
+      "decision_id": "dec:257e41b74bb68edf27cf1eb12b836400813e96723f98f479f67baa2182e106fa"
+    },
+    {
+      "run_id": "synthetic-run-p1-v1.2",
+      "contract_version": "P1-v1.2",
+      "target_kind": "fact_occurrence",
+      "target_id": "occ:4cd59080cd27e607ba9d49f5a30f6f8fb44cf0ff42b0e644f4513db4ef064b46",
+      "stage": "fact_status",
+      "after": {
+        "status": "review"
+      },
+      "candidate_ids": [],
+      "evidence_ids": [
+        "ev:d8a9fa4d96bf949bf625a8a5367dcf374e844985b0280172eb6eb640126a75ec"
+      ],
+      "method": "synthetic_fixture",
+      "rule_id": "fixture-only",
+      "kb_version": "fixture-v1.2",
+      "reviewer": "synthetic-fixture",
+      "decided_at": "2026-09-29T00:00:00Z",
+      "status": "active",
+      "reason_code": "synthetic_fact",
+      "step": "fact_status",
+      "origin_kind": "synthetic_case",
+      "origin_ref": "occ:4cd59080cd27e607ba9d49f5a30f6f8fb44cf0ff42b0e644f4513db4ef064b46",
+      "origin_action_ordinal": 1,
+      "request_value": {
+        "status": "review"
+      },
+      "source_event_key": "sourceevt:18738949f8aef845cf7805179b348506c92ae12cd7b1825b756942b6b3ca681d",
+      "request_fingerprint": "8ff5b2f41514669370721a446a138d2e685f8f3191948a3750d13474a2103155",
+      "ledger_seq": 22,
+      "target_seq": 1,
+      "supersedes": null,
+      "before": null,
+      "decision_id": "dec:79495cf77c3d31904c7abf7187a7c5bfbf863c4abf6a2e5921093ce39980e00e"
+    },
+    {
+      "run_id": "synthetic-run-p1-v1.2",
+      "contract_version": "P1-v1.2",
+      "target_kind": "mention",
+      "target_id": "men:d7fc899026d51e279968f7bbdf4fcdcbd1a33fd9391bc2def200eaad1e5b6656",
+      "stage": "type",
+      "after": {
+        "final_type": "企业主体",
+        "type_reason_code": "synthetic_type_reviewed"
+      },
+      "candidate_ids": [],
+      "evidence_ids": [
+        "ev:373e6df8ae21fb0475c30264c2bfe4b748190bd6a679b5dc65187fb48d6e3187"
+      ],
+      "method": "synthetic_fixture",
+      "rule_id": "fixture-only",
+      "kb_version": "fixture-v1.2",
+      "reviewer": "synthetic-fixture",
+      "decided_at": "2026-09-29T00:00:00Z",
+      "status": "active",
+      "reason_code": "synthetic_type_review",
+      "step": "type",
+      "origin_kind": "synthetic_case",
+      "origin_ref": "men:d7fc899026d51e279968f7bbdf4fcdcbd1a33fd9391bc2def200eaad1e5b6656",
+      "origin_action_ordinal": 1,
+      "request_value": {
+        "final_type": "企业主体",
+        "type_reason_code": "synthetic_type_reviewed"
+      },
+      "source_event_key": "sourceevt:b557ab997a4e78e136c167bc3ab4a807dc247c96a80013af2ed5a452cba85292",
+      "request_fingerprint": "f749219d936b82168912cdae0dfa5ec3ee5a753efe5f26ba82afb6241fe12dce",
+      "ledger_seq": 23,
+      "target_seq": 1,
+      "supersedes": null,
+      "before": null,
+      "decision_id": "dec:7211106857826b44741a9cda2b3ea3fcafdf054b647f9e0c1b5bee3a1c59a7f3"
+    },
+    {
+      "run_id": "synthetic-run-p1-v1.2",
+      "contract_version": "P1-v1.2",
+      "target_kind": "mention",
+      "target_id": "men:d7fc899026d51e279968f7bbdf4fcdcbd1a33fd9391bc2def200eaad1e5b6656",
+      "stage": "identity",
+      "after": {
+        "canonical_id": "ent:5990d792567bd4f7c6ac7fb2fa9f79cbfd70c7dc787a38120f77772140049f77",
+        "scope": "enterprise",
+        "corp_id": "synthetic-corp-A",
+        "external_identity_key": null
+      },
+      "candidate_ids": [],
+      "evidence_ids": [
+        "ev:373e6df8ae21fb0475c30264c2bfe4b748190bd6a679b5dc65187fb48d6e3187"
+      ],
+      "method": "synthetic_fixture",
+      "rule_id": "fixture-only",
+      "kb_version": "fixture-v1.2",
+      "reviewer": "synthetic-fixture",
+      "decided_at": "2026-09-29T00:00:00Z",
+      "status": "active",
+      "reason_code": "synthetic_identity",
+      "step": "identity",
+      "origin_kind": "synthetic_case",
+      "origin_ref": "men:d7fc899026d51e279968f7bbdf4fcdcbd1a33fd9391bc2def200eaad1e5b6656",
+      "origin_action_ordinal": 1,
+      "request_value": {
+        "canonical_id": "ent:5990d792567bd4f7c6ac7fb2fa9f79cbfd70c7dc787a38120f77772140049f77",
+        "scope": "enterprise",
+        "corp_id": "synthetic-corp-A",
+        "external_identity_key": null
+      },
+      "source_event_key": "sourceevt:6401e8fca615496c1bc7aab53622c708af3bfd1f52539300ab5b0db590f9c407",
+      "request_fingerprint": "e16664f52cebde3736f6bde1531a00b9afcf273c6a0d7a6003b7fb21ee2aac4f",
+      "ledger_seq": 24,
+      "target_seq": 1,
+      "supersedes": null,
+      "before": null,
+      "decision_id": "dec:f1122282ff8ccb41dc8bf40bf4a44900c3575070400c182635ab9fa98a57a4a4"
+    },
+    {
+      "run_id": "synthetic-run-p1-v1.2",
+      "contract_version": "P1-v1.2",
+      "target_kind": "mention",
+      "target_id": "men:556183723ad3f6cff78e1ccf97377beb6a861154681a9e776e8d105ebabeec1a",
+      "stage": "type",
+      "after": {
+        "final_type": "指标",
+        "type_reason_code": "synthetic_type_reviewed"
+      },
+      "candidate_ids": [],
+      "evidence_ids": [
+        "ev:373e6df8ae21fb0475c30264c2bfe4b748190bd6a679b5dc65187fb48d6e3187"
+      ],
+      "method": "synthetic_fixture",
+      "rule_id": "fixture-only",
+      "kb_version": "fixture-v1.2",
+      "reviewer": "synthetic-fixture",
+      "decided_at": "2026-09-29T00:00:00Z",
+      "status": "active",
+      "reason_code": "synthetic_type_review",
+      "step": "type",
+      "origin_kind": "synthetic_case",
+      "origin_ref": "men:556183723ad3f6cff78e1ccf97377beb6a861154681a9e776e8d105ebabeec1a",
+      "origin_action_ordinal": 1,
+      "request_value": {
+        "final_type": "指标",
+        "type_reason_code": "synthetic_type_reviewed"
+      },
+      "source_event_key": "sourceevt:92dc61d269bf2d213434b3e2b4e115c514602508f8a0dcc2b29dc4ec709ddaa3",
+      "request_fingerprint": "c285039a6f3c311fef7bc2fe309f40dc76c606c764cdb86cdfca542666e0a2dc",
+      "ledger_seq": 25,
+      "target_seq": 1,
+      "supersedes": null,
+      "before": null,
+      "decision_id": "dec:567641dcbdfcbb1d241b492221f8696a2bae2898b98a65a32bac788c474c7457"
+    },
+    {
+      "run_id": "synthetic-run-p1-v1.2",
+      "contract_version": "P1-v1.2",
+      "target_kind": "mention",
+      "target_id": "men:556183723ad3f6cff78e1ccf97377beb6a861154681a9e776e8d105ebabeec1a",
+      "stage": "identity",
+      "after": {
+        "canonical_id": "ent:763deab9aeadfe38d5e96b2781e38f3c0694e58ea7f8e7d51f4e714c013b2552",
+        "scope": "third_party",
+        "corp_id": null,
+        "external_identity_key": "extkey:8280bede6eaf325d201df785b17d594dad14152ba0b410118de8188ca436349c"
+      },
+      "candidate_ids": [],
+      "evidence_ids": [
+        "ev:373e6df8ae21fb0475c30264c2bfe4b748190bd6a679b5dc65187fb48d6e3187"
+      ],
+      "method": "synthetic_fixture",
+      "rule_id": "fixture-only",
+      "kb_version": "fixture-v1.2",
+      "reviewer": "synthetic-fixture",
+      "decided_at": "2026-09-29T00:00:00Z",
+      "status": "active",
+      "reason_code": "synthetic_identity",
+      "step": "identity",
+      "origin_kind": "synthetic_case",
+      "origin_ref": "men:556183723ad3f6cff78e1ccf97377beb6a861154681a9e776e8d105ebabeec1a",
+      "origin_action_ordinal": 1,
+      "request_value": {
+        "canonical_id": "ent:763deab9aeadfe38d5e96b2781e38f3c0694e58ea7f8e7d51f4e714c013b2552",
+        "scope": "third_party",
+        "corp_id": null,
+        "external_identity_key": "extkey:8280bede6eaf325d201df785b17d594dad14152ba0b410118de8188ca436349c"
+      },
+      "source_event_key": "sourceevt:cc86fe54553cab00637e66e7da915e6e86c42d957c6c7dbda62893b387a16980",
+      "request_fingerprint": "dc29bfcabb07b03fadbef0689aa1ab60f3244a5b8c761045dcdca0b11f9b0d8b",
+      "ledger_seq": 26,
+      "target_seq": 1,
+      "supersedes": null,
+      "before": null,
+      "decision_id": "dec:ed45811d34f8c6671922ee369eb309d7eb2bf7aa48464dbd6e783720ff0ec959"
+    },
+    {
+      "run_id": "synthetic-run-p1-v1.2",
+      "contract_version": "P1-v1.2",
+      "target_kind": "fact_occurrence",
+      "target_id": "occ:3c8d4eef937cd7a3432ce30b193b71710859aa7f8fc224476db1566d2daf574b",
+      "stage": "fact_status",
+      "after": {
+        "status": "accepted"
+      },
+      "candidate_ids": [
+        "pred:f1af87c7fcd2097f5d294f46e06624986881a392f2dfde99a5104ce668a8f94d"
+      ],
+      "evidence_ids": [
+        "ev:373e6df8ae21fb0475c30264c2bfe4b748190bd6a679b5dc65187fb48d6e3187"
+      ],
+      "method": "synthetic_fixture",
+      "rule_id": "fixture-only",
+      "kb_version": "fixture-v1.2",
+      "reviewer": "synthetic-fixture",
+      "decided_at": "2026-09-29T00:00:00Z",
+      "status": "active",
+      "reason_code": "synthetic_fact",
+      "step": "fact_status",
+      "origin_kind": "synthetic_case",
+      "origin_ref": "occ:3c8d4eef937cd7a3432ce30b193b71710859aa7f8fc224476db1566d2daf574b",
+      "origin_action_ordinal": 1,
+      "request_value": {
+        "status": "accepted"
+      },
+      "source_event_key": "sourceevt:9f534be79d352a73d958a888c2f99f71a54152468683b2fc6a0938086fb5f0c1",
+      "request_fingerprint": "d2f7522026d36d04c7a99891bd79833038b28ce8f4e04c6e2d67c43f339ae9d7",
+      "ledger_seq": 27,
+      "target_seq": 1,
+      "supersedes": null,
+      "before": null,
+      "decision_id": "dec:68fb2bd7e98598034be7a8b9ba8fc1be4715a0513d4ab3a53e2cbd2a3e06ad6d"
+    },
+    {
+      "run_id": "synthetic-run-p1-v1.2",
+      "contract_version": "P1-v1.2",
+      "target_kind": "fact_observation",
+      "target_id": "fobs:2085358082973a8e6fb26b6ece0e3d1da962d10044600ba947f491de32e7c7ee",
+      "stage": "relevance",
+      "after": {
+        "status": "relevant"
+      },
+      "candidate_ids": [],
+      "evidence_ids": [
+        "ev:f00f13246135de96a3d36e3371876cb82248d5d87e7d4bebfc9d528adb367037"
+      ],
+      "method": "synthetic_fixture",
+      "rule_id": "fixture-only",
+      "kb_version": "fixture-v1.2",
+      "reviewer": "synthetic-fixture",
+      "decided_at": "2026-09-29T00:00:00Z",
+      "status": "active",
+      "reason_code": "synthetic_relevance",
+      "step": "relevance",
+      "origin_kind": "synthetic_case",
+      "origin_ref": "fobs:2085358082973a8e6fb26b6ece0e3d1da962d10044600ba947f491de32e7c7ee",
+      "origin_action_ordinal": 1,
+      "request_value": {
+        "status": "relevant"
+      },
+      "source_event_key": "sourceevt:d477b43e94e903369854c0e1ff3960cad6d8fa0d4e0a0407533431e349ca6676",
+      "request_fingerprint": "32bf5e836346e32144b8c148b594fbb8e9b50fddf8884f33997ed8958fcca8cd",
+      "ledger_seq": 28,
+      "target_seq": 1,
+      "supersedes": null,
+      "before": null,
+      "decision_id": "dec:fe3817ae568e5d2939490819a86fb8cce92f0832d00d6bf2fba6cd5996293b5b"
+    },
+    {
+      "run_id": "synthetic-run-p1-v1.2",
+      "contract_version": "P1-v1.2",
+      "target_kind": "fact_observation",
+      "target_id": "fobs:3e602fa5e738bddf0e1b6acf76fcfd8b18faa0d3d02942e9c4823603c2983988",
+      "stage": "relevance",
+      "after": {
+        "status": "irrelevant"
+      },
+      "candidate_ids": [],
+      "evidence_ids": [
+        "ev:f00f13246135de96a3d36e3371876cb82248d5d87e7d4bebfc9d528adb367037"
+      ],
+      "method": "synthetic_fixture",
+      "rule_id": "fixture-only",
+      "kb_version": "fixture-v1.2",
+      "reviewer": "synthetic-fixture",
+      "decided_at": "2026-09-29T00:00:00Z",
+      "status": "active",
+      "reason_code": "synthetic_relevance",
+      "step": "relevance",
+      "origin_kind": "synthetic_case",
+      "origin_ref": "fobs:3e602fa5e738bddf0e1b6acf76fcfd8b18faa0d3d02942e9c4823603c2983988",
+      "origin_action_ordinal": 1,
+      "request_value": {
+        "status": "irrelevant"
+      },
+      "source_event_key": "sourceevt:39dfe08ed561a3109371b1475638430c7856ae40940a2df56a151c8252f53636",
+      "request_fingerprint": "a268a7e82d8b10e06434828e1f75236c9b0c35cd5f524d0ecd744534ac572f38",
+      "ledger_seq": 29,
+      "target_seq": 1,
+      "supersedes": null,
+      "before": null,
+      "decision_id": "dec:33096f13aedc2eab223ef93ae699bfeb4ceec42267ad05b750d953a2490b2706"
+    },
+    {
+      "run_id": "synthetic-run-p1-v1.2",
+      "contract_version": "P1-v1.2",
+      "target_kind": "fact_observation",
+      "target_id": "fobs:bbd657c8a20ebe58ece77f7bc7352e34cc408687f8f8c64014d0a6553f39f114",
+      "stage": "relevance",
+      "after": {
+        "status": "relevant"
+      },
+      "candidate_ids": [],
+      "evidence_ids": [
+        "ev:ce94992d51de7a235884b4820f6d7a215f607b85cfb33687a705aed5644e9ee6"
+      ],
+      "method": "synthetic_fixture",
+      "rule_id": "fixture-only",
+      "kb_version": "fixture-v1.2",
+      "reviewer": "synthetic-fixture",
+      "decided_at": "2026-09-29T00:00:00Z",
+      "status": "active",
+      "reason_code": "synthetic_relevance",
+      "step": "relevance",
+      "origin_kind": "synthetic_case",
+      "origin_ref": "fobs:bbd657c8a20ebe58ece77f7bc7352e34cc408687f8f8c64014d0a6553f39f114",
+      "origin_action_ordinal": 1,
+      "request_value": {
+        "status": "relevant"
+      },
+      "source_event_key": "sourceevt:d503a3fa6ff0cec8a69fcaf4795200205e4df726294fb6b7a20861e5ea28673c",
+      "request_fingerprint": "be6beb767e53ff8a57eb5742b78d4377ee119999a006df0f62f257f1874b4ac1",
+      "ledger_seq": 30,
+      "target_seq": 1,
+      "supersedes": null,
+      "before": null,
+      "decision_id": "dec:80b4aa51b7b78f10e01f1a6c639bf49bc888742f22634d06f5e252ef347f1373"
+    },
+    {
+      "run_id": "synthetic-run-p1-v1.2",
+      "contract_version": "P1-v1.2",
+      "target_kind": "fact_observation",
+      "target_id": "fobs:3aa574c79f9d75125bcc49c54b17dc58300f75280e8e7b69935236cf78c0ff7c",
+      "stage": "relevance",
+      "after": {
+        "status": "irrelevant"
+      },
+      "candidate_ids": [],
+      "evidence_ids": [
+        "ev:ce94992d51de7a235884b4820f6d7a215f607b85cfb33687a705aed5644e9ee6"
+      ],
+      "method": "synthetic_fixture",
+      "rule_id": "fixture-only",
+      "kb_version": "fixture-v1.2",
+      "reviewer": "synthetic-fixture",
+      "decided_at": "2026-09-29T00:00:00Z",
+      "status": "active",
+      "reason_code": "synthetic_relevance",
+      "step": "relevance",
+      "origin_kind": "synthetic_case",
+      "origin_ref": "fobs:3aa574c79f9d75125bcc49c54b17dc58300f75280e8e7b69935236cf78c0ff7c",
+      "origin_action_ordinal": 1,
+      "request_value": {
+        "status": "irrelevant"
+      },
+      "source_event_key": "sourceevt:c7b76b855c75536b52b9b777dea278d91c36c7524ba75912b4cedf7d61f95109",
+      "request_fingerprint": "e952c073787a7ed5d644f069930ef031be36dfbacb396ee25c4fc173624a4cca",
+      "ledger_seq": 31,
+      "target_seq": 1,
+      "supersedes": null,
+      "before": null,
+      "decision_id": "dec:ff4d0bc7d93d33491f80ef632506edecef9145a73223d0ee21d6dcf55e6cdd7e"
+    },
+    {
+      "run_id": "synthetic-run-p1-v1.2",
+      "contract_version": "P1-v1.2",
+      "target_kind": "fact_observation",
+      "target_id": "fobs:da694e19979620812f639a18624bcb4de48a1e18309f4e724ebacaba49d0067a",
+      "stage": "relevance",
+      "after": {
+        "status": "review"
+      },
+      "candidate_ids": [],
+      "evidence_ids": [
+        "ev:d8a9fa4d96bf949bf625a8a5367dcf374e844985b0280172eb6eb640126a75ec"
+      ],
+      "method": "synthetic_fixture",
+      "rule_id": "fixture-only",
+      "kb_version": "fixture-v1.2",
+      "reviewer": "synthetic-fixture",
+      "decided_at": "2026-09-29T00:00:00Z",
+      "status": "active",
+      "reason_code": "synthetic_relevance",
+      "step": "relevance",
+      "origin_kind": "synthetic_case",
+      "origin_ref": "fobs:da694e19979620812f639a18624bcb4de48a1e18309f4e724ebacaba49d0067a",
+      "origin_action_ordinal": 1,
+      "request_value": {
+        "status": "review"
+      },
+      "source_event_key": "sourceevt:b18da8d3655fab094f212cc33edeeaf27e0c21ff7b982a50e7cca5b58b03c076",
+      "request_fingerprint": "81e801e9b7f357f76c990f3d667ea58cdf53bf59a02f1984d2a79e76647252e2",
+      "ledger_seq": 32,
+      "target_seq": 1,
+      "supersedes": null,
+      "before": null,
+      "decision_id": "dec:70183ae0e74ab206698bea0a8f2243c240991a7bd5d119b7364b4bdc94b52a07"
+    },
+    {
+      "run_id": "synthetic-run-p1-v1.2",
+      "contract_version": "P1-v1.2",
+      "target_kind": "fact_observation",
+      "target_id": "fobs:d18cf4887cf95e361d219f124510842e50a9f4bb124191af61f8bee80d853582",
+      "stage": "relevance",
+      "after": {
+        "status": "irrelevant"
+      },
+      "candidate_ids": [],
+      "evidence_ids": [
+        "ev:d8a9fa4d96bf949bf625a8a5367dcf374e844985b0280172eb6eb640126a75ec"
+      ],
+      "method": "synthetic_fixture",
+      "rule_id": "fixture-only",
+      "kb_version": "fixture-v1.2",
+      "reviewer": "synthetic-fixture",
+      "decided_at": "2026-09-29T00:00:00Z",
+      "status": "active",
+      "reason_code": "synthetic_relevance",
+      "step": "relevance",
+      "origin_kind": "synthetic_case",
+      "origin_ref": "fobs:d18cf4887cf95e361d219f124510842e50a9f4bb124191af61f8bee80d853582",
+      "origin_action_ordinal": 1,
+      "request_value": {
+        "status": "irrelevant"
+      },
+      "source_event_key": "sourceevt:da03bb1e3c778af1fe0014d1dfade53f9952dcc3e7b7cc93cdf052b1e5fa3723",
+      "request_fingerprint": "31229c4a0b0b1b14fb2406e548a97feb397db523b7dedff3f665131fbe031126",
+      "ledger_seq": 33,
+      "target_seq": 1,
+      "supersedes": null,
+      "before": null,
+      "decision_id": "dec:19fbcde68d2a6a72ae3b9aac61f278bcf372672b131a069347e3eefd50c352d4"
+    },
+    {
+      "run_id": "synthetic-run-p1-v1.2",
+      "contract_version": "P1-v1.2",
+      "target_kind": "fact_observation",
+      "target_id": "fobs:32e27a6edb2185779f13a277baef60c55dd0086cb58579b254cc6a95b61f5a6f",
+      "stage": "relevance",
+      "after": {
+        "status": "relevant"
+      },
+      "candidate_ids": [],
+      "evidence_ids": [
+        "ev:373e6df8ae21fb0475c30264c2bfe4b748190bd6a679b5dc65187fb48d6e3187"
+      ],
+      "method": "synthetic_fixture",
+      "rule_id": "fixture-only",
+      "kb_version": "fixture-v1.2",
+      "reviewer": "synthetic-fixture",
+      "decided_at": "2026-09-29T00:00:00Z",
+      "status": "active",
+      "reason_code": "synthetic_relevance",
+      "step": "relevance",
+      "origin_kind": "synthetic_case",
+      "origin_ref": "fobs:32e27a6edb2185779f13a277baef60c55dd0086cb58579b254cc6a95b61f5a6f",
+      "origin_action_ordinal": 1,
+      "request_value": {
+        "status": "relevant"
+      },
+      "source_event_key": "sourceevt:41473638fd87764fc5d5589081187fb0f88afc00215657b55b12331d89dad97e",
+      "request_fingerprint": "717bbb9b6e47764208afd3def4c3712403678e913ee073cba1deeddbe6969954",
+      "ledger_seq": 34,
+      "target_seq": 1,
+      "supersedes": null,
+      "before": null,
+      "decision_id": "dec:ceacbbc685ecc2c25ee805422ea24cba12282e6b04fd73f6b0859eb4fa6052f5"
+    },
+    {
+      "run_id": "synthetic-run-p1-v1.2",
+      "contract_version": "P1-v1.2",
+      "target_kind": "fact_occurrence",
+      "target_id": "occ:c9f859687adb940f2712037cc2de6cc91aae92e1645410e7602f61379e65d72a",
+      "stage": "fact_status",
+      "after": {
+        "status": "review"
+      },
+      "candidate_ids": [],
+      "evidence_ids": [],
+      "method": "synthetic_fixture",
+      "rule_id": "fixture-only",
+      "kb_version": "fixture-v1.2",
+      "reviewer": "synthetic-fixture",
+      "decided_at": "2026-09-29T00:00:00Z",
+      "status": "active",
+      "reason_code": "synthetic_revocation",
+      "step": "fact_status",
+      "origin_kind": "synthetic_case",
+      "origin_ref": "occ:c9f859687adb940f2712037cc2de6cc91aae92e1645410e7602f61379e65d72a",
+      "origin_action_ordinal": 2,
+      "request_value": {
+        "status": "review"
+      },
+      "source_event_key": "sourceevt:e77cf81f35aa6151d826cc819b04ea4664173d39f45a5f6130a983645af4dd96",
+      "request_fingerprint": "28502554e949ce13568983e517a1c03a4bd5f18ff31fefc02b3eff32cb5eca4d",
+      "ledger_seq": 35,
+      "target_seq": 2,
+      "supersedes": "dec:7760b9414291cfd4539572309566daa7c636483a0f7a40e80d0d4b35dd36ed7e",
+      "before": {
+        "status": "accepted"
+      },
+      "decision_id": "dec:8e6e9094c9c3161c6cb48f37bcb2e0612a6cea0e77731d1c1f200d887ecb48a3"
+    },
+    {
+      "run_id": "synthetic-run-p1-v1.2",
+      "contract_version": "P1-v1.2",
+      "target_kind": "attribute_assertion",
+      "target_id": "attr:0c8e9e6659917ac8dbdd4ba458d7283b43723af70743b1d43a1ef49f3dfcef8b",
+      "stage": "attribute_status",
+      "after": {
+        "status": "approved"
+      },
+      "candidate_ids": [],
+      "evidence_ids": [
+        "ev:7cad551471258cb04cd21550e0ae87c7cf80ec55232e62aca77051851653f09b"
+      ],
+      "method": "synthetic_fixture",
+      "rule_id": "fixture-only",
+      "kb_version": "fixture-v1.2",
+      "reviewer": "synthetic-fixture",
+      "decided_at": "2026-09-29T00:00:00Z",
+      "status": "active",
+      "reason_code": "synthetic_attribute",
+      "step": "attribute_status",
+      "origin_kind": "synthetic_case",
+      "origin_ref": "attr:0c8e9e6659917ac8dbdd4ba458d7283b43723af70743b1d43a1ef49f3dfcef8b",
+      "origin_action_ordinal": 1,
+      "request_value": {
+        "status": "approved"
+      },
+      "source_event_key": "sourceevt:181cd75765a2df5fc82f53926bf51c62aa5610a6cd4544b89b2e16f457f639eb",
+      "request_fingerprint": "0522a8287b2746b6c5a8e39bfa2e0a4208a37f983a50632880d6cdaa118330b0",
+      "ledger_seq": 36,
+      "target_seq": 1,
+      "supersedes": null,
+      "before": null,
+      "decision_id": "dec:7618e76e6da09b746cbdebcb6552b6cd621353bec17d8b9258c0bfcc8492b890"
+    },
+    {
+      "run_id": "synthetic-run-p1-v1.2",
+      "contract_version": "P1-v1.2",
+      "target_kind": "attribute_assertion",
+      "target_id": "attr:8ab05df1ebe3c4a84a0e2edea21da666c4b4812bbc74c0570763f52b5d4979f4",
+      "stage": "attribute_status",
+      "after": {
+        "status": "approved"
+      },
+      "candidate_ids": [],
+      "evidence_ids": [
+        "ev:538bdfb26908922cb84b73185017f9f78516c35ccf5ba48e72b6dc8382831a8f"
+      ],
+      "method": "synthetic_fixture",
+      "rule_id": "fixture-only",
+      "kb_version": "fixture-v1.2",
+      "reviewer": "synthetic-fixture",
+      "decided_at": "2026-09-29T00:00:00Z",
+      "status": "active",
+      "reason_code": "synthetic_attribute",
+      "step": "attribute_status",
+      "origin_kind": "synthetic_case",
+      "origin_ref": "attr:8ab05df1ebe3c4a84a0e2edea21da666c4b4812bbc74c0570763f52b5d4979f4",
+      "origin_action_ordinal": 1,
+      "request_value": {
+        "status": "approved"
+      },
+      "source_event_key": "sourceevt:7e36398bc7eedb2fb7be6e80861fff94d2114ef7a3b4bbe091e3f810d2df9f02",
+      "request_fingerprint": "62fbb90843e01c14a8008240e90b4ad159ed4691b55666905c78bb30ad99981a",
+      "ledger_seq": 37,
+      "target_seq": 1,
+      "supersedes": null,
+      "before": null,
+      "decision_id": "dec:c07379529cf141d2b8c70473899991071a6890de1503d09f3842f6def42a0717"
+    },
+    {
+      "run_id": "synthetic-run-p1-v1.2",
+      "contract_version": "P1-v1.2",
+      "target_kind": "attribute_assertion",
+      "target_id": "attr:0c8e9e6659917ac8dbdd4ba458d7283b43723af70743b1d43a1ef49f3dfcef8b",
+      "stage": "attribute_status",
+      "after": {
+        "status": "revoked"
+      },
+      "candidate_ids": [],
+      "evidence_ids": [
+        "ev:7cad551471258cb04cd21550e0ae87c7cf80ec55232e62aca77051851653f09b"
+      ],
+      "method": "synthetic_fixture",
+      "rule_id": "fixture-only",
+      "kb_version": "fixture-v1.2",
+      "reviewer": "synthetic-fixture",
+      "decided_at": "2026-09-29T00:00:00Z",
+      "status": "active",
+      "reason_code": "synthetic_attribute_revocation",
+      "step": "attribute_status",
+      "origin_kind": "synthetic_case",
+      "origin_ref": "attr:0c8e9e6659917ac8dbdd4ba458d7283b43723af70743b1d43a1ef49f3dfcef8b",
+      "origin_action_ordinal": 2,
+      "request_value": {
+        "status": "revoked"
+      },
+      "source_event_key": "sourceevt:9ccef5185e5318af5aa9c886d445c38df6d0386ae7107f479aa7aac27c522e4e",
+      "request_fingerprint": "5b9790b26e1e06ed5c602505b41758036ecf611798d2aa8dc64e77db89ff8486",
+      "ledger_seq": 38,
+      "target_seq": 2,
+      "supersedes": "dec:7618e76e6da09b746cbdebcb6552b6cd621353bec17d8b9258c0bfcc8492b890",
+      "before": {
+        "status": "approved"
+      },
+      "decision_id": "dec:5499e851187e1735310a4b65e88daf04e00a6bb8006c78a89a600b4405b66434"
+    }
+  ],
+  "external_identity_registry": [
+    {
+      "run_id": "synthetic-run-p1-v1.2",
+      "contract_version": "P1-v1.2",
+      "input_sha256": "0ab98257929c46dbc6ae8f6456ad5b840be82eb129367bfa8ad41105767bd8dd",
+      "code_commit": "synthetic-fixture-generator-v1",
+      "kb_versions": {
+        "predicate": "fixture-v1.2",
+        "identity": "fixture-v1.2"
+      },
+      "fixture_only": true,
+      "fixture_namespace": "synthetic:p1-v1.2",
+      "external_identity_key": "extkey:2697f1f9b3da1fb0f5bee9cbe98d88d56a8fd3fe299cc4780abeb2975a80170b",
+      "identity_kind": "synthetic_third_party",
+      "canonical_id": "ent:622c6d77a2cdeacc6ea87e7572b6e4332e19158b85f1e428ddb3502b67755437",
+      "legal_identifier": null,
+      "missing_reason": "synthetic_fixture_no_legal_identifier",
+      "normalized_name": "乙公司",
+      "evidence_ids": [
+        "ev:f00f13246135de96a3d36e3371876cb82248d5d87e7d4bebfc9d528adb367037"
+      ],
+      "decision_id": "dec:ec0e13bd38d99bc114e0e71a437a890b581260eabb42e2c493ce6e8714dfa41c",
+      "supersedes": null,
+      "version": "fixture-v1.2",
+      "review_status": "fixture_approved"
+    },
+    {
+      "run_id": "synthetic-run-p1-v1.2",
+      "contract_version": "P1-v1.2",
+      "input_sha256": "0ab98257929c46dbc6ae8f6456ad5b840be82eb129367bfa8ad41105767bd8dd",
+      "code_commit": "synthetic-fixture-generator-v1",
+      "kb_versions": {
+        "predicate": "fixture-v1.2",
+        "identity": "fixture-v1.2"
+      },
+      "fixture_only": true,
+      "fixture_namespace": "synthetic:p1-v1.2",
+      "external_identity_key": "extkey:8280bede6eaf325d201df785b17d594dad14152ba0b410118de8188ca436349c",
+      "identity_kind": "synthetic_metric_indicator",
+      "canonical_id": "ent:763deab9aeadfe38d5e96b2781e38f3c0694e58ea7f8e7d51f4e714c013b2552",
+      "legal_identifier": null,
+      "missing_reason": "synthetic_fixture_no_legal_identifier",
+      "normalized_name": "营收",
+      "evidence_ids": [
+        "ev:ce94992d51de7a235884b4820f6d7a215f607b85cfb33687a705aed5644e9ee6",
+        "ev:373e6df8ae21fb0475c30264c2bfe4b748190bd6a679b5dc65187fb48d6e3187"
+      ],
+      "decision_id": "dec:a5ce284651b3118c55a89c12834496773b5ab0faa506884fbda11a95d26f81d9",
+      "supersedes": null,
+      "version": "fixture-v1.2",
+      "review_status": "fixture_approved"
+    }
+  ],
+  "fixture_predicate_kb": [
+    {
+      "run_id": "synthetic-run-p1-v1.2",
+      "contract_version": "P1-v1.2",
+      "input_sha256": "0ab98257929c46dbc6ae8f6456ad5b840be82eb129367bfa8ad41105767bd8dd",
+      "code_commit": "synthetic-fixture-generator-v1",
+      "kb_versions": {
+        "predicate": "fixture-v1.2",
+        "identity": "fixture-v1.2"
+      },
+      "fixture_only": true,
+      "fixture_namespace": "synthetic:p1-v1.2",
+      "predicate_id": "pred:22567de5da94afa7178fb6a74943b971c8127d6d4958c104b098cfc41b8e8849",
+      "canonical_name": "合作",
+      "review_status": "fixture_approved",
+      "decision_id": "dec:1575dabc8f45a45fe80422b83274b0adbd93bd276200398be86ab2071940c6a9",
+      "version": "fixture-v1.2",
+      "allowed_numeric_roles": []
+    },
+    {
+      "run_id": "synthetic-run-p1-v1.2",
+      "contract_version": "P1-v1.2",
+      "input_sha256": "0ab98257929c46dbc6ae8f6456ad5b840be82eb129367bfa8ad41105767bd8dd",
+      "code_commit": "synthetic-fixture-generator-v1",
+      "kb_versions": {
+        "predicate": "fixture-v1.2",
+        "identity": "fixture-v1.2"
+      },
+      "fixture_only": true,
+      "fixture_namespace": "synthetic:p1-v1.2",
+      "predicate_id": "pred:f1af87c7fcd2097f5d294f46e06624986881a392f2dfde99a5104ce668a8f94d",
+      "canonical_name": "达到",
+      "review_status": "fixture_approved",
+      "decision_id": "dec:92b815b52955a5b68c2464ac2293bbe4513ff23130230c97f3b8aff54fd568aa",
+      "version": "fixture-v1.2",
+      "allowed_numeric_roles": [
+        "level"
+      ]
+    }
+  ],
+  "graph_edges": [
+    {
+      "run_id": "synthetic-run-p1-v1.2",
+      "contract_version": "P1-v1.2",
+      "input_sha256": "0ab98257929c46dbc6ae8f6456ad5b840be82eb129367bfa8ad41105767bd8dd",
+      "code_commit": "synthetic-fixture-generator-v1",
+      "kb_versions": {
+        "predicate": "fixture-v1.2",
+        "identity": "fixture-v1.2"
+      },
+      "fixture_only": true,
+      "fixture_namespace": "synthetic:p1-v1.2",
+      "graph_edge_id": "gedge:3ee6ea1fc214d58548a5f188732de94980703f5cbbe756708cd5c21b423c83ff",
+      "canonical_fact_key": "cfact:5acd2dedbc80e4d1f0206104c873907616dd2f73617a002b96572d3b48fd93ad",
+      "split_group_key": "split:4aaafa98c177841eda18c3b9ac48b4610aed9942339cd73ccd71829b4f149345",
+      "head": "ent:5990d792567bd4f7c6ac7fb2fa9f79cbfd70c7dc787a38120f77772140049f77",
+      "predicate": "pred:22567de5da94afa7178fb6a74943b971c8127d6d4958c104b098cfc41b8e8849",
+      "tail": "ent:622c6d77a2cdeacc6ea87e7572b6e4332e19158b85f1e428ddb3502b67755437",
+      "provenance_paths": [
+        {
+          "graph_edge_id": "gedge:3ee6ea1fc214d58548a5f188732de94980703f5cbbe756708cd5c21b423c83ff",
+          "canonical_fact_key": "cfact:5acd2dedbc80e4d1f0206104c873907616dd2f73617a002b96572d3b48fd93ad",
+          "fact_occurrence_id": "occ:8d80db8cc83c053776acc4d4fdffbe1da8e115ff9be6ff8d78df796b7e2ea2e5",
+          "article_id": "art:ca936588509596a9a1444dcccb2b4313f29989f2ebce6e43582161e9f1ae5685",
+          "evidence_id": "ev:f00f13246135de96a3d36e3371876cb82248d5d87e7d4bebfc9d528adb367037",
+          "fact_decision_id": "dec:47de046f8a857075afbcd23b5418f26c2ef2f1f84919d666b5272f5a23162fe8",
+          "relevance_decision_id": "dec:fe3817ae568e5d2939490819a86fb8cce92f0832d00d6bf2fba6cd5996293b5b",
+          "corp_observation_id": "obs:e4c308ddfc2cc0ae245e61ff554ef0b4e62c652e85a0d1927a54c0294339c64b",
+          "source_row_id": "src:2c7ad8eed7d49c5032b801f54ec7587099d98762bb8aae12d167010f678ceaaa"
+        }
+      ],
+      "fact_occurrence_ids": [
+        "occ:8d80db8cc83c053776acc4d4fdffbe1da8e115ff9be6ff8d78df796b7e2ea2e5"
+      ],
+      "article_ids": [
+        "art:ca936588509596a9a1444dcccb2b4313f29989f2ebce6e43582161e9f1ae5685"
+      ],
+      "evidence_ids": [
+        "ev:f00f13246135de96a3d36e3371876cb82248d5d87e7d4bebfc9d528adb367037"
+      ],
+      "observation_ids": [
+        "obs:e4c308ddfc2cc0ae245e61ff554ef0b4e62c652e85a0d1927a54c0294339c64b"
+      ],
+      "source_row_ids": [
+        "src:2c7ad8eed7d49c5032b801f54ec7587099d98762bb8aae12d167010f678ceaaa"
+      ],
+      "decision_ids": [
+        "dec:47de046f8a857075afbcd23b5418f26c2ef2f1f84919d666b5272f5a23162fe8",
+        "dec:fe3817ae568e5d2939490819a86fb8cce92f0832d00d6bf2fba6cd5996293b5b"
+      ]
+    },
+    {
+      "run_id": "synthetic-run-p1-v1.2",
+      "contract_version": "P1-v1.2",
+      "input_sha256": "0ab98257929c46dbc6ae8f6456ad5b840be82eb129367bfa8ad41105767bd8dd",
+      "code_commit": "synthetic-fixture-generator-v1",
+      "kb_versions": {
+        "predicate": "fixture-v1.2",
+        "identity": "fixture-v1.2"
+      },
+      "fixture_only": true,
+      "fixture_namespace": "synthetic:p1-v1.2",
+      "graph_edge_id": "gedge:a24352de561937c55acfbcbc89293ebbc2e52d24d5bf2479fb0674538a610be2",
+      "canonical_fact_key": "cfact:8ccaedb6de1aa5546521cbfacfc20b760ed849beac22f76c99d7b92657a96053",
+      "split_group_key": "split:e52b762c35af672e3077215437554d3f5d0b6e3c812a8bfb2745597638997c46",
+      "head": "ent:5990d792567bd4f7c6ac7fb2fa9f79cbfd70c7dc787a38120f77772140049f77",
+      "predicate": "pred:f1af87c7fcd2097f5d294f46e06624986881a392f2dfde99a5104ce668a8f94d",
+      "tail": "ent:763deab9aeadfe38d5e96b2781e38f3c0694e58ea7f8e7d51f4e714c013b2552",
+      "provenance_paths": [
+        {
+          "graph_edge_id": "gedge:a24352de561937c55acfbcbc89293ebbc2e52d24d5bf2479fb0674538a610be2",
+          "canonical_fact_key": "cfact:8ccaedb6de1aa5546521cbfacfc20b760ed849beac22f76c99d7b92657a96053",
+          "fact_occurrence_id": "occ:3c8d4eef937cd7a3432ce30b193b71710859aa7f8fc224476db1566d2daf574b",
+          "article_id": "art:05ea556199f7bec74c7005a1421f0dddd6d403950938104ebbe8bb5296dd26b1",
+          "evidence_id": "ev:373e6df8ae21fb0475c30264c2bfe4b748190bd6a679b5dc65187fb48d6e3187",
+          "fact_decision_id": "dec:68fb2bd7e98598034be7a8b9ba8fc1be4715a0513d4ab3a53e2cbd2a3e06ad6d",
+          "relevance_decision_id": "dec:ceacbbc685ecc2c25ee805422ea24cba12282e6b04fd73f6b0859eb4fa6052f5",
+          "corp_observation_id": "obs:2e81f9e61059ed5964a8ee8516d475686164842902b83d12eae6f9053d66fe36",
+          "source_row_id": "src:252d647ae3303c83431face887252aa7c7b14e63735b94cc998541a162aa0854"
+        }
+      ],
+      "fact_occurrence_ids": [
+        "occ:3c8d4eef937cd7a3432ce30b193b71710859aa7f8fc224476db1566d2daf574b"
+      ],
+      "article_ids": [
+        "art:05ea556199f7bec74c7005a1421f0dddd6d403950938104ebbe8bb5296dd26b1"
+      ],
+      "evidence_ids": [
+        "ev:373e6df8ae21fb0475c30264c2bfe4b748190bd6a679b5dc65187fb48d6e3187"
+      ],
+      "observation_ids": [
+        "obs:2e81f9e61059ed5964a8ee8516d475686164842902b83d12eae6f9053d66fe36"
+      ],
+      "source_row_ids": [
+        "src:252d647ae3303c83431face887252aa7c7b14e63735b94cc998541a162aa0854"
+      ],
+      "decision_ids": [
+        "dec:68fb2bd7e98598034be7a8b9ba8fc1be4715a0513d4ab3a53e2cbd2a3e06ad6d",
+        "dec:ceacbbc685ecc2c25ee805422ea24cba12282e6b04fd73f6b0859eb4fa6052f5"
+      ]
+    }
+  ],
+  "r5_export": [
+    [
+      "ent:5990d792567bd4f7c6ac7fb2fa9f79cbfd70c7dc787a38120f77772140049f77",
+      "pred:22567de5da94afa7178fb6a74943b971c8127d6d4958c104b098cfc41b8e8849",
+      "ent:622c6d77a2cdeacc6ea87e7572b6e4332e19158b85f1e428ddb3502b67755437"
+    ],
+    [
+      "ent:5990d792567bd4f7c6ac7fb2fa9f79cbfd70c7dc787a38120f77772140049f77",
+      "pred:f1af87c7fcd2097f5d294f46e06624986881a392f2dfde99a5104ce668a8f94d",
+      "ent:763deab9aeadfe38d5e96b2781e38f3c0694e58ea7f8e7d51f4e714c013b2552"
+    ]
+  ],
+  "r5_row_ledger": [
+    {
+      "run_id": "synthetic-run-p1-v1.2",
+      "contract_version": "P1-v1.2",
+      "input_sha256": "0ab98257929c46dbc6ae8f6456ad5b840be82eb129367bfa8ad41105767bd8dd",
+      "code_commit": "synthetic-fixture-generator-v1",
+      "kb_versions": {
+        "predicate": "fixture-v1.2",
+        "identity": "fixture-v1.2"
+      },
+      "fixture_only": true,
+      "fixture_namespace": "synthetic:p1-v1.2",
+      "export_row_index": 0,
+      "export_key": "split:4aaafa98c177841eda18c3b9ac48b4610aed9942339cd73ccd71829b4f149345",
+      "head": "ent:5990d792567bd4f7c6ac7fb2fa9f79cbfd70c7dc787a38120f77772140049f77",
+      "predicate": "pred:22567de5da94afa7178fb6a74943b971c8127d6d4958c104b098cfc41b8e8849",
+      "tail": "ent:622c6d77a2cdeacc6ea87e7572b6e4332e19158b85f1e428ddb3502b67755437",
+      "split_group_key": "split:4aaafa98c177841eda18c3b9ac48b4610aed9942339cd73ccd71829b4f149345",
+      "graph_edge_ids": [
+        "gedge:3ee6ea1fc214d58548a5f188732de94980703f5cbbe756708cd5c21b423c83ff"
+      ],
+      "canonical_fact_keys": [
+        "cfact:5acd2dedbc80e4d1f0206104c873907616dd2f73617a002b96572d3b48fd93ad"
+      ],
+      "fact_occurrence_ids": [
+        "occ:8d80db8cc83c053776acc4d4fdffbe1da8e115ff9be6ff8d78df796b7e2ea2e5"
+      ],
+      "article_ids": [
+        "art:ca936588509596a9a1444dcccb2b4313f29989f2ebce6e43582161e9f1ae5685"
+      ],
+      "evidence_ids": [
+        "ev:f00f13246135de96a3d36e3371876cb82248d5d87e7d4bebfc9d528adb367037"
+      ],
+      "decision_ids": [
+        "dec:47de046f8a857075afbcd23b5418f26c2ef2f1f84919d666b5272f5a23162fe8",
+        "dec:fe3817ae568e5d2939490819a86fb8cce92f0832d00d6bf2fba6cd5996293b5b"
+      ],
+      "observation_ids": [
+        "obs:e4c308ddfc2cc0ae245e61ff554ef0b4e62c652e85a0d1927a54c0294339c64b"
+      ],
+      "artifact_sha256": "bf44080d673b2d3987ea8bfb61f51b2ecb4a14a0e1ce624f6f97aafbb309f009",
+      "provenance_paths": [
+        {
+          "graph_edge_id": "gedge:3ee6ea1fc214d58548a5f188732de94980703f5cbbe756708cd5c21b423c83ff",
+          "canonical_fact_key": "cfact:5acd2dedbc80e4d1f0206104c873907616dd2f73617a002b96572d3b48fd93ad",
+          "fact_occurrence_id": "occ:8d80db8cc83c053776acc4d4fdffbe1da8e115ff9be6ff8d78df796b7e2ea2e5",
+          "article_id": "art:ca936588509596a9a1444dcccb2b4313f29989f2ebce6e43582161e9f1ae5685",
+          "evidence_id": "ev:f00f13246135de96a3d36e3371876cb82248d5d87e7d4bebfc9d528adb367037",
+          "fact_decision_id": "dec:47de046f8a857075afbcd23b5418f26c2ef2f1f84919d666b5272f5a23162fe8",
+          "relevance_decision_id": "dec:fe3817ae568e5d2939490819a86fb8cce92f0832d00d6bf2fba6cd5996293b5b",
+          "corp_observation_id": "obs:e4c308ddfc2cc0ae245e61ff554ef0b4e62c652e85a0d1927a54c0294339c64b",
+          "source_row_id": "src:2c7ad8eed7d49c5032b801f54ec7587099d98762bb8aae12d167010f678ceaaa"
+        }
+      ]
+    },
+    {
+      "run_id": "synthetic-run-p1-v1.2",
+      "contract_version": "P1-v1.2",
+      "input_sha256": "0ab98257929c46dbc6ae8f6456ad5b840be82eb129367bfa8ad41105767bd8dd",
+      "code_commit": "synthetic-fixture-generator-v1",
+      "kb_versions": {
+        "predicate": "fixture-v1.2",
+        "identity": "fixture-v1.2"
+      },
+      "fixture_only": true,
+      "fixture_namespace": "synthetic:p1-v1.2",
+      "export_row_index": 1,
+      "export_key": "split:e52b762c35af672e3077215437554d3f5d0b6e3c812a8bfb2745597638997c46",
+      "head": "ent:5990d792567bd4f7c6ac7fb2fa9f79cbfd70c7dc787a38120f77772140049f77",
+      "predicate": "pred:f1af87c7fcd2097f5d294f46e06624986881a392f2dfde99a5104ce668a8f94d",
+      "tail": "ent:763deab9aeadfe38d5e96b2781e38f3c0694e58ea7f8e7d51f4e714c013b2552",
+      "split_group_key": "split:e52b762c35af672e3077215437554d3f5d0b6e3c812a8bfb2745597638997c46",
+      "graph_edge_ids": [
+        "gedge:a24352de561937c55acfbcbc89293ebbc2e52d24d5bf2479fb0674538a610be2"
+      ],
+      "canonical_fact_keys": [
+        "cfact:8ccaedb6de1aa5546521cbfacfc20b760ed849beac22f76c99d7b92657a96053"
+      ],
+      "fact_occurrence_ids": [
+        "occ:3c8d4eef937cd7a3432ce30b193b71710859aa7f8fc224476db1566d2daf574b"
+      ],
+      "article_ids": [
+        "art:05ea556199f7bec74c7005a1421f0dddd6d403950938104ebbe8bb5296dd26b1"
+      ],
+      "evidence_ids": [
+        "ev:373e6df8ae21fb0475c30264c2bfe4b748190bd6a679b5dc65187fb48d6e3187"
+      ],
+      "decision_ids": [
+        "dec:68fb2bd7e98598034be7a8b9ba8fc1be4715a0513d4ab3a53e2cbd2a3e06ad6d",
+        "dec:ceacbbc685ecc2c25ee805422ea24cba12282e6b04fd73f6b0859eb4fa6052f5"
+      ],
+      "observation_ids": [
+        "obs:2e81f9e61059ed5964a8ee8516d475686164842902b83d12eae6f9053d66fe36"
+      ],
+      "artifact_sha256": "bf44080d673b2d3987ea8bfb61f51b2ecb4a14a0e1ce624f6f97aafbb309f009",
+      "provenance_paths": [
+        {
+          "graph_edge_id": "gedge:a24352de561937c55acfbcbc89293ebbc2e52d24d5bf2479fb0674538a610be2",
+          "canonical_fact_key": "cfact:8ccaedb6de1aa5546521cbfacfc20b760ed849beac22f76c99d7b92657a96053",
+          "fact_occurrence_id": "occ:3c8d4eef937cd7a3432ce30b193b71710859aa7f8fc224476db1566d2daf574b",
+          "article_id": "art:05ea556199f7bec74c7005a1421f0dddd6d403950938104ebbe8bb5296dd26b1",
+          "evidence_id": "ev:373e6df8ae21fb0475c30264c2bfe4b748190bd6a679b5dc65187fb48d6e3187",
+          "fact_decision_id": "dec:68fb2bd7e98598034be7a8b9ba8fc1be4715a0513d4ab3a53e2cbd2a3e06ad6d",
+          "relevance_decision_id": "dec:ceacbbc685ecc2c25ee805422ea24cba12282e6b04fd73f6b0859eb4fa6052f5",
+          "corp_observation_id": "obs:2e81f9e61059ed5964a8ee8516d475686164842902b83d12eae6f9053d66fe36",
+          "source_row_id": "src:252d647ae3303c83431face887252aa7c7b14e63735b94cc998541a162aa0854"
+        }
+      ]
+    }
+  ],
+  "r5_entities": [
+    "ent:5990d792567bd4f7c6ac7fb2fa9f79cbfd70c7dc787a38120f77772140049f77",
+    "ent:622c6d77a2cdeacc6ea87e7572b6e4332e19158b85f1e428ddb3502b67755437",
+    "ent:763deab9aeadfe38d5e96b2781e38f3c0694e58ea7f8e7d51f4e714c013b2552"
+  ],
+  "r5_relations": [
+    "pred:22567de5da94afa7178fb6a74943b971c8127d6d4958c104b098cfc41b8e8849",
+    "pred:f1af87c7fcd2097f5d294f46e06624986881a392f2dfde99a5104ce668a8f94d"
+  ],
+  "before_revocation_cutoff_seq": 34,
+  "decision_cutoff_seq": 38,
+  "r5_artifact_sha256": "bf44080d673b2d3987ea8bfb61f51b2ecb4a14a0e1ce624f6f97aafbb309f009",
+  "expected": {
+    "source_rows": 3,
+    "articles": 2,
+    "model_calls": 3,
+    "raw_responses": 3,
+    "parse_attempts": 3,
+    "facts": 4,
+    "decision_events": 38,
+    "graph_edges_before_revocation": 3,
+    "graph_edges_after_revocation": 2,
+    "r5_rows": 2,
+    "enterprise_denominator_nodes": 1
+  }
+}

@@ -1,0 +1,479 @@
+{
+  "fixture_only": true,
+  "contract_version": "P1-v1",
+  "note": "虚构文本和测试专用已审谓词；不得作为正式 KB 或真实新闻导入。",
+  "source_rows": [
+    {
+      "source_row_id": "src:07c5ba702371d03f563546790f9c3e22831482c2fdd47f0647495f0cbdaaccd1",
+      "input_sha256": "ec1145c6c8c65e099f1403efa1ecd61bb504729cd9fbc7a86c85bbb1427bdec1",
+      "row_number": 1,
+      "corp_observation_id": "obs:dd4c4f44a487cfa3e5aff0c1ef97d112083f4d74449969b58f6d6742d34abf11",
+      "corp_id": "fixture-corp",
+      "source": "synthetic",
+      "title": "虚构测试",
+      "published_at": null,
+      "url": null,
+      "body_sha256": "1748de2591a168fd1bc9f3ac01d8bf008af8eeb5bfbe3fe20cc6d3fc7dd97c11",
+      "body_ref": "inline:synthetic"
+    }
+  ],
+  "articles": [
+    {
+      "article_id": "art:696cbc1435773ac8ab5722f098d939bc1bff420ee607a749bc6548da6728d4a0",
+      "primary_source_row_id": "src:07c5ba702371d03f563546790f9c3e22831482c2fdd47f0647495f0cbdaaccd1",
+      "duplicate_group_key": "dup:1748de2591a168fd1bc9f3ac01d8bf008af8eeb5bfbe3fe20cc6d3fc7dd97c11",
+      "body": "甲公司与乙公司合作。甲公司计划建设云平台。",
+      "body_sha256": "1748de2591a168fd1bc9f3ac01d8bf008af8eeb5bfbe3fe20cc6d3fc7dd97c11",
+      "body_ref": "inline:synthetic",
+      "body_length": 21,
+      "sentence_boundary_version": "boundary-v1",
+      "source_class": "synthetic",
+      "source_class_version": "fixture-v1"
+    }
+  ],
+  "article_qualifications": [
+    {
+      "source_row_id": "src:07c5ba702371d03f563546790f9c3e22831482c2fdd47f0647495f0cbdaaccd1",
+      "article_id": "art:696cbc1435773ac8ab5722f098d939bc1bff420ee607a749bc6548da6728d4a0",
+      "status": "extractable",
+      "reason_code": "fixture_only",
+      "evidence_span": null,
+      "policy_version": "fixture-v1",
+      "decision_id": "dec:37fefc6c23691a7339eccf2dd3918bb37dcb2d8e078e754cbb91f23be1f4439d",
+      "primary_source_row_id": "src:07c5ba702371d03f563546790f9c3e22831482c2fdd47f0647495f0cbdaaccd1"
+    }
+  ],
+  "sentences": [
+    {
+      "sentence_id": "sent:298dff84a540297e62d3c08608157e59ee8ce66b611acf9adcdd99ea02849662",
+      "article_id": "art:696cbc1435773ac8ab5722f098d939bc1bff420ee607a749bc6548da6728d4a0",
+      "paragraph_index": 0,
+      "sentence_index": 0,
+      "start": 0,
+      "end": 10,
+      "text": "甲公司与乙公司合作。",
+      "s_minus_1": null,
+      "s_0": "sent:298dff84a540297e62d3c08608157e59ee8ce66b611acf9adcdd99ea02849662",
+      "s_plus_1": "sent:85ec12426fd329c62ac5ea4a677c6f12983970fe1cb8dbddd29f7da295f7ce9e",
+      "boundary_version": "boundary-v1"
+    },
+    {
+      "sentence_id": "sent:85ec12426fd329c62ac5ea4a677c6f12983970fe1cb8dbddd29f7da295f7ce9e",
+      "article_id": "art:696cbc1435773ac8ab5722f098d939bc1bff420ee607a749bc6548da6728d4a0",
+      "paragraph_index": 0,
+      "sentence_index": 1,
+      "start": 10,
+      "end": 21,
+      "text": "甲公司计划建设云平台。",
+      "s_minus_1": "sent:298dff84a540297e62d3c08608157e59ee8ce66b611acf9adcdd99ea02849662",
+      "s_0": "sent:85ec12426fd329c62ac5ea4a677c6f12983970fe1cb8dbddd29f7da295f7ce9e",
+      "s_plus_1": null,
+      "boundary_version": "boundary-v1"
+    }
+  ],
+  "raw_extractions": [
+    {
+      "raw_extraction_id": "raw:53cc8a13408a4f57697da959d0b6505b948dd1efa28372d8015f5c7331921d8c",
+      "call_id": "call:9985b95eea2a87321b22ca080a75167aa72878a2516bd16850de0ea4473950b2",
+      "article_id": "art:696cbc1435773ac8ab5722f098d939bc1bff420ee607a749bc6548da6728d4a0",
+      "raw_json": {
+        "head": "甲公司",
+        "tail": "乙公司",
+        "predicate": "合作"
+      },
+      "parse_status": "parsed",
+      "raw_entity_id": null,
+      "raw_triple_id": "triple:93b3264ebb5908e6b631dfd075e6b4145379e38a941d980277a907a9b8a7731b",
+      "raw_head": "甲公司",
+      "raw_tail": "乙公司",
+      "raw_type": null,
+      "raw_predicate": "合作",
+      "raw_evidence": "甲公司与乙公司合作。",
+      "raw_confidence": null
+    },
+    {
+      "raw_extraction_id": "raw:60a2ed2e38089f63fb75b8af3be6e66cd9b0522d44e3e476d639067497be67ca",
+      "call_id": "call:10b40ed67d550591d74d3a0a90fe0ccf1606cd6504a99fcd34a16b7ddcc02fbb",
+      "article_id": "art:696cbc1435773ac8ab5722f098d939bc1bff420ee607a749bc6548da6728d4a0",
+      "raw_json": {
+        "head": "甲公司",
+        "tail": "云平台",
+        "predicate": "建设"
+      },
+      "parse_status": "parsed",
+      "raw_entity_id": null,
+      "raw_triple_id": "triple:694155a4df395c3f16b3c7603f8cc73459496dcce7085701cc1a345d796a4f22",
+      "raw_head": "甲公司",
+      "raw_tail": "云平台",
+      "raw_type": null,
+      "raw_predicate": "建设",
+      "raw_evidence": "甲公司计划建设云平台。",
+      "raw_confidence": null
+    }
+  ],
+  "model_calls": [
+    {
+      "call_id": "call:9985b95eea2a87321b22ca080a75167aa72878a2516bd16850de0ea4473950b2",
+      "run_id": "fixture-run",
+      "article_id": "art:696cbc1435773ac8ab5722f098d939bc1bff420ee607a749bc6548da6728d4a0",
+      "window_sentence_ids": [
+        "sent:298dff84a540297e62d3c08608157e59ee8ce66b611acf9adcdd99ea02849662"
+      ],
+      "model_id": "synthetic-no-model-call",
+      "model_digest": null,
+      "prompt_sha256": "c6c6ca64c5d2e957a7b9edf86cea909d6c44d4e4bc0d7e019bf005dcb431aa9e",
+      "config_sha256": "b0d4913f313bf0e18b6ec2d81d84ff748bdd415a26cb32243978b22b248567bc",
+      "tokenizer_id": null,
+      "attempt": 1,
+      "status": "synthetic",
+      "request_hash": null,
+      "response_hash": null,
+      "usage": null,
+      "error_code": null,
+      "missing_reason": "fixture_only"
+    },
+    {
+      "call_id": "call:10b40ed67d550591d74d3a0a90fe0ccf1606cd6504a99fcd34a16b7ddcc02fbb",
+      "run_id": "fixture-run",
+      "article_id": "art:696cbc1435773ac8ab5722f098d939bc1bff420ee607a749bc6548da6728d4a0",
+      "window_sentence_ids": [
+        "sent:85ec12426fd329c62ac5ea4a677c6f12983970fe1cb8dbddd29f7da295f7ce9e"
+      ],
+      "model_id": "synthetic-no-model-call",
+      "model_digest": null,
+      "prompt_sha256": "c6c6ca64c5d2e957a7b9edf86cea909d6c44d4e4bc0d7e019bf005dcb431aa9e",
+      "config_sha256": "b0d4913f313bf0e18b6ec2d81d84ff748bdd415a26cb32243978b22b248567bc",
+      "tokenizer_id": null,
+      "attempt": 1,
+      "status": "synthetic",
+      "request_hash": null,
+      "response_hash": null,
+      "usage": null,
+      "error_code": null,
+      "missing_reason": "fixture_only"
+    }
+  ],
+  "mentions": [
+    {
+      "mention_id": "men:2799643be0c19c845b2dfabd429302e73d1c09c8b86e2e160e457913e6994a4b",
+      "raw_extraction_id": "raw:53cc8a13408a4f57697da959d0b6505b948dd1efa28372d8015f5c7331921d8c",
+      "article_id": "art:696cbc1435773ac8ab5722f098d939bc1bff420ee607a749bc6548da6728d4a0",
+      "sentence_id": "sent:298dff84a540297e62d3c08608157e59ee8ce66b611acf9adcdd99ea02849662",
+      "start": 0,
+      "end": 3,
+      "surface": "甲公司",
+      "endpoint_role": "head",
+      "occurrence_ordinal": 0,
+      "raw_name": "甲公司",
+      "raw_type": "企业主体",
+      "parsed_type": "企业主体",
+      "source_anchor_status": "exact"
+    },
+    {
+      "mention_id": "men:af25cefe574196481b7721480f8985146ed6711c085a9da9866c811f4bde1cb4",
+      "raw_extraction_id": "raw:53cc8a13408a4f57697da959d0b6505b948dd1efa28372d8015f5c7331921d8c",
+      "article_id": "art:696cbc1435773ac8ab5722f098d939bc1bff420ee607a749bc6548da6728d4a0",
+      "sentence_id": "sent:298dff84a540297e62d3c08608157e59ee8ce66b611acf9adcdd99ea02849662",
+      "start": 4,
+      "end": 7,
+      "surface": "乙公司",
+      "endpoint_role": "tail",
+      "occurrence_ordinal": 0,
+      "raw_name": "乙公司",
+      "raw_type": "企业主体",
+      "parsed_type": "企业主体",
+      "source_anchor_status": "exact"
+    },
+    {
+      "mention_id": "men:575f8f9a14a821750428fbc0ffcea468732dacbd7694910ce8f8a3b0f3ef8799",
+      "raw_extraction_id": "raw:60a2ed2e38089f63fb75b8af3be6e66cd9b0522d44e3e476d639067497be67ca",
+      "article_id": "art:696cbc1435773ac8ab5722f098d939bc1bff420ee607a749bc6548da6728d4a0",
+      "sentence_id": "sent:85ec12426fd329c62ac5ea4a677c6f12983970fe1cb8dbddd29f7da295f7ce9e",
+      "start": 10,
+      "end": 13,
+      "surface": "甲公司",
+      "endpoint_role": "head",
+      "occurrence_ordinal": 0,
+      "raw_name": "甲公司",
+      "raw_type": "企业主体",
+      "parsed_type": "企业主体",
+      "source_anchor_status": "exact"
+    },
+    {
+      "mention_id": "men:b11c689c3e9d3376fd17a50ebe4c36891e46e597587b09a3bfbc5335a5ed2620",
+      "raw_extraction_id": "raw:60a2ed2e38089f63fb75b8af3be6e66cd9b0522d44e3e476d639067497be67ca",
+      "article_id": "art:696cbc1435773ac8ab5722f098d939bc1bff420ee607a749bc6548da6728d4a0",
+      "sentence_id": "sent:85ec12426fd329c62ac5ea4a677c6f12983970fe1cb8dbddd29f7da295f7ce9e",
+      "start": 17,
+      "end": 20,
+      "surface": "云平台",
+      "endpoint_role": "tail",
+      "occurrence_ordinal": 0,
+      "raw_name": "云平台",
+      "raw_type": "未知",
+      "parsed_type": "未知",
+      "source_anchor_status": "exact"
+    }
+  ],
+  "evidence": [
+    {
+      "evidence_id": "ev:c78844a37b1c0f09190be17bdda70d6f251d5c4293e65c7d3d0904f8f9be2b57",
+      "article_id": "art:696cbc1435773ac8ab5722f098d939bc1bff420ee607a749bc6548da6728d4a0",
+      "sentence_id": "sent:298dff84a540297e62d3c08608157e59ee8ce66b611acf9adcdd99ea02849662",
+      "start": 0,
+      "end": 10,
+      "text": "甲公司与乙公司合作。",
+      "context_window_sentence_ids": [
+        "sent:298dff84a540297e62d3c08608157e59ee8ce66b611acf9adcdd99ea02849662"
+      ],
+      "source_row_ids": [
+        "src:07c5ba702371d03f563546790f9c3e22831482c2fdd47f0647495f0cbdaaccd1"
+      ]
+    },
+    {
+      "evidence_id": "ev:a731dd62064cc891e61a0f9b8b18f22edc64e0dfe329e995d1e2a8dddda5b575",
+      "article_id": "art:696cbc1435773ac8ab5722f098d939bc1bff420ee607a749bc6548da6728d4a0",
+      "sentence_id": "sent:85ec12426fd329c62ac5ea4a677c6f12983970fe1cb8dbddd29f7da295f7ce9e",
+      "start": 10,
+      "end": 21,
+      "text": "甲公司计划建设云平台。",
+      "context_window_sentence_ids": [
+        "sent:85ec12426fd329c62ac5ea4a677c6f12983970fe1cb8dbddd29f7da295f7ce9e"
+      ],
+      "source_row_ids": [
+        "src:07c5ba702371d03f563546790f9c3e22831482c2fdd47f0647495f0cbdaaccd1"
+      ]
+    }
+  ],
+  "fixture_predicate_kb": [
+    {
+      "predicate_id": "pred:231b9810d86f744997c6558893bbaeab519d7c7527863eebe8038ef2a0a521b6",
+      "canonical_name": "合作",
+      "definition": "测试用已发生合作关系",
+      "upper_class": "合作协同",
+      "allowed_head_types": [
+        "企业主体"
+      ],
+      "allowed_tail_types": [
+        "企业主体"
+      ],
+      "direction": "head_to_tail",
+      "positive_examples": [
+        "甲公司与乙公司合作。"
+      ],
+      "negative_examples": [
+        "甲公司计划建设云平台。"
+      ],
+      "allowed_expressions": [
+        "合作"
+      ],
+      "exclusion_context": [
+        "计划"
+      ],
+      "modality_policy": "actual_only",
+      "industry_scope": "fixture",
+      "review_status": "fixture_approved",
+      "version": "fixture-v1"
+    }
+  ],
+  "decision_events": [
+    {
+      "decision_id": "dec:7a46bdc9e0d264f3324a3fb212b62e93f0d2e249ddaa58698107dbd87a5ce2c4",
+      "target_kind": "fact",
+      "target_id": "fact:cb76742cf89977fd586dfc67aa7f7210d2ee03b99776bead6267400cfd00291f",
+      "stage": "fact_status",
+      "before": {
+        "status": "review"
+      },
+      "after": {
+        "status": "accepted"
+      },
+      "candidate_ids": [
+        "pred:231b9810d86f744997c6558893bbaeab519d7c7527863eebe8038ef2a0a521b6"
+      ],
+      "evidence_ids": [
+        "ev:c78844a37b1c0f09190be17bdda70d6f251d5c4293e65c7d3d0904f8f9be2b57"
+      ],
+      "method": "synthetic_fixture",
+      "rule_id": "fixture-only",
+      "kb_version": "fixture-v1",
+      "reviewer": "fixture",
+      "decided_at": "2026-09-29T00:00:00+08:00",
+      "status": "active",
+      "supersedes": null,
+      "reason_code": "literal_actual_relation"
+    }
+  ],
+  "identity_decisions": [
+    {
+      "mention_id": "men:2799643be0c19c845b2dfabd429302e73d1c09c8b86e2e160e457913e6994a4b",
+      "news_entity_id": "newsent:d3c3ede59b7eb5261e5e6bcfa8eaf751b4380b44e0c1801e0f9cd80e32a88f44",
+      "company_entity_id": "companyent:4ee569f93618880f9c231e215edd39dc382b73d6f3ecad05cf466d39419ca20c",
+      "canonical_id": "ent:80810d1044fa6f409b1e13f3cb7e77abbc7bf35b192063df25281d94d45fcba7",
+      "scope": "enterprise",
+      "corp_id": "fixture-corp",
+      "external_identity_key": null,
+      "candidate_ids": [],
+      "evidence_ids": [
+        "ev:c78844a37b1c0f09190be17bdda70d6f251d5c4293e65c7d3d0904f8f9be2b57"
+      ],
+      "decision_id": "dec:a984b45e4596dda51230e79c6e0cb254288fbf7a0ee864f2b5d5323ec989889d",
+      "merge_applied": false
+    },
+    {
+      "mention_id": "men:af25cefe574196481b7721480f8985146ed6711c085a9da9866c811f4bde1cb4",
+      "news_entity_id": "newsent:1509df042d768391c7938dbe7a4e5574ad2307f379de665a4e6d34faf130ad36",
+      "company_entity_id": "companyent:40ed4d97a0ddfea683fd56dd31c7241af3e2385a6ece69fb8f06ee8d9f26a96e",
+      "canonical_id": "ent:44aed8859b52b811c9d853078d0d31855f05a2d01b7263d70e6c4908f99566fb",
+      "scope": "third_party",
+      "corp_id": null,
+      "external_identity_key": "fixture-external-key",
+      "candidate_ids": [],
+      "evidence_ids": [
+        "ev:c78844a37b1c0f09190be17bdda70d6f251d5c4293e65c7d3d0904f8f9be2b57"
+      ],
+      "decision_id": "dec:eea9c0f9659e97a5bf6cadd31397c2abb7a0d8cf2535994ecf76004ff0e8a001",
+      "merge_applied": false
+    },
+    {
+      "mention_id": "men:575f8f9a14a821750428fbc0ffcea468732dacbd7694910ce8f8a3b0f3ef8799",
+      "news_entity_id": "newsent:d3c3ede59b7eb5261e5e6bcfa8eaf751b4380b44e0c1801e0f9cd80e32a88f44",
+      "company_entity_id": "companyent:4ee569f93618880f9c231e215edd39dc382b73d6f3ecad05cf466d39419ca20c",
+      "canonical_id": "ent:80810d1044fa6f409b1e13f3cb7e77abbc7bf35b192063df25281d94d45fcba7",
+      "scope": "enterprise",
+      "corp_id": "fixture-corp",
+      "external_identity_key": null,
+      "candidate_ids": [],
+      "evidence_ids": [
+        "ev:a731dd62064cc891e61a0f9b8b18f22edc64e0dfe329e995d1e2a8dddda5b575"
+      ],
+      "decision_id": "dec:fc9a27dc65affdb3da6165229aa5c3915016cc165e77f6ad1613398872e83e22",
+      "merge_applied": true
+    },
+    {
+      "mention_id": "men:b11c689c3e9d3376fd17a50ebe4c36891e46e597587b09a3bfbc5335a5ed2620",
+      "news_entity_id": "newsent:2863cf2fd00cfb855d600d7a1f0727007eed0fbce5d38c7436e12f2ea077926a",
+      "company_entity_id": null,
+      "canonical_id": null,
+      "scope": "unresolved",
+      "corp_id": null,
+      "external_identity_key": null,
+      "candidate_ids": [],
+      "evidence_ids": [
+        "ev:a731dd62064cc891e61a0f9b8b18f22edc64e0dfe329e995d1e2a8dddda5b575"
+      ],
+      "decision_id": "dec:97b1b0238a7f9d716c3019b3b019383ab4b715867ecd1b0121fa85d8a61cbfbd",
+      "merge_applied": false
+    }
+  ],
+  "facts": [
+    {
+      "fact_id": "fact:cb76742cf89977fd586dfc67aa7f7210d2ee03b99776bead6267400cfd00291f",
+      "raw_triple_id": "triple:93b3264ebb5908e6b631dfd075e6b4145379e38a941d980277a907a9b8a7731b",
+      "article_id": "art:696cbc1435773ac8ab5722f098d939bc1bff420ee607a749bc6548da6728d4a0",
+      "corp_observation_id": "obs:dd4c4f44a487cfa3e5aff0c1ef97d112083f4d74449969b58f6d6742d34abf11",
+      "head_mention_id": "men:2799643be0c19c845b2dfabd429302e73d1c09c8b86e2e160e457913e6994a4b",
+      "tail_mention_id": "men:af25cefe574196481b7721480f8985146ed6711c085a9da9866c811f4bde1cb4",
+      "head_canonical_id": "ent:80810d1044fa6f409b1e13f3cb7e77abbc7bf35b192063df25281d94d45fcba7",
+      "tail_canonical_id": "ent:44aed8859b52b811c9d853078d0d31855f05a2d01b7263d70e6c4908f99566fb",
+      "pred_raw": "合作",
+      "predicate_candidate_ids": [
+        "pred:231b9810d86f744997c6558893bbaeab519d7c7527863eebe8038ef2a0a521b6"
+      ],
+      "final_predicate_id": "pred:231b9810d86f744997c6558893bbaeab519d7c7527863eebe8038ef2a0a521b6",
+      "upper_class": "合作协同",
+      "direction": "head_to_tail",
+      "value": null,
+      "unit": null,
+      "time": null,
+      "modality": "actual",
+      "evidence_ids": [
+        "ev:c78844a37b1c0f09190be17bdda70d6f251d5c4293e65c7d3d0904f8f9be2b57"
+      ],
+      "status": "accepted",
+      "reason_codes": [
+        "fixture_approved"
+      ],
+      "decision_ids": [
+        "dec:7a46bdc9e0d264f3324a3fb212b62e93f0d2e249ddaa58698107dbd87a5ce2c4"
+      ],
+      "confidence_value": null,
+      "confidence_source": "unavailable"
+    },
+    {
+      "fact_id": "fact:3118e6d979635f2095f7c136a2d3690686898f6bc1c15b00b23e7f7ec332d093",
+      "raw_triple_id": "triple:694155a4df395c3f16b3c7603f8cc73459496dcce7085701cc1a345d796a4f22",
+      "article_id": "art:696cbc1435773ac8ab5722f098d939bc1bff420ee607a749bc6548da6728d4a0",
+      "corp_observation_id": "obs:dd4c4f44a487cfa3e5aff0c1ef97d112083f4d74449969b58f6d6742d34abf11",
+      "head_mention_id": "men:575f8f9a14a821750428fbc0ffcea468732dacbd7694910ce8f8a3b0f3ef8799",
+      "tail_mention_id": "men:b11c689c3e9d3376fd17a50ebe4c36891e46e597587b09a3bfbc5335a5ed2620",
+      "head_canonical_id": "ent:80810d1044fa6f409b1e13f3cb7e77abbc7bf35b192063df25281d94d45fcba7",
+      "tail_canonical_id": null,
+      "pred_raw": "建设",
+      "predicate_candidate_ids": [],
+      "final_predicate_id": null,
+      "upper_class": null,
+      "direction": "head_to_tail",
+      "value": null,
+      "unit": null,
+      "time": null,
+      "modality": "planned",
+      "evidence_ids": [
+        "ev:a731dd62064cc891e61a0f9b8b18f22edc64e0dfe329e995d1e2a8dddda5b575"
+      ],
+      "status": "review",
+      "reason_codes": [
+        "planned_unmapped"
+      ],
+      "decision_ids": [],
+      "confidence_value": null,
+      "confidence_source": "unavailable"
+    }
+  ],
+  "graph_nodes": [
+    {
+      "canonical_id": "ent:80810d1044fa6f409b1e13f3cb7e77abbc7bf35b192063df25281d94d45fcba7",
+      "scope": "enterprise",
+      "corp_id": "fixture-corp"
+    },
+    {
+      "canonical_id": "ent:44aed8859b52b811c9d853078d0d31855f05a2d01b7263d70e6c4908f99566fb",
+      "scope": "third_party",
+      "corp_id": null,
+      "external_identity_key": "fixture-external-key"
+    }
+  ],
+  "graph_edges": [
+    {
+      "fact_id": "fact:cb76742cf89977fd586dfc67aa7f7210d2ee03b99776bead6267400cfd00291f",
+      "head_canonical_id": "ent:80810d1044fa6f409b1e13f3cb7e77abbc7bf35b192063df25281d94d45fcba7",
+      "predicate_id": "pred:231b9810d86f744997c6558893bbaeab519d7c7527863eebe8038ef2a0a521b6",
+      "tail_canonical_id": "ent:44aed8859b52b811c9d853078d0d31855f05a2d01b7263d70e6c4908f99566fb",
+      "article_ids": [
+        "art:696cbc1435773ac8ab5722f098d939bc1bff420ee607a749bc6548da6728d4a0"
+      ],
+      "evidence_ids": [
+        "ev:c78844a37b1c0f09190be17bdda70d6f251d5c4293e65c7d3d0904f8f9be2b57"
+      ],
+      "status": "accepted"
+    }
+  ],
+  "r5_export": [
+    [
+      "ent:80810d1044fa6f409b1e13f3cb7e77abbc7bf35b192063df25281d94d45fcba7",
+      "pred:231b9810d86f744997c6558893bbaeab519d7c7527863eebe8038ef2a0a521b6",
+      "ent:44aed8859b52b811c9d853078d0d31855f05a2d01b7263d70e6c4908f99566fb"
+    ]
+  ],
+  "expected": {
+    "raw_rows": 1,
+    "extractable": 1,
+    "facts": 2,
+    "accepted": 1,
+    "review": 1,
+    "noise": 0,
+    "graph_edges": 1,
+    "r5_positive_edges": 1,
+    "enterprise_denominator_nodes": 1
+  }
+}
