@@ -167,6 +167,9 @@ def assert_input_conservation(source_rows: list[dict], articles: list[dict],
     if len(set(observation_ids)) != len(observation_ids):
         raise ValueError("duplicate corp_observation_id")
     qualification_by_source = {q["source_row_id"]: q for q in qualifications}
+    event_keys = [q["source_event_key"] for q in qualifications]
+    if len(set(event_keys)) != len(event_keys):
+        raise ValueError("duplicate qualification source_event_key")
     if len(corp_observations) != len(source_rows):
         raise ValueError("source row/corp observation conservation failed")
     if (len({o["source_row_id"] for o in corp_observations}) != len(source_rows)
@@ -187,6 +190,8 @@ def assert_input_conservation(source_rows: list[dict], articles: list[dict],
                 or observation["qualification_status"] != qualification["status"]
                 or observation["qualification_reason_code"] != qualification["reason_code"]
                 or observation["input_sha256"] != source["input_sha256"]
+                or observation["run_id"] != qualification["run_id"]
+                or observation["contract_version"] != qualification["contract_version"]
                 or observation["observation_version"] != CORP_OBSERVATION_VERSION
                 or observation["source_context"] != observation_source_context(source)):
             raise ValueError("invalid source/corp observation/qualification link")
