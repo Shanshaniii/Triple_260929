@@ -15,7 +15,8 @@ from pathlib import Path
 CONTRACT_VERSION = "P1-v1"
 INPUT_SHA256 = "ec1145c6c8c65e099f1403efa1ecd61bb504729cd9fbc7a86c85bbb1427bdec1"
 OUTPUTS = ("entities_v3.json", "edges_v3.json", "_bucket_map.json",
-           "entity2id.txt", "relation2id.txt", "triples_no_selfloop.txt", "manifest.json")
+           "entity2id.txt", "relation2id.txt", "triples_no_selfloop.txt",
+           "r5_row_provenance.jsonl", "manifest.json")
 SECTIONS = ("source_rows", "graph_nodes", "graph_edges", "facts", "predicate_kb",
             "identity_decisions", "decision_events", "mentions", "evidence")
 
@@ -67,9 +68,16 @@ def _sha256(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def _fact_key(head: str, predicate: str, tail: str) -> str:
+def _split_key(head: str, predicate: str, tail: str) -> str:
     payload = json.dumps([head, predicate, tail], ensure_ascii=False, separators=(",", ":"))
-    return "cfact:" + hashlib.sha256(("P1-v1/canonical-fact/" + payload).encode("utf-8")).hexdigest()
+    return "split:" + hashlib.sha256(("P1-v1/split-group/" + payload).encode("utf-8")).hexdigest()
+
+
+def _canonical_fact_key(head: str, predicate: str, tail: str, fact: dict) -> tuple[str, str]:
+    payload = json.dumps([head, predicate, tail, fact.get("value"), fact.get("unit"),
+                          fact.get("time"), fact.get("modality")],
+                         ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+    return "cfact:" + hashlib.sha256(("P1-v1/canonical-fact/" + payload).encode("utf-8")).hexdigest(), payload
 
 
 def build_export(data: dict, *, fixture_only: bool = False) -> tuple[list[dict], list[dict], dict, dict]:
@@ -78,6 +86,11 @@ def build_export(data: dict, *, fixture_only: bool = False) -> tuple[list[dict],
         raise ContractError("contract_version mismatch")
     if bool(data.get("fixture_only")) != fixture_only:
         raise ContractError("fixture_only input/mode mismatch")
+    if not fixture_only:
+        for section in ("source_rows", "graph_nodes", "graph_edges", "facts"):
+            for row in data[section]:
+                if row.get("is_synthetic") is True or str(row.get("source", "")).strip().lower() in {"synthetic", "mock", "fake"}:
+                    raise ContractError(f"synthetic production input in {section}")
     source_rows = data["source_rows"]
     _unique(source_rows, "source_row_id")
     nodes = _unique(data["graph_nodes"], "canonical_id")
@@ -89,12 +102,14 @@ def build_export(data: dict, *, fixture_only: bool = False) -> tuple[list[dict],
     decision_events = _unique(data["decision_events"], "decision_id")
     predicates = _unique(data["fixture_predicate_kb" if fixture_only else "predicate_kb"], "predicate_id")
     observations = {}
+    observation_source_rows = defaultdict(set)
     for row in source_rows:
         obs = _required(row, "corp_observation_id", "source_row")
         corp = _required(row, "corp_id", "source_row")
         if obs in observations and observations[obs] != corp:
             raise ContractError(f"observation maps to multiple companies: {obs}")
         observations[obs] = corp
+        observation_source_rows[obs].add(row["source_row_id"])
 
     # Identity decisions, rather than names or observation company, determine scope.
     identity_by_node = defaultdict(list)
@@ -151,7 +166,7 @@ def build_export(data: dict, *, fixture_only: bool = False) -> tuple[list[dict],
             raise ContractError(f"node lacks evidence: {canonical_id}")
         source_text = _required(ev_rows[0], "text", "node evidence")
         name = node.get("canonical_name")
-        kind = node.get("type") or node.get("final_type")
+        kind = node.get("entity_type") or node.get("type") or node.get("final_type")
         if fixture_only:
             name = name or mention.get("surface")
             kind = kind or mention.get("parsed_type")
@@ -164,6 +179,8 @@ def build_export(data: dict, *, fixture_only: bool = False) -> tuple[list[dict],
         r5_nodes.append({"canonical_id": canonical_id, "canonical_name": name,
                          "company": node.get("corp_id"), "corp_id": node.get("corp_id"),
                          "scope": node["scope"], "external_identity_key": node.get("external_identity_key"),
+                         "identity_review_status": "fixture_approved" if fixture_only else "approved",
+                         "is_synthetic": False,
                          "type": kind, "mention_name": mention["surface"],
                          "news_id": mention["article_id"], "source_text": source_text,
                          "identity_decision_ids": sorted({d["decision_id"] for _, d in matches})})
@@ -175,6 +192,10 @@ def build_export(data: dict, *, fixture_only: bool = False) -> tuple[list[dict],
         raise ContractError("graph edge IDs must equal accepted fact IDs")
     grouped = {}
     relation_names = {}
+    triple_to_split = {}
+    split_to_triple = {}
+    payload_to_canonical = {}
+    canonical_to_payload = {}
     for fact_id, fact in sorted(facts.items()):
         if fact["status"] != "accepted":
             continue
@@ -185,6 +206,8 @@ def build_export(data: dict, *, fixture_only: bool = False) -> tuple[list[dict],
         pred_id = _required(fact, "final_predicate_id", "accepted fact")
         if pred_id.upper() == "OTHER" or pred_id not in predicates:
             raise ContractError(f"unlicensed accepted predicate: {fact_id}")
+        if fact.get("predicate_pending") is True or str(fact.get("pred_raw", "")).strip().upper() in {"OTHER", "UNMAPPED", "PENDING"}:
+            raise ContractError(f"pending or OTHER accepted fact: {fact_id}")
         pred = predicates[pred_id]
         allowed = {"fixture_approved"} if fixture_only else {"approved"}
         if pred.get("review_status") not in allowed:
@@ -225,6 +248,8 @@ def build_export(data: dict, *, fixture_only: bool = False) -> tuple[list[dict],
         ge = graph_edges[fact_id]
         if (ge.get("head_canonical_id"), ge.get("predicate_id"), ge.get("tail_canonical_id"), ge.get("status")) != (head, pred_id, tail, "accepted"):
             raise ContractError(f"graph/fact disagreement: {fact_id}")
+        if ge.get("predicate_pending") is True or str(ge.get("predicate", "")).strip().upper() == "OTHER":
+            raise ContractError(f"pending or OTHER graph edge: {fact_id}")
         direction = fact["direction"]
         if direction == "head_to_tail":
             subject, obj = head, tail
@@ -240,7 +265,23 @@ def build_export(data: dict, *, fixture_only: bool = False) -> tuple[list[dict],
         source_text = _required(evidence[evidence_ids[0]], "text", "fact evidence")
         if fact.get("article_id") not in ge.get("article_ids", []) or not set(evidence_ids).issubset(ge.get("evidence_ids", [])):
             raise ContractError(f"graph provenance disagreement: {fact_id}")
-        key = _fact_key(subject, pred_id, obj)
+        if ge.get("decision_ids") is not None and not set(fact["decision_ids"]).issubset(ge["decision_ids"]):
+            raise ContractError(f"graph decision provenance disagreement: {fact_id}")
+        triple = (subject, pred_id, obj)
+        if "split_group_key" in ge and not isinstance(ge["split_group_key"], str):
+            raise ContractError(f"invalid graph split_group_key: {fact_id}")
+        if "canonical_fact_key" in ge and not isinstance(ge["canonical_fact_key"], str):
+            raise ContractError(f"invalid graph canonical_fact_key: {fact_id}")
+        key = ge.get("split_group_key") if "split_group_key" in ge else _split_key(*triple)
+        canonical_key, canonical_payload = _canonical_fact_key(*triple, fact)
+        canonical_key = ge["canonical_fact_key"] if "canonical_fact_key" in ge else canonical_key
+        if not isinstance(key, str) or not key or not isinstance(canonical_key, str) or not canonical_key:
+            raise ContractError(f"invalid graph grouping key: {fact_id}")
+        if triple_to_split.setdefault(triple, key) != key or split_to_triple.setdefault(key, triple) != triple:
+            raise ContractError(f"split_group_key inconsistent with canonical triple: {fact_id}")
+        if (payload_to_canonical.setdefault(canonical_payload, canonical_key) != canonical_key or
+                canonical_to_payload.setdefault(canonical_key, canonical_payload) != canonical_payload):
+            raise ContractError(f"canonical_fact_key collision or drift: {fact_id}")
         relation_names[pred_id] = pred["canonical_name"]
         if key not in grouped:
             grouped[key] = {"subject_canonical_id": subject, "subject_name": next(n["canonical_name"] for n in r5_nodes if n["canonical_id"] == subject),
@@ -248,16 +289,38 @@ def build_export(data: dict, *, fixture_only: bool = False) -> tuple[list[dict],
                             "object_canonical_id": obj, "object_name": next(n["canonical_name"] for n in r5_nodes if n["canonical_id"] == obj),
                             "object_type": next(n["type"] for n in r5_nodes if n["canonical_id"] == obj),
                             "predicate": pred_id, "predicate_name": pred["canonical_name"], "pred_raw": fact.get("pred_raw"),
+                            "predicate_pending": False, "predicate_review_status": "fixture_approved" if fixture_only else "approved",
+                            "status": "accepted", "is_synthetic": False,
                             "source_text": source_text, "news_id": fact["article_id"], "company": corp,
-                            "canonical_fact_key": key, "fact_ids": [], "article_ids": [], "evidence_ids": [], "corp_observation_ids": []}
+                            "canonical_fact_key": canonical_key, "canonical_fact_keys": [],
+                            "split_group_key": key,
+                            "fact_ids": [], "article_ids": [], "evidence_ids": [], "corp_observation_ids": [],
+                            "provenance_rows": []}
         row = grouped[key]
         row["fact_ids"].append(fact_id)
         row["article_ids"].append(fact["article_id"])
         row["evidence_ids"].extend(evidence_ids)
         row["corp_observation_ids"].append(obs)
+        row["canonical_fact_keys"].append(canonical_key)
+        evidence_source_rows = sorted({sid for eid in evidence_ids for sid in evidence[eid].get("source_row_ids", [])})
+        observed_source_rows = sorted(observation_source_rows[obs])
+        row["provenance_rows"].append({
+            "fact_id": fact_id, "corp_observation_id": obs, "article_id": fact["article_id"],
+            "canonical_fact_key": canonical_key,
+            "value": fact.get("value"), "unit": fact.get("unit"),
+            "time": fact.get("time"), "modality": fact.get("modality"),
+            "evidence_ids": sorted(set(evidence_ids)),
+            "evidence_source_row_ids": evidence_source_rows,
+            "observation_source_row_ids": observed_source_rows,
+            "source_row_ids": sorted(set(evidence_source_rows) | set(observed_source_rows)),
+            "decision_ids": sorted(set(fact["decision_ids"])),
+        })
     for row in grouped.values():
         for field in ("fact_ids", "article_ids", "evidence_ids", "corp_observation_ids"):
             row[field] = sorted(set(row[field]))
+        row["canonical_fact_keys"] = sorted(set(row["canonical_fact_keys"]))
+        row["canonical_fact_key"] = row["canonical_fact_keys"][0] if len(row["canonical_fact_keys"]) == 1 else None
+        row["provenance_rows"].sort(key=lambda item: item["fact_id"])
     r5_edges = [grouped[key] for key in sorted(grouped)]
     for row in r5_edges:
         if len(row["corp_observation_ids"]) > 1:
@@ -265,7 +328,12 @@ def build_export(data: dict, *, fixture_only: bool = False) -> tuple[list[dict],
     counts = {"source_rows": len(source_rows), "facts": len(facts), "fact_status_counts": dict(status_counts),
               "graph_nodes": len(nodes), "graph_edges": len(graph_edges), "r5_positive_edges": len(r5_edges),
               "deduplicated_accepted_facts": status_counts["accepted"] - len(r5_edges),
+              "canonical_fact_groups": len(canonical_to_payload),
+              "duplicate_fact_occurrences": status_counts["accepted"] - len(canonical_to_payload),
+              "split_group_collapses": len(canonical_to_payload) - len(r5_edges),
               "enterprise_denominator_nodes": sum(n["scope"] == "enterprise" for n in nodes.values()),
+              "enterprise_denominator_by_corp": dict(sorted(Counter(
+                  n["corp_id"] for n in nodes.values() if n["scope"] == "enterprise").items())),
               "third_party_nodes": sum(n["scope"] == "third_party" for n in nodes.values()),
               "relations": len(relation_names)}
     if sum(status_counts.values()) != len(facts) or status_counts["accepted"] != len(graph_edges) or len(r5_edges) + counts["deduplicated_accepted_facts"] != status_counts["accepted"]:
@@ -298,6 +366,16 @@ def write_export(data: dict, output_dir: Path, *, run_id: str, fixture_only: boo
         (output_dir / name).write_text(str(len(values)) + "\n" + "".join(f"{value}\t{i}\n" for i, value in enumerate(values)), encoding="utf-8")
     (output_dir / "triples_no_selfloop.txt").write_text(
         "".join(f"{e['subject_canonical_id']}\t{e['predicate']}\t{e['object_canonical_id']}\n" for e in edges), encoding="utf-8")
+    (output_dir / "r5_row_provenance.jsonl").write_text(
+        "".join(json.dumps({"row_index": index,
+                            "triple": [edge["subject_canonical_id"], edge["predicate"], edge["object_canonical_id"]],
+                            "split_group_key": edge["split_group_key"],
+                            "canonical_fact_key": edge["canonical_fact_key"],
+                            "canonical_fact_keys": edge["canonical_fact_keys"],
+                            "graph_edge_fact_ids": edge["fact_ids"],
+                            "provenance_rows": edge["provenance_rows"]},
+                           ensure_ascii=False, separators=(",", ":")) + "\n"
+                for index, edge in enumerate(edges)), encoding="utf-8")
     hashes = {name: _sha256(output_dir / name) for name in OUTPUTS if name != "manifest.json"}
     manifest = {"run_id": run_id, "parent_run_id": None, "input_sha256": input_hashes[0],
                 "code_commit": code_commit, "contract_version": CONTRACT_VERSION,
@@ -309,9 +387,10 @@ def write_export(data: dict, output_dir: Path, *, run_id: str, fixture_only: boo
                 "fact_status_counts": counts["fact_status_counts"],
                 "graph_counts": {"nodes": counts["graph_nodes"], "edges": counts["graph_edges"],
                                  "enterprise_denominator_nodes": counts["enterprise_denominator_nodes"],
+                                 "enterprise_denominator_by_corp": counts["enterprise_denominator_by_corp"],
                                  "third_party_nodes": counts["third_party_nodes"]},
-                "r5_counts": {"positive_edges": counts["r5_positive_edges"], "entity_vocab": counts["graph_nodes"],
-                              "relation_vocab": counts["relations"]},
+                "r5_counts": {"positive_edges": counts["r5_positive_edges"], "row_provenance": len(edges),
+                              "entity_vocab": counts["graph_nodes"], "relation_vocab": counts["relations"]},
                 "conservation": counts, "artifact_sha256": hashes,
                 "exclusion_reasons": {"review": counts["fact_status_counts"].get("review", 0),
                                       "noise": counts["fact_status_counts"].get("noise", 0)},
