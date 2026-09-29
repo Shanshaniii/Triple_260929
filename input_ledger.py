@@ -124,7 +124,8 @@ def qualification_record(source_row_id: str, article_id: str | None,
 
 def assert_input_conservation(source_rows: list[dict], articles: list[dict],
                               qualifications: list[dict], bodies: dict[str, str],
-                              sentences: list[dict]) -> None:
+                              sentences: list[dict],
+                              article_observations: list[dict]) -> None:
     if len(source_rows) != len(qualifications):
         raise ValueError("source row/qualification conservation failed")
     source_ids = [r["source_row_id"] for r in source_rows]
@@ -135,6 +136,34 @@ def assert_input_conservation(source_rows: list[dict], articles: list[dict],
     article_by_id = {a["article_id"]: a for a in articles}
     if len(article_by_id) != len(articles):
         raise ValueError("duplicate article_id")
+    source_by_id = {r["source_row_id"]: r for r in source_rows}
+    observation_ids = [r["corp_observation_id"] for r in source_rows]
+    if len(set(observation_ids)) != len(observation_ids):
+        raise ValueError("duplicate corp_observation_id")
+    qualification_by_source = {q["source_row_id"]: q for q in qualifications}
+    observation_links: dict[str, str] = {}
+    if len({g["article_id"] for g in article_observations}) != len(article_observations):
+        raise ValueError("duplicate article observation group")
+    for group in article_observations:
+        article_id = group["article_id"]
+        if article_id not in article_by_id:
+            raise ValueError("observation group points to missing article")
+        source_row_ids = group["source_row_ids"]
+        corp_observation_ids = group["corp_observation_ids"]
+        if not source_row_ids or len(source_row_ids) != len(corp_observation_ids):
+            raise ValueError("observation/source row pairing mismatch")
+        for source_row_id, observation_id in zip(source_row_ids, corp_observation_ids):
+            source = source_by_id.get(source_row_id)
+            if (source is None or source["corp_observation_id"] != observation_id
+                    or source_row_id in observation_links
+                    or qualification_by_source[source_row_id]["article_id"] != article_id):
+                raise ValueError("invalid source/article/observation link")
+            observation_links[source_row_id] = article_id
+        if article_by_id[article_id]["primary_source_row_id"] not in source_row_ids:
+            raise ValueError("article primary absent from observation group")
+    if observation_links != {q["source_row_id"]: q["article_id"]
+                             for q in qualifications if q["article_id"] is not None}:
+        raise ValueError("source/article/observation reverse conservation failed")
     for q in qualifications:
         if q["status"] not in STATUSES:
             raise ValueError("invalid qualification state")
