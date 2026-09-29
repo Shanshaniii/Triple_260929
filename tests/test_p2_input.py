@@ -32,6 +32,13 @@ class P2InputTests(unittest.TestCase):
         self.assertEqual(policy.classify("本公司自主研发的系统获得认证。",
                                          "研发进展", "甲公司", "src:other")
                          .status, "extractable")
+        greeting = "端午临中夏，祝您永远安康！"
+        reviewed = policy.classify(greeting, "端午安康", "甲公司",
+            "src:6ff258efcc53a8909ac6468e8bed39e79e26d7dde7765de8bc253b3171c64f58")
+        self.assertEqual(reviewed.status, "review_input")
+        self.assertEqual(reviewed.reason_code, "H01_greeting_A1A2_boundary_pending")
+        self.assertEqual(policy.classify(greeting, "端午安康", "甲公司", "src:other")
+                         .status, "extractable")
 
     def test_four_states_global_exact_dedup_and_verbatim_spans(self):
         with tempfile.TemporaryDirectory() as temp:
