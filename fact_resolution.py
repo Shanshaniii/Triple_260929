@@ -408,6 +408,13 @@ def _resolve_fact_v12(fact: Mapping, *, raw_extraction: Mapping, head: Mapping,
                                        ("event_time", "event_time_span")):
             if fact.get(norm_field) is not None and numeric.get(span_field) is None:
                 reasons.append(f"numeric_{norm_field}_span_unresolved")
+        time_role = numeric.get("time_role")
+        if time_role in {"measurement_period", "event_time"}:
+            if (fact.get(time_role) is None or fact.get("time") != fact.get(time_role) or
+                    numeric.get("time_span") != numeric.get(f"{time_role}_span")):
+                reasons.append("numeric_selected_time_unresolved")
+        elif fact.get("time") is not None:
+            reasons.append("numeric_selected_time_unresolved")
         if fact.get("comparison_kind") in {"year_over_year", "month_over_month"} and fact.get(
                 "comparison_period") is None:
             reasons.append("numeric_comparison_period_unresolved")
