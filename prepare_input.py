@@ -18,8 +18,9 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Iterator
 
-from input_ledger import (InputPolicy, Qualification, assert_input_conservation,
-                          qualification_record)
+from input_ledger import (CORP_OBSERVATION_VERSION, QUALIFICATION_EVENT_KEY_VERSION,
+                          InputPolicy, Qualification, assert_input_conservation,
+                          observation_source_context, qualification_record)
 from quality_rules import article_key, stable_url
 from source_anchor import (BOUNDARY_VERSION, ID_VERSION, MENTION_ANCHOR_VERSION,
                            body_sha256, split_source_sentences, stable_id)
@@ -227,8 +228,23 @@ def prepare(paths: list[Path], out_dir: Path, sheet: str | None = None,
                             for obs in observations],
          "run_id": run_id, "contract_version": "P1-v1"}
         for article_id, observations in article_corp_observations.items()]
+    qualification_by_source = {q["source_row_id"]: q for q in qualifications}
+    corp_observation_records = [
+        {"corp_observation_id": source["corp_observation_id"],
+         "source_row_id": source["source_row_id"],
+         "observation_corp_id": source["corp_id"],
+         "article_id": qualification_by_source[source["source_row_id"]]["article_id"],
+         "qualification_decision_id": qualification_by_source[source["source_row_id"]]["decision_id"],
+         "qualification_status": qualification_by_source[source["source_row_id"]]["status"],
+         "qualification_reason_code": qualification_by_source[source["source_row_id"]]["reason_code"],
+         "source_context": observation_source_context(source),
+         "input_sha256": source["input_sha256"],
+         "observation_version": CORP_OBSERVATION_VERSION,
+         "run_id": run_id, "contract_version": "P1-v1"}
+        for source in source_rows]
     assert_input_conservation(source_rows, article_records, qualifications,
-                              bodies, sentences, article_observation_records)
+                              bodies, sentences, article_observation_records,
+                              corp_observation_records)
     out_dir.mkdir(parents=True, exist_ok=True)
     artifacts: list[Path] = []
     for name, data in [
@@ -238,6 +254,7 @@ def prepare(paths: list[Path], out_dir: Path, sheet: str | None = None,
         ("article_qualifications.jsonl", qualifications),
         ("article_qualification_events.jsonl", decisions),
         ("article_observations.jsonl", article_observation_records),
+        ("corp_observations.jsonl", corp_observation_records),
         ("sentences.jsonl", sentences),
         ("input_manifest.jsonl", legacy_manifest),
         ("id_migration.jsonl", id_migration),
@@ -262,6 +279,8 @@ def prepare(paths: list[Path], out_dir: Path, sheet: str | None = None,
         "policy_version": policy.version, "boundary_version": BOUNDARY_VERSION,
         "id_version": ID_VERSION,
         "mention_anchor_version": MENTION_ANCHOR_VERSION,
+        "qualification_event_key_version": QUALIFICATION_EVENT_KEY_VERSION,
+        "corp_observation_version": CORP_OBSERVATION_VERSION,
         "input_rows": len(source_rows), "unique_articles": len(article_records),
         "duplicate_rows": counts["duplicate"],
         "empty_body_rows": sum(q["reason_code"] == "empty_body" for q in qualifications),
@@ -299,6 +318,8 @@ def prepare(paths: list[Path], out_dir: Path, sheet: str | None = None,
         "exclusion_reasons": report["reason_counts"],
         "id_composition_version": ID_VERSION,
         "mention_anchor_version": MENTION_ANCHOR_VERSION,
+        "qualification_event_key_version": QUALIFICATION_EVENT_KEY_VERSION,
+        "corp_observation_version": CORP_OBSERVATION_VERSION,
         "missing_reason": {"parent_run_id": "initial_p2_generation",
                            "model_id": "prepare_only_no_model",
                            "model_digest": "prepare_only_no_model",

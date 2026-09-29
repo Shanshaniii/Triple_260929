@@ -10,7 +10,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from extract_batch import main as extract_main, read_company_csv, source_mentions
-from input_ledger import InputPolicy, assert_input_conservation
+from input_ledger import (InputPolicy, Qualification, assert_input_conservation,
+                          qualification_record)
 from prepare_input import prepare
 from source_anchor import MENTION_ANCHOR_VERSION, exact_mention, split_source_sentences
 
@@ -104,6 +105,7 @@ class P2InputTests(unittest.TestCase):
         self.assertIsNone(unresolved["sentence_id"])
         self.assertIsNone(unresolved["start"])
         self.assertIsNone(unresolved["end"])
+        self.assertIsNone(unresolved["occurrence_ordinal"])
         a = exact_mention(body, sentences, "raw:test", "art:test", "甲", "head", 1,
                           sentence_id=sentence_id)
         b = exact_mention(body, sentences, "raw:test", "art:test", "甲", "head", 1,
@@ -120,8 +122,15 @@ class P2InputTests(unittest.TestCase):
                                   "甲公司", "head", 0)
         self.assertEqual(ambiguous["source_anchor_status"], "unresolved")
         self.assertIsNone(ambiguous["start"])
+        self.assertIsNone(ambiguous["occurrence_ordinal"])
+        self.assertEqual(ambiguous["requested_occurrence_ordinal"], 0)
         self.assertEqual(ambiguous["source_anchor_reason"],
                          "ambiguous_without_source_scope")
+        other_hint = exact_mention(body, sentences, "raw:second", "art:two",
+                                   "甲公司", "head", 1)
+        self.assertIsNone(other_hint["occurrence_ordinal"])
+        self.assertEqual(other_hint["requested_occurrence_ordinal"], 1)
+        self.assertEqual(other_hint["mention_id"], ambiguous["mention_id"])
         anchored = exact_mention(body, sentences, "raw:second", "art:two",
                                  "甲公司", "head", sentence_id=second["sentence_id"])
         self.assertEqual(anchored["sentence_id"], second["sentence_id"])
@@ -141,6 +150,35 @@ class P2InputTests(unittest.TestCase):
         self.assertEqual(missing["source_anchor_reason"], "no_exact_match_in_scope")
         self.assertIsNone(missing["sentence_id"])
 
+    def test_qualification_event_key_is_scoped_to_generation_and_decision(self):
+        source_id = "src:one"
+        article_id = "art:one"
+        first, first_event = qualification_record(
+            source_id, article_id, source_id,
+            Qualification("extractable", "no_exclusion_evidence"),
+            "policy:v1", "run:first")
+        retry, retry_event = qualification_record(
+            source_id, article_id, source_id,
+            Qualification("extractable", "no_exclusion_evidence"),
+            "policy:v1", "run:first")
+        next_run, next_event = qualification_record(
+            source_id, article_id, source_id,
+            Qualification("extractable", "no_exclusion_evidence"),
+            "policy:v1", "run:next")
+        changed, changed_event = qualification_record(
+            source_id, article_id, source_id,
+            Qualification("review_input", "A1A2_boundary_pending"),
+            "policy:v1", "run:next")
+        self.assertEqual(first, retry)
+        self.assertEqual(first_event, retry_event)
+        self.assertEqual(first["source_event_key"], first_event["source_event_key"])
+        self.assertNotEqual(first["source_event_key"], source_id)
+        self.assertEqual(first["decision_id"], next_run["decision_id"])
+        self.assertNotEqual(first_event["source_event_key"],
+                            next_event["source_event_key"])
+        self.assertNotEqual(next_event["source_event_key"],
+                            changed_event["source_event_key"])
+
     def test_cross_company_source_article_observation_round_trip(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
@@ -150,10 +188,11 @@ class P2InputTests(unittest.TestCase):
                 writer = csv.DictWriter(handle, fieldnames=["行业", "公司名称",
                     "新闻日期", "新闻标题", "新闻正文", "新闻链接"])
                 writer.writeheader()
-                for company in ("甲公司", "乙公司", "甲公司"):
+                for company, text in (("甲公司", body), ("乙公司", body),
+                                      ("甲公司", body), ("乙公司", "")):
                     writer.writerow({"行业": "测试", "公司名称": company,
                                      "新闻日期": "2026/9/29 8:00",
-                                     "新闻标题": "合作报道", "新闻正文": body,
+                                     "新闻标题": "合作报道", "新闻正文": text,
                                      "新闻链接": ""})
             out = root / "generation"
             report = prepare([src], out)
@@ -162,22 +201,35 @@ class P2InputTests(unittest.TestCase):
             articles = read_jsonl(out / "articles.jsonl")
             quals = read_jsonl(out / "article_qualifications.jsonl")
             groups = read_jsonl(out / "article_observations.jsonl")
+            observations = read_jsonl(out / "corp_observations.jsonl")
             sentences = read_jsonl(out / "sentences.jsonl")
             bodies = {r["source_row_id"]: r["body"]
                       for r in read_jsonl(out / "source_bodies.jsonl")}
             self.assertEqual(len(articles), 1)
             self.assertEqual([q["status"] for q in quals],
-                             ["extractable", "duplicate", "duplicate"])
-            self.assertEqual(len({r["corp_observation_id"] for r in sources}), 3)
+                             ["extractable", "duplicate", "duplicate", "skipped"])
+            self.assertEqual(len({r["corp_observation_id"] for r in sources}), 4)
             self.assertEqual(len({r["corp_id"] for r in sources}), 2)
+            self.assertEqual(len(observations), len(sources))
+            for source, qualification, observation in zip(sources, quals, observations):
+                self.assertEqual(observation["source_row_id"], source["source_row_id"])
+                self.assertEqual(observation["corp_observation_id"],
+                                 source["corp_observation_id"])
+                self.assertEqual(observation["observation_corp_id"], source["corp_id"])
+                self.assertEqual(observation["article_id"], qualification["article_id"])
+                self.assertEqual(observation["qualification_decision_id"],
+                                 qualification["decision_id"])
+                self.assertEqual(observation["source_context"]["title"], source["title"])
+            self.assertIsNone(observations[-1]["article_id"])
+            self.assertEqual(observations[-1]["qualification_reason_code"], "empty_body")
             self.assertEqual(len(groups), 1)
             group = groups[0]
             self.assertEqual(group["article_id"], articles[0]["article_id"])
             self.assertEqual(group["source_row_ids"],
-                             [r["source_row_id"] for r in sources])
+                             [r["source_row_id"] for r in sources[:3]])
             self.assertEqual(group["corp_observation_ids"],
-                             [r["corp_observation_id"] for r in sources])
-            for source, qualification in zip(sources, quals):
+                             [r["corp_observation_id"] for r in sources[:3]])
+            for source, qualification in zip(sources[:3], quals[:3]):
                 self.assertEqual(qualification["source_row_id"], source["source_row_id"])
                 self.assertEqual(qualification["article_id"], group["article_id"])
                 self.assertEqual(qualification["primary_source_row_id"],
@@ -185,13 +237,26 @@ class P2InputTests(unittest.TestCase):
             self.assertNotEqual(sources[0]["corp_id"], sources[1]["corp_id"])
             self.assertNotIn("corp_id", articles[0])
             assert_input_conservation(sources, articles, quals, bodies,
-                                      sentences, groups)
+                                      sentences, groups, observations)
+            with self.assertRaisesRegex(ValueError, "corp observation conservation"):
+                assert_input_conservation(sources, articles, quals, bodies,
+                                          sentences, groups, observations[:-1])
+            wrong_corp = {**observations[1], "observation_corp_id": sources[0]["corp_id"]}
+            with self.assertRaisesRegex(ValueError, "invalid source/corp observation"):
+                assert_input_conservation(sources, articles, quals, bodies,
+                                          sentences, groups,
+                                          [observations[0], wrong_corp, *observations[2:]])
+            wrong_article = {**observations[1], "article_id": None}
+            with self.assertRaisesRegex(ValueError, "invalid source/corp observation"):
+                assert_input_conservation(sources, articles, quals, bodies,
+                                          sentences, groups,
+                                          [observations[0], wrong_article, *observations[2:]])
             broken_group = {**group,
                             "source_row_ids": group["source_row_ids"][:1],
                             "corp_observation_ids": group["corp_observation_ids"][:1]}
             with self.assertRaisesRegex(ValueError, "reverse conservation"):
                 assert_input_conservation(sources, articles, quals, bodies,
-                                          sentences, [broken_group])
+                                          sentences, [broken_group], observations)
             wrong_observation = {**group,
                                  "corp_observation_ids": [
                                      group["corp_observation_ids"][1],
@@ -199,10 +264,10 @@ class P2InputTests(unittest.TestCase):
                                      group["corp_observation_ids"][2]]}
             with self.assertRaisesRegex(ValueError, "invalid source/article/observation"):
                 assert_input_conservation(sources, articles, quals, bodies,
-                                          sentences, [wrong_observation])
+                                          sentences, [wrong_observation], observations)
             with self.assertRaisesRegex(ValueError, "duplicate article observation group"):
                 assert_input_conservation(sources, articles, quals, bodies,
-                                          sentences, [group, group])
+                                          sentences, [group, group], observations)
 
 
 if __name__ == "__main__":

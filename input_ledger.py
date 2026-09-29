@@ -8,6 +8,8 @@ from typing import Callable
 from source_anchor import stable_id
 
 POLICY_VERSION = "p2-input-policy-v3"
+QUALIFICATION_EVENT_KEY_VERSION = "p2-qualification-event-key-v2"
+CORP_OBSERVATION_VERSION = "p2-corp-observation-v1"
 PLACEHOLDER_MARKER = "【结构化占位正文】"
 STATUSES = frozenset({"extractable", "duplicate", "skipped", "review_input"})
 
@@ -104,6 +106,10 @@ def qualification_record(source_row_id: str, article_id: str | None,
         raise ValueError("duplicate without primary source")
     decision_id = stable_id("dec", source_row_id, article_id,
                             verdict.status, verdict.reason_code, policy_version)
+    # A source row can receive a new decision in a later generation. The
+    # idempotency key identifies this run's event, not the source row itself.
+    source_event_key = stable_id("qevt", QUALIFICATION_EVENT_KEY_VERSION,
+                                 run_id, decision_id)
     record = {
         "source_row_id": source_row_id,
         "article_id": article_id,
@@ -115,7 +121,7 @@ def qualification_record(source_row_id: str, article_id: str | None,
         "primary_source_row_id": primary_source_row_id,
         "run_id": run_id,
         "contract_version": "P1-v1",
-        "source_event_key": source_row_id,
+        "source_event_key": source_event_key,
     }
     event = {
         "decision_id": decision_id, "target_kind": "source_row",
@@ -130,15 +136,22 @@ def qualification_record(source_row_id: str, article_id: str | None,
                            "kb_version": "no_semantic_kb_used"},
         "reason_code": verdict.reason_code,
         "run_id": run_id, "contract_version": "P1-v1",
-        "source_event_key": source_row_id,
+        "source_event_key": source_event_key,
     }
     return record, event
+
+
+def observation_source_context(source_row: dict) -> dict:
+    """Copy compact provenance while retaining the source row as authority."""
+    return {key: source_row[key] for key in
+            ("source", "title", "published_at_raw", "url", "body_sha256")}
 
 
 def assert_input_conservation(source_rows: list[dict], articles: list[dict],
                               qualifications: list[dict], bodies: dict[str, str],
                               sentences: list[dict],
-                              article_observations: list[dict]) -> None:
+                              article_observations: list[dict],
+                              corp_observations: list[dict]) -> None:
     if len(source_rows) != len(qualifications):
         raise ValueError("source row/qualification conservation failed")
     source_ids = [r["source_row_id"] for r in source_rows]
@@ -154,6 +167,29 @@ def assert_input_conservation(source_rows: list[dict], articles: list[dict],
     if len(set(observation_ids)) != len(observation_ids):
         raise ValueError("duplicate corp_observation_id")
     qualification_by_source = {q["source_row_id"]: q for q in qualifications}
+    if len(corp_observations) != len(source_rows):
+        raise ValueError("source row/corp observation conservation failed")
+    if (len({o["source_row_id"] for o in corp_observations}) != len(source_rows)
+            or len({o["corp_observation_id"] for o in corp_observations})
+            != len(source_rows)):
+        raise ValueError("duplicate or missing corp observation")
+    observation_by_id = {o["corp_observation_id"]: o for o in corp_observations}
+    for observation in corp_observations:
+        source_row_id = observation["source_row_id"]
+        source = source_by_id.get(source_row_id)
+        if source is None:
+            raise ValueError("corp observation points to missing source row")
+        qualification = qualification_by_source[source_row_id]
+        if (observation["corp_observation_id"] != source["corp_observation_id"]
+                or observation["observation_corp_id"] != source["corp_id"]
+                or observation["article_id"] != qualification["article_id"]
+                or observation["qualification_decision_id"] != qualification["decision_id"]
+                or observation["qualification_status"] != qualification["status"]
+                or observation["qualification_reason_code"] != qualification["reason_code"]
+                or observation["input_sha256"] != source["input_sha256"]
+                or observation["observation_version"] != CORP_OBSERVATION_VERSION
+                or observation["source_context"] != observation_source_context(source)):
+            raise ValueError("invalid source/corp observation/qualification link")
     observation_links: dict[str, str] = {}
     if len({g["article_id"] for g in article_observations}) != len(article_observations):
         raise ValueError("duplicate article observation group")
@@ -167,7 +203,10 @@ def assert_input_conservation(source_rows: list[dict], articles: list[dict],
             raise ValueError("observation/source row pairing mismatch")
         for source_row_id, observation_id in zip(source_row_ids, corp_observation_ids):
             source = source_by_id.get(source_row_id)
+            linked_observation = observation_by_id.get(observation_id)
             if (source is None or source["corp_observation_id"] != observation_id
+                    or linked_observation is None
+                    or linked_observation["article_id"] != article_id
                     or source_row_id in observation_links
                     or qualification_by_source[source_row_id]["article_id"] != article_id):
                 raise ValueError("invalid source/article/observation link")
