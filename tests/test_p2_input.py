@@ -251,6 +251,17 @@ class P2InputTests(unittest.TestCase):
                 assert_input_conservation(sources, articles, quals, bodies,
                                           sentences, groups,
                                           [observations[0], wrong_article, *observations[2:]])
+            wrong_run = {**observations[1], "run_id": "run:other"}
+            with self.assertRaisesRegex(ValueError, "invalid source/corp observation"):
+                assert_input_conservation(sources, articles, quals, bodies,
+                                          sentences, groups,
+                                          [observations[0], wrong_run, *observations[2:]])
+            reused_event_key = {**quals[1],
+                                "source_event_key": quals[0]["source_event_key"]}
+            with self.assertRaisesRegex(ValueError, "duplicate qualification source_event_key"):
+                assert_input_conservation(sources, articles,
+                                          [quals[0], reused_event_key, *quals[2:]],
+                                          bodies, sentences, groups, observations)
             broken_group = {**group,
                             "source_row_ids": group["source_row_ids"][:1],
                             "corp_observation_ids": group["corp_observation_ids"][:1]}
