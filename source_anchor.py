@@ -8,7 +8,7 @@ from typing import Any
 
 BOUNDARY_VERSION = "p2-codepoint-boundary-v1"
 ID_VERSION = "p2-id-v1"
-MENTION_ANCHOR_VERSION = "p2-mention-anchor-v3"
+MENTION_ANCHOR_VERSION = "p2-mention-anchor-v4"
 _END = set("。！？；!?;")
 _IDS: dict[str, str] = {}
 
@@ -136,8 +136,8 @@ def exact_mention(body: str, sentences: list[dict], raw_extraction_id: str,
                                   if s["article_id"] == article_id
                                   and s["start"] <= start and end <= s["end"]), None)
                             if hit else None)
-    resolved_ordinal = (occurrence_ordinal if occurrence_ordinal is not None
-                        else (0 if hit else None))
+    resolved_ordinal = (None if hit is None else
+                        (occurrence_ordinal if occurrence_ordinal is not None else 0))
     mention_id = stable_id("men", MENTION_ANCHOR_VERSION, article_id, start, end,
                            raw_extraction_id, endpoint_role, resolved_ordinal)
     return {
@@ -146,6 +146,7 @@ def exact_mention(body: str, sentences: list[dict], raw_extraction_id: str,
         "start": start, "end": end,
         "surface": body[start:end] if start is not None else None,
         "endpoint_role": endpoint_role, "occurrence_ordinal": resolved_ordinal,
+        "requested_occurrence_ordinal": occurrence_ordinal,
         "raw_name": raw_name, "raw_type": raw_type, "parsed_type": parsed_type,
         "source_anchor_status": "exact" if start is not None else "unresolved",
         "source_anchor_reason": reason,
