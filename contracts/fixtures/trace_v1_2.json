@@ -775,6 +775,8 @@
       "raw_name": "甲公司",
       "raw_type": null,
       "parsed_type": "企业主体",
+      "final_type": "企业主体",
+      "type_reason_code": "synthetic_type_reviewed",
       "source_anchor_status": "exact"
     },
     {
@@ -801,6 +803,8 @@
       "raw_name": "乙公司",
       "raw_type": null,
       "parsed_type": "企业主体",
+      "final_type": "企业主体",
+      "type_reason_code": "synthetic_type_reviewed",
       "source_anchor_status": "exact"
     },
     {
@@ -827,6 +831,8 @@
       "raw_name": "甲公司",
       "raw_type": null,
       "parsed_type": "企业主体",
+      "final_type": "企业主体",
+      "type_reason_code": "synthetic_type_reviewed",
       "source_anchor_status": "exact"
     },
     {
@@ -852,7 +858,9 @@
       "raw_endpoint_ordinal": 0,
       "raw_name": "营收",
       "raw_type": null,
-      "parsed_type": "未知",
+      "parsed_type": "指标",
+      "final_type": "指标",
+      "type_reason_code": "synthetic_type_reviewed",
       "source_anchor_status": "exact"
     },
     {
@@ -879,6 +887,8 @@
       "raw_name": "甲公司",
       "raw_type": null,
       "parsed_type": "企业主体",
+      "final_type": "企业主体",
+      "type_reason_code": "synthetic_type_reviewed",
       "source_anchor_status": "exact"
     },
     {
@@ -905,6 +915,8 @@
       "raw_name": "云平台",
       "raw_type": null,
       "parsed_type": "未知",
+      "final_type": "未知",
+      "type_reason_code": "synthetic_type_unresolved",
       "source_anchor_status": "exact"
     },
     {
@@ -931,6 +943,8 @@
       "raw_name": "甲公司",
       "raw_type": null,
       "parsed_type": "企业主体",
+      "final_type": "企业主体",
+      "type_reason_code": "synthetic_type_reviewed",
       "source_anchor_status": "exact"
     },
     {
@@ -956,7 +970,9 @@
       "raw_endpoint_ordinal": 0,
       "raw_name": "营收",
       "raw_type": null,
-      "parsed_type": "未知",
+      "parsed_type": "指标",
+      "final_type": "指标",
+      "type_reason_code": "synthetic_type_reviewed",
       "source_anchor_status": "exact"
     },
     {
@@ -983,6 +999,8 @@
       "raw_name": "不存在的实体",
       "raw_type": null,
       "parsed_type": "未知",
+      "final_type": "未知",
+      "type_reason_code": "synthetic_type_unresolved",
       "source_anchor_status": "unresolved"
     }
   ],
@@ -1165,7 +1183,7 @@
       "head_mention_id": "men:e636592bebc52f0e63ebd9970cc4dae609446b93f728a7b0c03ab35ab173e509",
       "tail_mention_id": "men:c4345545ddb7715cf6353a4f78e61c0f270e19e8cf9a2fc1e38c57c77675aba0",
       "head_canonical_id": "ent:5990d792567bd4f7c6ac7fb2fa9f79cbfd70c7dc787a38120f77772140049f77",
-      "tail_canonical_id": "ent:97c4b098d310ed5ded13cb211b28047cf94c6fb3472316a5b133b309b7e89a70",
+      "tail_canonical_id": "ent:763deab9aeadfe38d5e96b2781e38f3c0694e58ea7f8e7d51f4e714c013b2552",
       "predicate_id": "pred:f1af87c7fcd2097f5d294f46e06624986881a392f2dfde99a5104ce668a8f94d",
       "direction": "head_to_tail",
       "value_role": "level",
@@ -1231,8 +1249,8 @@
       "evidence_ids": [
         "ev:ce94992d51de7a235884b4820f6d7a215f607b85cfb33687a705aed5644e9ee6"
       ],
-      "canonical_fact_key": "cfact:af9617cf5814eeb7145821f63a8291e1a7a8c85e50da71ace3fac1b9f6f64126",
-      "split_group_key": "split:6b112ee3e4db934b662c7db648de7fb2a7682c72a0d1becf21d54a385ff7bf3c"
+      "canonical_fact_key": "cfact:6045fa259b1a972a4f6ca3277bc9bb19769e8e8c9dd5e17ae67cf6316860ce2d",
+      "split_group_key": "split:e52b762c35af672e3077215437554d3f5d0b6e3c812a8bfb2745597638997c46"
     },
     {
       "run_id": "synthetic-run-p1-v1.2",
@@ -1251,7 +1269,7 @@
       "head_mention_id": "men:41bac54b5f6bbc19b1a3635c4731f852d926acde0c64f999189619faf3ceec36",
       "tail_mention_id": "men:23b9f93ef908b3a6d40d9cda5a586dd54ecabe8d7d3b1f747f91142b356b5643",
       "head_canonical_id": "ent:5990d792567bd4f7c6ac7fb2fa9f79cbfd70c7dc787a38120f77772140049f77",
-      "tail_canonical_id": "ent:eecd8515de11d3ed7b6519d2ad04bcf904c171471572128c614eba09e6b64f17",
+      "tail_canonical_id": "ent:07cd77646080a5e111677f07c3631b3fd6455e2177556061326bac60ccff67f0",
       "predicate_id": null,
       "direction": "head_to_tail",
       "value_role": null,
@@ -1291,8 +1309,8 @@
       "evidence_ids": [
         "ev:d8a9fa4d96bf949bf625a8a5367dcf374e844985b0280172eb6eb640126a75ec"
       ],
-      "canonical_fact_key": "cfact:4006bd211d36bf4c2710e377d1e0a58b2b0e79f1fe6c84b556392a94a348b56e",
-      "split_group_key": "split:1107150e75e5d5d1b8415560014860071a90f5a8fcb901766705b2739c79b6b8"
+      "canonical_fact_key": "cfact:d3378ce7c285916bcc30cf78925a357ebe205c0a5e256a089514d93795f0ff79",
+      "split_group_key": "split:45bde21755d283e96be9d88424d1ef8ced3d5d8ff38129b6cb5a27cd2e645544"
     },
     {
       "run_id": "synthetic-run-p1-v1.2",
@@ -1311,7 +1329,7 @@
       "head_mention_id": "men:d7fc899026d51e279968f7bbdf4fcdcbd1a33fd9391bc2def200eaad1e5b6656",
       "tail_mention_id": "men:556183723ad3f6cff78e1ccf97377beb6a861154681a9e776e8d105ebabeec1a",
       "head_canonical_id": "ent:5990d792567bd4f7c6ac7fb2fa9f79cbfd70c7dc787a38120f77772140049f77",
-      "tail_canonical_id": "ent:97c4b098d310ed5ded13cb211b28047cf94c6fb3472316a5b133b309b7e89a70",
+      "tail_canonical_id": "ent:763deab9aeadfe38d5e96b2781e38f3c0694e58ea7f8e7d51f4e714c013b2552",
       "predicate_id": "pred:f1af87c7fcd2097f5d294f46e06624986881a392f2dfde99a5104ce668a8f94d",
       "direction": "head_to_tail",
       "value_role": "level",
@@ -1377,8 +1395,8 @@
       "evidence_ids": [
         "ev:373e6df8ae21fb0475c30264c2bfe4b748190bd6a679b5dc65187fb48d6e3187"
       ],
-      "canonical_fact_key": "cfact:8d70d29823448c0d8e36bbb5b6ce569f54b847e29fdc73d438928d10e1280c74",
-      "split_group_key": "split:6b112ee3e4db934b662c7db648de7fb2a7682c72a0d1becf21d54a385ff7bf3c"
+      "canonical_fact_key": "cfact:8ccaedb6de1aa5546521cbfacfc20b760ed849beac22f76c99d7b92657a96053",
+      "split_group_key": "split:e52b762c35af672e3077215437554d3f5d0b6e3c812a8bfb2745597638997c46"
     }
   ],
   "fact_observations": [
@@ -1402,8 +1420,8 @@
       "evidence_ids": [
         "ev:f00f13246135de96a3d36e3371876cb82248d5d87e7d4bebfc9d528adb367037"
       ],
-      "decision_id": "dec:8f4a9064a8f16b92703ebe62eeeba63932849a04647ec95d89308bd9a68b3e32",
-      "decision_cutoff_seq": 19
+      "decision_id": "dec:fe3817ae568e5d2939490819a86fb8cce92f0832d00d6bf2fba6cd5996293b5b",
+      "decision_cutoff_seq": 28
     },
     {
       "run_id": "synthetic-run-p1-v1.2",
@@ -1425,8 +1443,8 @@
       "evidence_ids": [
         "ev:f00f13246135de96a3d36e3371876cb82248d5d87e7d4bebfc9d528adb367037"
       ],
-      "decision_id": "dec:6ac1839588874e5655cf7cd6d22ebc4d0eb4a89aedb5a724c0677b8aab52bd6d",
-      "decision_cutoff_seq": 20
+      "decision_id": "dec:33096f13aedc2eab223ef93ae699bfeb4ceec42267ad05b750d953a2490b2706",
+      "decision_cutoff_seq": 29
     },
     {
       "run_id": "synthetic-run-p1-v1.2",
@@ -1448,8 +1466,8 @@
       "evidence_ids": [
         "ev:ce94992d51de7a235884b4820f6d7a215f607b85cfb33687a705aed5644e9ee6"
       ],
-      "decision_id": "dec:d03237bd2bf2de8064626ff2657df8493d4d282a878bfabbe91ef497d1cfca22",
-      "decision_cutoff_seq": 21
+      "decision_id": "dec:80b4aa51b7b78f10e01f1a6c639bf49bc888742f22634d06f5e252ef347f1373",
+      "decision_cutoff_seq": 30
     },
     {
       "run_id": "synthetic-run-p1-v1.2",
@@ -1471,8 +1489,8 @@
       "evidence_ids": [
         "ev:ce94992d51de7a235884b4820f6d7a215f607b85cfb33687a705aed5644e9ee6"
       ],
-      "decision_id": "dec:68b66751038c1bff2143d1a62fc07f19db88c61978a023a49b9d8cefce919693",
-      "decision_cutoff_seq": 22
+      "decision_id": "dec:ff4d0bc7d93d33491f80ef632506edecef9145a73223d0ee21d6dcf55e6cdd7e",
+      "decision_cutoff_seq": 31
     },
     {
       "run_id": "synthetic-run-p1-v1.2",
@@ -1494,8 +1512,8 @@
       "evidence_ids": [
         "ev:d8a9fa4d96bf949bf625a8a5367dcf374e844985b0280172eb6eb640126a75ec"
       ],
-      "decision_id": "dec:3e23cd529cbc523f00a55b981a27a205cfe4a32484bc8a80bb3f873442dd92a6",
-      "decision_cutoff_seq": 23
+      "decision_id": "dec:70183ae0e74ab206698bea0a8f2243c240991a7bd5d119b7364b4bdc94b52a07",
+      "decision_cutoff_seq": 32
     },
     {
       "run_id": "synthetic-run-p1-v1.2",
@@ -1517,8 +1535,8 @@
       "evidence_ids": [
         "ev:d8a9fa4d96bf949bf625a8a5367dcf374e844985b0280172eb6eb640126a75ec"
       ],
-      "decision_id": "dec:c46a21fd0b6be8faab6f68e6fc6f7559d21aa94ad803c9826d549aecbcf9e682",
-      "decision_cutoff_seq": 24
+      "decision_id": "dec:19fbcde68d2a6a72ae3b9aac61f278bcf372672b131a069347e3eefd50c352d4",
+      "decision_cutoff_seq": 33
     },
     {
       "run_id": "synthetic-run-p1-v1.2",
@@ -1540,8 +1558,8 @@
       "evidence_ids": [
         "ev:373e6df8ae21fb0475c30264c2bfe4b748190bd6a679b5dc65187fb48d6e3187"
       ],
-      "decision_id": "dec:ce8f39d2142304a47ccd35bcfe1985e142bacde9b93314e72f8f2088bef83f1d",
-      "decision_cutoff_seq": 25
+      "decision_id": "dec:ceacbbc685ecc2c25ee805422ea24cba12282e6b04fd73f6b0859eb4fa6052f5",
+      "decision_cutoff_seq": 34
     }
   ],
   "attribute_assertions": [
@@ -1567,11 +1585,11 @@
       "evidence_ids": [
         "ev:7cad551471258cb04cd21550e0ae87c7cf80ec55232e62aca77051851653f09b"
       ],
-      "decision_id": "dec:12474b62822633e133f4f48788befd202ad04db3c3fd5830915c841147d1576e",
+      "decision_id": "dec:5499e851187e1735310a4b65e88daf04e00a6bb8006c78a89a600b4405b66434",
       "kb_version": "fixture-v1.2",
       "status": "revoked",
-      "valid_from_seq": 27,
-      "valid_through_seq": 29,
+      "valid_from_seq": 36,
+      "valid_through_seq": 38,
       "value_span": [
         38,
         42
@@ -1599,10 +1617,10 @@
       "evidence_ids": [
         "ev:538bdfb26908922cb84b73185017f9f78516c35ccf5ba48e72b6dc8382831a8f"
       ],
-      "decision_id": "dec:8874e0f61de4e67cf3961b75810901d5e8b6aae1e8d156c2695dafa966244c12",
+      "decision_id": "dec:c07379529cf141d2b8c70473899991071a6890de1503d09f3842f6def42a0717",
       "kb_version": "fixture-v1.2",
       "status": "approved",
-      "valid_from_seq": 28,
+      "valid_from_seq": 37,
       "valid_through_seq": null,
       "value_span": [
         17,
@@ -1787,7 +1805,9 @@
         "canonical_id": "ent:622c6d77a2cdeacc6ea87e7572b6e4332e19158b85f1e428ddb3502b67755437"
       },
       "candidate_ids": [],
-      "evidence_ids": [],
+      "evidence_ids": [
+        "ev:f00f13246135de96a3d36e3371876cb82248d5d87e7d4bebfc9d528adb367037"
+      ],
       "method": "synthetic_fixture",
       "rule_id": "fixture-only",
       "kb_version": "fixture-v1.2",
@@ -1797,19 +1817,94 @@
       "reason_code": "synthetic_external_key",
       "step": "identity_registry",
       "origin_kind": "synthetic_case",
-      "origin_ref": "fixture",
+      "origin_ref": "extkey:2697f1f9b3da1fb0f5bee9cbe98d88d56a8fd3fe299cc4780abeb2975a80170b",
       "origin_action_ordinal": 1,
       "request_value": {
         "status": "approved",
         "canonical_id": "ent:622c6d77a2cdeacc6ea87e7572b6e4332e19158b85f1e428ddb3502b67755437"
       },
-      "source_event_key": "sourceevt:c7a984e0730a4d75fe3edd0bd003ee5445c560d701fea45768db008f292d5d4d",
-      "request_fingerprint": "bfea186ad406bf18443a56f83afbd0ffe44de69aafe60d0d0b341ce234fa0032",
+      "source_event_key": "sourceevt:89983a2a82931edd47a4d59f72487ccb5d56fac5ea25c49490dc7e70b70a2231",
+      "request_fingerprint": "c0a947044d3e5ec4617155175f425d1630e6a8251477655496312423c8b0d67a",
       "ledger_seq": 6,
       "target_seq": 1,
       "supersedes": null,
       "before": null,
-      "decision_id": "dec:482e87f91917c557f8901ec34aadcdabddd46d0c471fbbadbd78e1a168c3a637"
+      "decision_id": "dec:ec0e13bd38d99bc114e0e71a437a890b581260eabb42e2c493ce6e8714dfa41c"
+    },
+    {
+      "run_id": "synthetic-run-p1-v1.2",
+      "contract_version": "P1-v1.2",
+      "target_kind": "external_identity_key",
+      "target_id": "extkey:8280bede6eaf325d201df785b17d594dad14152ba0b410118de8188ca436349c",
+      "stage": "identity_registry",
+      "after": {
+        "status": "approved",
+        "canonical_id": "ent:763deab9aeadfe38d5e96b2781e38f3c0694e58ea7f8e7d51f4e714c013b2552"
+      },
+      "candidate_ids": [],
+      "evidence_ids": [
+        "ev:373e6df8ae21fb0475c30264c2bfe4b748190bd6a679b5dc65187fb48d6e3187",
+        "ev:ce94992d51de7a235884b4820f6d7a215f607b85cfb33687a705aed5644e9ee6"
+      ],
+      "method": "synthetic_fixture",
+      "rule_id": "fixture-only",
+      "kb_version": "fixture-v1.2",
+      "reviewer": "synthetic-fixture",
+      "decided_at": "2026-09-29T00:00:00Z",
+      "status": "active",
+      "reason_code": "synthetic_external_key",
+      "step": "identity_registry",
+      "origin_kind": "synthetic_case",
+      "origin_ref": "extkey:8280bede6eaf325d201df785b17d594dad14152ba0b410118de8188ca436349c",
+      "origin_action_ordinal": 1,
+      "request_value": {
+        "status": "approved",
+        "canonical_id": "ent:763deab9aeadfe38d5e96b2781e38f3c0694e58ea7f8e7d51f4e714c013b2552"
+      },
+      "source_event_key": "sourceevt:1f7bb457156f7d7245d68772eebeade468038dfab1d65fc2f99ac68eb5a76951",
+      "request_fingerprint": "e4a8cff4a388b5bbfb4924015ab0d25cdcaf0af2ac65f4ff169b24d80d5cf4f6",
+      "ledger_seq": 7,
+      "target_seq": 1,
+      "supersedes": null,
+      "before": null,
+      "decision_id": "dec:a5ce284651b3118c55a89c12834496773b5ab0faa506884fbda11a95d26f81d9"
+    },
+    {
+      "run_id": "synthetic-run-p1-v1.2",
+      "contract_version": "P1-v1.2",
+      "target_kind": "mention",
+      "target_id": "men:ec5e4c67cdca8c955fe6a9384f09ef5a180f4679b1a68f54e2d9419ef43abe4d",
+      "stage": "type",
+      "after": {
+        "final_type": "企业主体",
+        "type_reason_code": "synthetic_type_reviewed"
+      },
+      "candidate_ids": [],
+      "evidence_ids": [
+        "ev:f00f13246135de96a3d36e3371876cb82248d5d87e7d4bebfc9d528adb367037"
+      ],
+      "method": "synthetic_fixture",
+      "rule_id": "fixture-only",
+      "kb_version": "fixture-v1.2",
+      "reviewer": "synthetic-fixture",
+      "decided_at": "2026-09-29T00:00:00Z",
+      "status": "active",
+      "reason_code": "synthetic_type_review",
+      "step": "type",
+      "origin_kind": "synthetic_case",
+      "origin_ref": "men:ec5e4c67cdca8c955fe6a9384f09ef5a180f4679b1a68f54e2d9419ef43abe4d",
+      "origin_action_ordinal": 1,
+      "request_value": {
+        "final_type": "企业主体",
+        "type_reason_code": "synthetic_type_reviewed"
+      },
+      "source_event_key": "sourceevt:340318c319456ad48867e9306645b983ace0b2e92e3902cfc27c46eaa7eb9473",
+      "request_fingerprint": "381157339943c905634399bd6309d4924e58147a7fb871fa8cb2827fb999285e",
+      "ledger_seq": 8,
+      "target_seq": 1,
+      "supersedes": null,
+      "before": null,
+      "decision_id": "dec:d266b07190cb8fcbc00712de522fc1f9b0d1c2272861ac341aa86c4411fa7349"
     },
     {
       "run_id": "synthetic-run-p1-v1.2",
@@ -1846,11 +1941,48 @@
       },
       "source_event_key": "sourceevt:ea4df8597fadb90d49e065b38e3176f8423b9f067c4ee80c9d99541873ef2c60",
       "request_fingerprint": "88dd136f3f4f82559ef8433a4356047c3413711d9c8373d9adaac86b024554b6",
-      "ledger_seq": 7,
+      "ledger_seq": 9,
       "target_seq": 1,
       "supersedes": null,
       "before": null,
-      "decision_id": "dec:48dd08f06ccc3bfaabb14b6deec5dc40702658aa5417a45c5da4b66c4df8f98e"
+      "decision_id": "dec:07f1889c1ff09d5ada771044cafa5befc9b16efd75a18d07de8d47293d7b7129"
+    },
+    {
+      "run_id": "synthetic-run-p1-v1.2",
+      "contract_version": "P1-v1.2",
+      "target_kind": "mention",
+      "target_id": "men:77e5eda95caad4ef24f0dac33a635a23eaf189f85b1e0e7913c904f3bae112a3",
+      "stage": "type",
+      "after": {
+        "final_type": "企业主体",
+        "type_reason_code": "synthetic_type_reviewed"
+      },
+      "candidate_ids": [],
+      "evidence_ids": [
+        "ev:f00f13246135de96a3d36e3371876cb82248d5d87e7d4bebfc9d528adb367037"
+      ],
+      "method": "synthetic_fixture",
+      "rule_id": "fixture-only",
+      "kb_version": "fixture-v1.2",
+      "reviewer": "synthetic-fixture",
+      "decided_at": "2026-09-29T00:00:00Z",
+      "status": "active",
+      "reason_code": "synthetic_type_review",
+      "step": "type",
+      "origin_kind": "synthetic_case",
+      "origin_ref": "men:77e5eda95caad4ef24f0dac33a635a23eaf189f85b1e0e7913c904f3bae112a3",
+      "origin_action_ordinal": 1,
+      "request_value": {
+        "final_type": "企业主体",
+        "type_reason_code": "synthetic_type_reviewed"
+      },
+      "source_event_key": "sourceevt:ff10a7b6182c9c27fca404a8f184be76e1b9a504e5b4299cdf94b2a4d43ce779",
+      "request_fingerprint": "a18c2581e66a9b94c847df2ce09303191c110eeac85ee057e85b30bf1718edf0",
+      "ledger_seq": 10,
+      "target_seq": 1,
+      "supersedes": null,
+      "before": null,
+      "decision_id": "dec:4a5c3f7c4826d0c4961165848e7a6dac92684a0482c62bae0e30490017fb5a4a"
     },
     {
       "run_id": "synthetic-run-p1-v1.2",
@@ -1887,11 +2019,11 @@
       },
       "source_event_key": "sourceevt:7033e0663342afb4e397438a9fdd310903eab19807b8515ba007ed7cbc099624",
       "request_fingerprint": "d8f006fa65ad0328c58ca54c01c8d5a8706c7b418b289d054a836f339276bad7",
-      "ledger_seq": 8,
+      "ledger_seq": 11,
       "target_seq": 1,
       "supersedes": null,
       "before": null,
-      "decision_id": "dec:1496a9f2401d861913d198b1dbb109d9efa63fe3cb6435544db15aba6c7d36b6"
+      "decision_id": "dec:cb9000d02d52fc9506ecf193f8fbf8892b2f35f0dba53a537a21aac97b73174b"
     },
     {
       "run_id": "synthetic-run-p1-v1.2",
@@ -1924,11 +2056,48 @@
       },
       "source_event_key": "sourceevt:85e19a8868d31b527d955c9b4094427e2759e07b755d5f00789c9e038e27498d",
       "request_fingerprint": "a127f541769c7e2840e4f02af079d9b33b40d72ff2f4a11367e83eb526c96ba4",
-      "ledger_seq": 9,
+      "ledger_seq": 12,
       "target_seq": 1,
       "supersedes": null,
       "before": null,
-      "decision_id": "dec:084c51dd76b535c62ca8044d5c179645a234376cf52ebc27e2dd78c05eb1beeb"
+      "decision_id": "dec:47de046f8a857075afbcd23b5418f26c2ef2f1f84919d666b5272f5a23162fe8"
+    },
+    {
+      "run_id": "synthetic-run-p1-v1.2",
+      "contract_version": "P1-v1.2",
+      "target_kind": "mention",
+      "target_id": "men:e636592bebc52f0e63ebd9970cc4dae609446b93f728a7b0c03ab35ab173e509",
+      "stage": "type",
+      "after": {
+        "final_type": "企业主体",
+        "type_reason_code": "synthetic_type_reviewed"
+      },
+      "candidate_ids": [],
+      "evidence_ids": [
+        "ev:ce94992d51de7a235884b4820f6d7a215f607b85cfb33687a705aed5644e9ee6"
+      ],
+      "method": "synthetic_fixture",
+      "rule_id": "fixture-only",
+      "kb_version": "fixture-v1.2",
+      "reviewer": "synthetic-fixture",
+      "decided_at": "2026-09-29T00:00:00Z",
+      "status": "active",
+      "reason_code": "synthetic_type_review",
+      "step": "type",
+      "origin_kind": "synthetic_case",
+      "origin_ref": "men:e636592bebc52f0e63ebd9970cc4dae609446b93f728a7b0c03ab35ab173e509",
+      "origin_action_ordinal": 1,
+      "request_value": {
+        "final_type": "企业主体",
+        "type_reason_code": "synthetic_type_reviewed"
+      },
+      "source_event_key": "sourceevt:1135b37f0d88606ed27ba166fdc10c0f1fad53d46392d42f870687c05ca81e4e",
+      "request_fingerprint": "aebf1530483f6eb8758773a677786c528282f4a373380ebf621e12b1511f021c",
+      "ledger_seq": 13,
+      "target_seq": 1,
+      "supersedes": null,
+      "before": null,
+      "decision_id": "dec:60d9108aec4eb7a817b174a45bb076d9fa576fae5773f079c6a17e1b3b90ae91"
     },
     {
       "run_id": "synthetic-run-p1-v1.2",
@@ -1965,11 +2134,48 @@
       },
       "source_event_key": "sourceevt:31eed01348034a40709849f19ea8d0a559e8b0922cb4515869033a08355db378",
       "request_fingerprint": "a57221a797874508c7643af0310fab64c8808413669aa6ae2fb231f712ef67fd",
-      "ledger_seq": 10,
+      "ledger_seq": 14,
       "target_seq": 1,
       "supersedes": null,
       "before": null,
-      "decision_id": "dec:cd78dbaf5dac25ff6271f7d2529a8158a04428d896aff560fe318246b010e165"
+      "decision_id": "dec:0abf5f079fc94191229d010ef9bbe877828bad7f0d61987f5e2efc688cfdd5b6"
+    },
+    {
+      "run_id": "synthetic-run-p1-v1.2",
+      "contract_version": "P1-v1.2",
+      "target_kind": "mention",
+      "target_id": "men:c4345545ddb7715cf6353a4f78e61c0f270e19e8cf9a2fc1e38c57c77675aba0",
+      "stage": "type",
+      "after": {
+        "final_type": "指标",
+        "type_reason_code": "synthetic_type_reviewed"
+      },
+      "candidate_ids": [],
+      "evidence_ids": [
+        "ev:ce94992d51de7a235884b4820f6d7a215f607b85cfb33687a705aed5644e9ee6"
+      ],
+      "method": "synthetic_fixture",
+      "rule_id": "fixture-only",
+      "kb_version": "fixture-v1.2",
+      "reviewer": "synthetic-fixture",
+      "decided_at": "2026-09-29T00:00:00Z",
+      "status": "active",
+      "reason_code": "synthetic_type_review",
+      "step": "type",
+      "origin_kind": "synthetic_case",
+      "origin_ref": "men:c4345545ddb7715cf6353a4f78e61c0f270e19e8cf9a2fc1e38c57c77675aba0",
+      "origin_action_ordinal": 1,
+      "request_value": {
+        "final_type": "指标",
+        "type_reason_code": "synthetic_type_reviewed"
+      },
+      "source_event_key": "sourceevt:8710362865d201485e002b6d0d9251ffc7cea89f2fbbdc4f526d267d7e02f69d",
+      "request_fingerprint": "02418697bb45f9ac24b20a43af635139973256978e8280bbdcf5f6346a666ecb",
+      "ledger_seq": 15,
+      "target_seq": 1,
+      "supersedes": null,
+      "before": null,
+      "decision_id": "dec:8f8a3cbad305cdf4cc4390f0118c2963736d307b7a9b7c349f04c35081ca0167"
     },
     {
       "run_id": "synthetic-run-p1-v1.2",
@@ -1978,10 +2184,10 @@
       "target_id": "men:c4345545ddb7715cf6353a4f78e61c0f270e19e8cf9a2fc1e38c57c77675aba0",
       "stage": "identity",
       "after": {
-        "canonical_id": "ent:97c4b098d310ed5ded13cb211b28047cf94c6fb3472316a5b133b309b7e89a70",
+        "canonical_id": "ent:763deab9aeadfe38d5e96b2781e38f3c0694e58ea7f8e7d51f4e714c013b2552",
         "scope": "third_party",
         "corp_id": null,
-        "external_identity_key": null
+        "external_identity_key": "extkey:8280bede6eaf325d201df785b17d594dad14152ba0b410118de8188ca436349c"
       },
       "candidate_ids": [],
       "evidence_ids": [
@@ -1999,18 +2205,18 @@
       "origin_ref": "men:c4345545ddb7715cf6353a4f78e61c0f270e19e8cf9a2fc1e38c57c77675aba0",
       "origin_action_ordinal": 1,
       "request_value": {
-        "canonical_id": "ent:97c4b098d310ed5ded13cb211b28047cf94c6fb3472316a5b133b309b7e89a70",
+        "canonical_id": "ent:763deab9aeadfe38d5e96b2781e38f3c0694e58ea7f8e7d51f4e714c013b2552",
         "scope": "third_party",
         "corp_id": null,
-        "external_identity_key": null
+        "external_identity_key": "extkey:8280bede6eaf325d201df785b17d594dad14152ba0b410118de8188ca436349c"
       },
       "source_event_key": "sourceevt:98012d2000fdaed992a0e26d22dd8f0fe26824f84a0a7a6c0bf83a5ce5a7954b",
-      "request_fingerprint": "9be27d037aaf3817d2b4fb86556764db5e4c27669a1fff428dffb5f29358cf5a",
-      "ledger_seq": 11,
+      "request_fingerprint": "e935e19c2a5b0dcf96cbc60c649bd65e7e104eb43f291c9f13e458a3fd7f5119",
+      "ledger_seq": 16,
       "target_seq": 1,
       "supersedes": null,
       "before": null,
-      "decision_id": "dec:87c046af0947e25f60a575ae096528cfae131b9ac70b01a329a010e5049a1c3a"
+      "decision_id": "dec:0f5c108deb68d60daa5cecff4542099dd130e17eb699139ac1d0408ebe4f100f"
     },
     {
       "run_id": "synthetic-run-p1-v1.2",
@@ -2043,11 +2249,48 @@
       },
       "source_event_key": "sourceevt:11d8580f57853bbd03f8febd6bcaa1960d4e68f71a1e39af4dafb2ff87020e7e",
       "request_fingerprint": "9de08a8b6b053c1b79ad10c81ce59701b19aece6a36a1e906ea00aa96bbc1113",
-      "ledger_seq": 12,
+      "ledger_seq": 17,
       "target_seq": 1,
       "supersedes": null,
       "before": null,
-      "decision_id": "dec:3c64457d0bfede6304ead892c1928f7014827a1d0b6556ddda43902a0927c8b0"
+      "decision_id": "dec:7760b9414291cfd4539572309566daa7c636483a0f7a40e80d0d4b35dd36ed7e"
+    },
+    {
+      "run_id": "synthetic-run-p1-v1.2",
+      "contract_version": "P1-v1.2",
+      "target_kind": "mention",
+      "target_id": "men:41bac54b5f6bbc19b1a3635c4731f852d926acde0c64f999189619faf3ceec36",
+      "stage": "type",
+      "after": {
+        "final_type": "企业主体",
+        "type_reason_code": "synthetic_type_reviewed"
+      },
+      "candidate_ids": [],
+      "evidence_ids": [
+        "ev:d8a9fa4d96bf949bf625a8a5367dcf374e844985b0280172eb6eb640126a75ec"
+      ],
+      "method": "synthetic_fixture",
+      "rule_id": "fixture-only",
+      "kb_version": "fixture-v1.2",
+      "reviewer": "synthetic-fixture",
+      "decided_at": "2026-09-29T00:00:00Z",
+      "status": "active",
+      "reason_code": "synthetic_type_review",
+      "step": "type",
+      "origin_kind": "synthetic_case",
+      "origin_ref": "men:41bac54b5f6bbc19b1a3635c4731f852d926acde0c64f999189619faf3ceec36",
+      "origin_action_ordinal": 1,
+      "request_value": {
+        "final_type": "企业主体",
+        "type_reason_code": "synthetic_type_reviewed"
+      },
+      "source_event_key": "sourceevt:51c4671c7b74dc037f573c1248bbb4f548e8189b76a457c679677a283ffdda69",
+      "request_fingerprint": "0a66dbbef37d9519beb2e36f8ca3855f07fc4a089ba09358461e3164e33ffdaf",
+      "ledger_seq": 18,
+      "target_seq": 1,
+      "supersedes": null,
+      "before": null,
+      "decision_id": "dec:ce538b8d916afc89f57ccd0620ff5859c52a46e8209cbec86bce05add7e18490"
     },
     {
       "run_id": "synthetic-run-p1-v1.2",
@@ -2084,11 +2327,48 @@
       },
       "source_event_key": "sourceevt:620959700192657251f05cae904bd907f814e7725384d576d12fce89cc81aa83",
       "request_fingerprint": "222b5d711e9280adf753ed907feb0970da6eddc4c828259b7159a523403eaee8",
-      "ledger_seq": 13,
+      "ledger_seq": 19,
       "target_seq": 1,
       "supersedes": null,
       "before": null,
-      "decision_id": "dec:4c2bb623d23e0865dee723834613ca04f527a94980c051ab58eaefe68b39a118"
+      "decision_id": "dec:753891cf29590f84d017f208a7abe83516b7c8e8d2810696236194dc398e98b9"
+    },
+    {
+      "run_id": "synthetic-run-p1-v1.2",
+      "contract_version": "P1-v1.2",
+      "target_kind": "mention",
+      "target_id": "men:23b9f93ef908b3a6d40d9cda5a586dd54ecabe8d7d3b1f747f91142b356b5643",
+      "stage": "type",
+      "after": {
+        "final_type": "未知",
+        "type_reason_code": "synthetic_type_unresolved"
+      },
+      "candidate_ids": [],
+      "evidence_ids": [
+        "ev:d8a9fa4d96bf949bf625a8a5367dcf374e844985b0280172eb6eb640126a75ec"
+      ],
+      "method": "synthetic_fixture",
+      "rule_id": "fixture-only",
+      "kb_version": "fixture-v1.2",
+      "reviewer": "synthetic-fixture",
+      "decided_at": "2026-09-29T00:00:00Z",
+      "status": "active",
+      "reason_code": "synthetic_type_review",
+      "step": "type",
+      "origin_kind": "synthetic_case",
+      "origin_ref": "men:23b9f93ef908b3a6d40d9cda5a586dd54ecabe8d7d3b1f747f91142b356b5643",
+      "origin_action_ordinal": 1,
+      "request_value": {
+        "final_type": "未知",
+        "type_reason_code": "synthetic_type_unresolved"
+      },
+      "source_event_key": "sourceevt:10d124e743c47ca77a4963c82356d3ea5b0f65d6ec36383d2f95e38e37f10298",
+      "request_fingerprint": "d115aa10b5bf7b6c7bb6f9f8e53c548aecc174ee908c1f9fc94abfbbe6f6518a",
+      "ledger_seq": 20,
+      "target_seq": 1,
+      "supersedes": null,
+      "before": null,
+      "decision_id": "dec:f59adb8b2ef53d1c9784f3a8f5ea2c6f35e475a8a432a35fc0e91a10275c9325"
     },
     {
       "run_id": "synthetic-run-p1-v1.2",
@@ -2097,7 +2377,7 @@
       "target_id": "men:23b9f93ef908b3a6d40d9cda5a586dd54ecabe8d7d3b1f747f91142b356b5643",
       "stage": "identity",
       "after": {
-        "canonical_id": "ent:eecd8515de11d3ed7b6519d2ad04bcf904c171471572128c614eba09e6b64f17",
+        "canonical_id": "ent:07cd77646080a5e111677f07c3631b3fd6455e2177556061326bac60ccff67f0",
         "scope": "unresolved",
         "corp_id": null,
         "external_identity_key": null
@@ -2118,18 +2398,18 @@
       "origin_ref": "men:23b9f93ef908b3a6d40d9cda5a586dd54ecabe8d7d3b1f747f91142b356b5643",
       "origin_action_ordinal": 1,
       "request_value": {
-        "canonical_id": "ent:eecd8515de11d3ed7b6519d2ad04bcf904c171471572128c614eba09e6b64f17",
+        "canonical_id": "ent:07cd77646080a5e111677f07c3631b3fd6455e2177556061326bac60ccff67f0",
         "scope": "unresolved",
         "corp_id": null,
         "external_identity_key": null
       },
       "source_event_key": "sourceevt:1715e595b2801eb8714e5e3eb361234adef7574c267fd69c2299f839a4db04db",
-      "request_fingerprint": "cf14326c7152c3a1b1b0f23ae27a0131497d11f42b436068db927e8482dd9e8b",
-      "ledger_seq": 14,
+      "request_fingerprint": "fa62f3042b9db327f3bbd8ecc2b234c6b7c168951d902fca751e309417e4fc16",
+      "ledger_seq": 21,
       "target_seq": 1,
       "supersedes": null,
       "before": null,
-      "decision_id": "dec:dc166458f1ea6d8b223d731b570299e2b7a56ce0f23d3ccbaa43312c4d0df125"
+      "decision_id": "dec:257e41b74bb68edf27cf1eb12b836400813e96723f98f479f67baa2182e106fa"
     },
     {
       "run_id": "synthetic-run-p1-v1.2",
@@ -2160,11 +2440,48 @@
       },
       "source_event_key": "sourceevt:18738949f8aef845cf7805179b348506c92ae12cd7b1825b756942b6b3ca681d",
       "request_fingerprint": "8ff5b2f41514669370721a446a138d2e685f8f3191948a3750d13474a2103155",
-      "ledger_seq": 15,
+      "ledger_seq": 22,
       "target_seq": 1,
       "supersedes": null,
       "before": null,
-      "decision_id": "dec:92ed38b34d11d60db7af57791fed14c8da2245e4fb14e83a508bbfe3582051d5"
+      "decision_id": "dec:79495cf77c3d31904c7abf7187a7c5bfbf863c4abf6a2e5921093ce39980e00e"
+    },
+    {
+      "run_id": "synthetic-run-p1-v1.2",
+      "contract_version": "P1-v1.2",
+      "target_kind": "mention",
+      "target_id": "men:d7fc899026d51e279968f7bbdf4fcdcbd1a33fd9391bc2def200eaad1e5b6656",
+      "stage": "type",
+      "after": {
+        "final_type": "企业主体",
+        "type_reason_code": "synthetic_type_reviewed"
+      },
+      "candidate_ids": [],
+      "evidence_ids": [
+        "ev:373e6df8ae21fb0475c30264c2bfe4b748190bd6a679b5dc65187fb48d6e3187"
+      ],
+      "method": "synthetic_fixture",
+      "rule_id": "fixture-only",
+      "kb_version": "fixture-v1.2",
+      "reviewer": "synthetic-fixture",
+      "decided_at": "2026-09-29T00:00:00Z",
+      "status": "active",
+      "reason_code": "synthetic_type_review",
+      "step": "type",
+      "origin_kind": "synthetic_case",
+      "origin_ref": "men:d7fc899026d51e279968f7bbdf4fcdcbd1a33fd9391bc2def200eaad1e5b6656",
+      "origin_action_ordinal": 1,
+      "request_value": {
+        "final_type": "企业主体",
+        "type_reason_code": "synthetic_type_reviewed"
+      },
+      "source_event_key": "sourceevt:b557ab997a4e78e136c167bc3ab4a807dc247c96a80013af2ed5a452cba85292",
+      "request_fingerprint": "f749219d936b82168912cdae0dfa5ec3ee5a753efe5f26ba82afb6241fe12dce",
+      "ledger_seq": 23,
+      "target_seq": 1,
+      "supersedes": null,
+      "before": null,
+      "decision_id": "dec:7211106857826b44741a9cda2b3ea3fcafdf054b647f9e0c1b5bee3a1c59a7f3"
     },
     {
       "run_id": "synthetic-run-p1-v1.2",
@@ -2201,11 +2518,48 @@
       },
       "source_event_key": "sourceevt:6401e8fca615496c1bc7aab53622c708af3bfd1f52539300ab5b0db590f9c407",
       "request_fingerprint": "e16664f52cebde3736f6bde1531a00b9afcf273c6a0d7a6003b7fb21ee2aac4f",
-      "ledger_seq": 16,
+      "ledger_seq": 24,
       "target_seq": 1,
       "supersedes": null,
       "before": null,
-      "decision_id": "dec:f27a39ffc9aaf72c912719676a736d65f2f2efb02bf136df5291a9082bcfdd86"
+      "decision_id": "dec:f1122282ff8ccb41dc8bf40bf4a44900c3575070400c182635ab9fa98a57a4a4"
+    },
+    {
+      "run_id": "synthetic-run-p1-v1.2",
+      "contract_version": "P1-v1.2",
+      "target_kind": "mention",
+      "target_id": "men:556183723ad3f6cff78e1ccf97377beb6a861154681a9e776e8d105ebabeec1a",
+      "stage": "type",
+      "after": {
+        "final_type": "指标",
+        "type_reason_code": "synthetic_type_reviewed"
+      },
+      "candidate_ids": [],
+      "evidence_ids": [
+        "ev:373e6df8ae21fb0475c30264c2bfe4b748190bd6a679b5dc65187fb48d6e3187"
+      ],
+      "method": "synthetic_fixture",
+      "rule_id": "fixture-only",
+      "kb_version": "fixture-v1.2",
+      "reviewer": "synthetic-fixture",
+      "decided_at": "2026-09-29T00:00:00Z",
+      "status": "active",
+      "reason_code": "synthetic_type_review",
+      "step": "type",
+      "origin_kind": "synthetic_case",
+      "origin_ref": "men:556183723ad3f6cff78e1ccf97377beb6a861154681a9e776e8d105ebabeec1a",
+      "origin_action_ordinal": 1,
+      "request_value": {
+        "final_type": "指标",
+        "type_reason_code": "synthetic_type_reviewed"
+      },
+      "source_event_key": "sourceevt:92dc61d269bf2d213434b3e2b4e115c514602508f8a0dcc2b29dc4ec709ddaa3",
+      "request_fingerprint": "c285039a6f3c311fef7bc2fe309f40dc76c606c764cdb86cdfca542666e0a2dc",
+      "ledger_seq": 25,
+      "target_seq": 1,
+      "supersedes": null,
+      "before": null,
+      "decision_id": "dec:567641dcbdfcbb1d241b492221f8696a2bae2898b98a65a32bac788c474c7457"
     },
     {
       "run_id": "synthetic-run-p1-v1.2",
@@ -2214,10 +2568,10 @@
       "target_id": "men:556183723ad3f6cff78e1ccf97377beb6a861154681a9e776e8d105ebabeec1a",
       "stage": "identity",
       "after": {
-        "canonical_id": "ent:97c4b098d310ed5ded13cb211b28047cf94c6fb3472316a5b133b309b7e89a70",
+        "canonical_id": "ent:763deab9aeadfe38d5e96b2781e38f3c0694e58ea7f8e7d51f4e714c013b2552",
         "scope": "third_party",
         "corp_id": null,
-        "external_identity_key": null
+        "external_identity_key": "extkey:8280bede6eaf325d201df785b17d594dad14152ba0b410118de8188ca436349c"
       },
       "candidate_ids": [],
       "evidence_ids": [
@@ -2235,18 +2589,18 @@
       "origin_ref": "men:556183723ad3f6cff78e1ccf97377beb6a861154681a9e776e8d105ebabeec1a",
       "origin_action_ordinal": 1,
       "request_value": {
-        "canonical_id": "ent:97c4b098d310ed5ded13cb211b28047cf94c6fb3472316a5b133b309b7e89a70",
+        "canonical_id": "ent:763deab9aeadfe38d5e96b2781e38f3c0694e58ea7f8e7d51f4e714c013b2552",
         "scope": "third_party",
         "corp_id": null,
-        "external_identity_key": null
+        "external_identity_key": "extkey:8280bede6eaf325d201df785b17d594dad14152ba0b410118de8188ca436349c"
       },
       "source_event_key": "sourceevt:cc86fe54553cab00637e66e7da915e6e86c42d957c6c7dbda62893b387a16980",
-      "request_fingerprint": "af2d1b2b01a8fa7f855e92605a6fbc497bafc27f1d7d6b6b661f991606563e67",
-      "ledger_seq": 17,
+      "request_fingerprint": "dc29bfcabb07b03fadbef0689aa1ab60f3244a5b8c761045dcdca0b11f9b0d8b",
+      "ledger_seq": 26,
       "target_seq": 1,
       "supersedes": null,
       "before": null,
-      "decision_id": "dec:06f7e4f63cf164e7a9a4d29cedd6329e22031c5000e2935b5f5364b1af4d9ca5"
+      "decision_id": "dec:ed45811d34f8c6671922ee369eb309d7eb2bf7aa48464dbd6e783720ff0ec959"
     },
     {
       "run_id": "synthetic-run-p1-v1.2",
@@ -2279,11 +2633,11 @@
       },
       "source_event_key": "sourceevt:9f534be79d352a73d958a888c2f99f71a54152468683b2fc6a0938086fb5f0c1",
       "request_fingerprint": "d2f7522026d36d04c7a99891bd79833038b28ce8f4e04c6e2d67c43f339ae9d7",
-      "ledger_seq": 18,
+      "ledger_seq": 27,
       "target_seq": 1,
       "supersedes": null,
       "before": null,
-      "decision_id": "dec:6b6e621346aada42c041e6bccbff4fc2c86c60ce46d7e30cbdf570b576eea59d"
+      "decision_id": "dec:68fb2bd7e98598034be7a8b9ba8fc1be4715a0513d4ab3a53e2cbd2a3e06ad6d"
     },
     {
       "run_id": "synthetic-run-p1-v1.2",
@@ -2314,11 +2668,11 @@
       },
       "source_event_key": "sourceevt:d477b43e94e903369854c0e1ff3960cad6d8fa0d4e0a0407533431e349ca6676",
       "request_fingerprint": "32bf5e836346e32144b8c148b594fbb8e9b50fddf8884f33997ed8958fcca8cd",
-      "ledger_seq": 19,
+      "ledger_seq": 28,
       "target_seq": 1,
       "supersedes": null,
       "before": null,
-      "decision_id": "dec:8f4a9064a8f16b92703ebe62eeeba63932849a04647ec95d89308bd9a68b3e32"
+      "decision_id": "dec:fe3817ae568e5d2939490819a86fb8cce92f0832d00d6bf2fba6cd5996293b5b"
     },
     {
       "run_id": "synthetic-run-p1-v1.2",
@@ -2349,11 +2703,11 @@
       },
       "source_event_key": "sourceevt:39dfe08ed561a3109371b1475638430c7856ae40940a2df56a151c8252f53636",
       "request_fingerprint": "a268a7e82d8b10e06434828e1f75236c9b0c35cd5f524d0ecd744534ac572f38",
-      "ledger_seq": 20,
+      "ledger_seq": 29,
       "target_seq": 1,
       "supersedes": null,
       "before": null,
-      "decision_id": "dec:6ac1839588874e5655cf7cd6d22ebc4d0eb4a89aedb5a724c0677b8aab52bd6d"
+      "decision_id": "dec:33096f13aedc2eab223ef93ae699bfeb4ceec42267ad05b750d953a2490b2706"
     },
     {
       "run_id": "synthetic-run-p1-v1.2",
@@ -2384,11 +2738,11 @@
       },
       "source_event_key": "sourceevt:d503a3fa6ff0cec8a69fcaf4795200205e4df726294fb6b7a20861e5ea28673c",
       "request_fingerprint": "be6beb767e53ff8a57eb5742b78d4377ee119999a006df0f62f257f1874b4ac1",
-      "ledger_seq": 21,
+      "ledger_seq": 30,
       "target_seq": 1,
       "supersedes": null,
       "before": null,
-      "decision_id": "dec:d03237bd2bf2de8064626ff2657df8493d4d282a878bfabbe91ef497d1cfca22"
+      "decision_id": "dec:80b4aa51b7b78f10e01f1a6c639bf49bc888742f22634d06f5e252ef347f1373"
     },
     {
       "run_id": "synthetic-run-p1-v1.2",
@@ -2419,11 +2773,11 @@
       },
       "source_event_key": "sourceevt:c7b76b855c75536b52b9b777dea278d91c36c7524ba75912b4cedf7d61f95109",
       "request_fingerprint": "e952c073787a7ed5d644f069930ef031be36dfbacb396ee25c4fc173624a4cca",
-      "ledger_seq": 22,
+      "ledger_seq": 31,
       "target_seq": 1,
       "supersedes": null,
       "before": null,
-      "decision_id": "dec:68b66751038c1bff2143d1a62fc07f19db88c61978a023a49b9d8cefce919693"
+      "decision_id": "dec:ff4d0bc7d93d33491f80ef632506edecef9145a73223d0ee21d6dcf55e6cdd7e"
     },
     {
       "run_id": "synthetic-run-p1-v1.2",
@@ -2454,11 +2808,11 @@
       },
       "source_event_key": "sourceevt:b18da8d3655fab094f212cc33edeeaf27e0c21ff7b982a50e7cca5b58b03c076",
       "request_fingerprint": "81e801e9b7f357f76c990f3d667ea58cdf53bf59a02f1984d2a79e76647252e2",
-      "ledger_seq": 23,
+      "ledger_seq": 32,
       "target_seq": 1,
       "supersedes": null,
       "before": null,
-      "decision_id": "dec:3e23cd529cbc523f00a55b981a27a205cfe4a32484bc8a80bb3f873442dd92a6"
+      "decision_id": "dec:70183ae0e74ab206698bea0a8f2243c240991a7bd5d119b7364b4bdc94b52a07"
     },
     {
       "run_id": "synthetic-run-p1-v1.2",
@@ -2489,11 +2843,11 @@
       },
       "source_event_key": "sourceevt:da03bb1e3c778af1fe0014d1dfade53f9952dcc3e7b7cc93cdf052b1e5fa3723",
       "request_fingerprint": "31229c4a0b0b1b14fb2406e548a97feb397db523b7dedff3f665131fbe031126",
-      "ledger_seq": 24,
+      "ledger_seq": 33,
       "target_seq": 1,
       "supersedes": null,
       "before": null,
-      "decision_id": "dec:c46a21fd0b6be8faab6f68e6fc6f7559d21aa94ad803c9826d549aecbcf9e682"
+      "decision_id": "dec:19fbcde68d2a6a72ae3b9aac61f278bcf372672b131a069347e3eefd50c352d4"
     },
     {
       "run_id": "synthetic-run-p1-v1.2",
@@ -2524,11 +2878,11 @@
       },
       "source_event_key": "sourceevt:41473638fd87764fc5d5589081187fb0f88afc00215657b55b12331d89dad97e",
       "request_fingerprint": "717bbb9b6e47764208afd3def4c3712403678e913ee073cba1deeddbe6969954",
-      "ledger_seq": 25,
+      "ledger_seq": 34,
       "target_seq": 1,
       "supersedes": null,
       "before": null,
-      "decision_id": "dec:ce8f39d2142304a47ccd35bcfe1985e142bacde9b93314e72f8f2088bef83f1d"
+      "decision_id": "dec:ceacbbc685ecc2c25ee805422ea24cba12282e6b04fd73f6b0859eb4fa6052f5"
     },
     {
       "run_id": "synthetic-run-p1-v1.2",
@@ -2557,13 +2911,13 @@
       },
       "source_event_key": "sourceevt:e77cf81f35aa6151d826cc819b04ea4664173d39f45a5f6130a983645af4dd96",
       "request_fingerprint": "28502554e949ce13568983e517a1c03a4bd5f18ff31fefc02b3eff32cb5eca4d",
-      "ledger_seq": 26,
+      "ledger_seq": 35,
       "target_seq": 2,
-      "supersedes": "dec:3c64457d0bfede6304ead892c1928f7014827a1d0b6556ddda43902a0927c8b0",
+      "supersedes": "dec:7760b9414291cfd4539572309566daa7c636483a0f7a40e80d0d4b35dd36ed7e",
       "before": {
         "status": "accepted"
       },
-      "decision_id": "dec:d6510f9551e0769e3a881880c5c0b284cf5d68d9f5f941a1adab87fb3fdd6f66"
+      "decision_id": "dec:8e6e9094c9c3161c6cb48f37bcb2e0612a6cea0e77731d1c1f200d887ecb48a3"
     },
     {
       "run_id": "synthetic-run-p1-v1.2",
@@ -2594,11 +2948,11 @@
       },
       "source_event_key": "sourceevt:181cd75765a2df5fc82f53926bf51c62aa5610a6cd4544b89b2e16f457f639eb",
       "request_fingerprint": "0522a8287b2746b6c5a8e39bfa2e0a4208a37f983a50632880d6cdaa118330b0",
-      "ledger_seq": 27,
+      "ledger_seq": 36,
       "target_seq": 1,
       "supersedes": null,
       "before": null,
-      "decision_id": "dec:e213a341181558489977d38fe72c1145e12757b770f6b5c6f007e963971eb069"
+      "decision_id": "dec:7618e76e6da09b746cbdebcb6552b6cd621353bec17d8b9258c0bfcc8492b890"
     },
     {
       "run_id": "synthetic-run-p1-v1.2",
@@ -2629,11 +2983,11 @@
       },
       "source_event_key": "sourceevt:7e36398bc7eedb2fb7be6e80861fff94d2114ef7a3b4bbe091e3f810d2df9f02",
       "request_fingerprint": "62fbb90843e01c14a8008240e90b4ad159ed4691b55666905c78bb30ad99981a",
-      "ledger_seq": 28,
+      "ledger_seq": 37,
       "target_seq": 1,
       "supersedes": null,
       "before": null,
-      "decision_id": "dec:8874e0f61de4e67cf3961b75810901d5e8b6aae1e8d156c2695dafa966244c12"
+      "decision_id": "dec:c07379529cf141d2b8c70473899991071a6890de1503d09f3842f6def42a0717"
     },
     {
       "run_id": "synthetic-run-p1-v1.2",
@@ -2664,13 +3018,13 @@
       },
       "source_event_key": "sourceevt:9ccef5185e5318af5aa9c886d445c38df6d0386ae7107f479aa7aac27c522e4e",
       "request_fingerprint": "5b9790b26e1e06ed5c602505b41758036ecf611798d2aa8dc64e77db89ff8486",
-      "ledger_seq": 29,
+      "ledger_seq": 38,
       "target_seq": 2,
-      "supersedes": "dec:e213a341181558489977d38fe72c1145e12757b770f6b5c6f007e963971eb069",
+      "supersedes": "dec:7618e76e6da09b746cbdebcb6552b6cd621353bec17d8b9258c0bfcc8492b890",
       "before": {
         "status": "approved"
       },
-      "decision_id": "dec:12474b62822633e133f4f48788befd202ad04db3c3fd5830915c841147d1576e"
+      "decision_id": "dec:5499e851187e1735310a4b65e88daf04e00a6bb8006c78a89a600b4405b66434"
     }
   ],
   "external_identity_registry": [
@@ -2688,6 +3042,41 @@
       "external_identity_key": "extkey:2697f1f9b3da1fb0f5bee9cbe98d88d56a8fd3fe299cc4780abeb2975a80170b",
       "identity_kind": "synthetic_third_party",
       "canonical_id": "ent:622c6d77a2cdeacc6ea87e7572b6e4332e19158b85f1e428ddb3502b67755437",
+      "legal_identifier": null,
+      "missing_reason": "synthetic_fixture_no_legal_identifier",
+      "normalized_name": "乙公司",
+      "evidence_ids": [
+        "ev:f00f13246135de96a3d36e3371876cb82248d5d87e7d4bebfc9d528adb367037"
+      ],
+      "decision_id": "dec:ec0e13bd38d99bc114e0e71a437a890b581260eabb42e2c493ce6e8714dfa41c",
+      "supersedes": null,
+      "version": "fixture-v1.2",
+      "review_status": "fixture_approved"
+    },
+    {
+      "run_id": "synthetic-run-p1-v1.2",
+      "contract_version": "P1-v1.2",
+      "input_sha256": "0ab98257929c46dbc6ae8f6456ad5b840be82eb129367bfa8ad41105767bd8dd",
+      "code_commit": "synthetic-fixture-generator-v1",
+      "kb_versions": {
+        "predicate": "fixture-v1.2",
+        "identity": "fixture-v1.2"
+      },
+      "fixture_only": true,
+      "fixture_namespace": "synthetic:p1-v1.2",
+      "external_identity_key": "extkey:8280bede6eaf325d201df785b17d594dad14152ba0b410118de8188ca436349c",
+      "identity_kind": "synthetic_metric_indicator",
+      "canonical_id": "ent:763deab9aeadfe38d5e96b2781e38f3c0694e58ea7f8e7d51f4e714c013b2552",
+      "legal_identifier": null,
+      "missing_reason": "synthetic_fixture_no_legal_identifier",
+      "normalized_name": "营收",
+      "evidence_ids": [
+        "ev:ce94992d51de7a235884b4820f6d7a215f607b85cfb33687a705aed5644e9ee6",
+        "ev:373e6df8ae21fb0475c30264c2bfe4b748190bd6a679b5dc65187fb48d6e3187"
+      ],
+      "decision_id": "dec:a5ce284651b3118c55a89c12834496773b5ab0faa506884fbda11a95d26f81d9",
+      "supersedes": null,
+      "version": "fixture-v1.2",
       "review_status": "fixture_approved"
     }
   ],
@@ -2756,8 +3145,8 @@
           "fact_occurrence_id": "occ:8d80db8cc83c053776acc4d4fdffbe1da8e115ff9be6ff8d78df796b7e2ea2e5",
           "article_id": "art:ca936588509596a9a1444dcccb2b4313f29989f2ebce6e43582161e9f1ae5685",
           "evidence_id": "ev:f00f13246135de96a3d36e3371876cb82248d5d87e7d4bebfc9d528adb367037",
-          "fact_decision_id": "dec:084c51dd76b535c62ca8044d5c179645a234376cf52ebc27e2dd78c05eb1beeb",
-          "relevance_decision_id": "dec:8f4a9064a8f16b92703ebe62eeeba63932849a04647ec95d89308bd9a68b3e32",
+          "fact_decision_id": "dec:47de046f8a857075afbcd23b5418f26c2ef2f1f84919d666b5272f5a23162fe8",
+          "relevance_decision_id": "dec:fe3817ae568e5d2939490819a86fb8cce92f0832d00d6bf2fba6cd5996293b5b",
           "corp_observation_id": "obs:e4c308ddfc2cc0ae245e61ff554ef0b4e62c652e85a0d1927a54c0294339c64b",
           "source_row_id": "src:2c7ad8eed7d49c5032b801f54ec7587099d98762bb8aae12d167010f678ceaaa"
         }
@@ -2778,8 +3167,8 @@
         "src:2c7ad8eed7d49c5032b801f54ec7587099d98762bb8aae12d167010f678ceaaa"
       ],
       "decision_ids": [
-        "dec:084c51dd76b535c62ca8044d5c179645a234376cf52ebc27e2dd78c05eb1beeb",
-        "dec:8f4a9064a8f16b92703ebe62eeeba63932849a04647ec95d89308bd9a68b3e32"
+        "dec:47de046f8a857075afbcd23b5418f26c2ef2f1f84919d666b5272f5a23162fe8",
+        "dec:fe3817ae568e5d2939490819a86fb8cce92f0832d00d6bf2fba6cd5996293b5b"
       ]
     },
     {
@@ -2793,21 +3182,21 @@
       },
       "fixture_only": true,
       "fixture_namespace": "synthetic:p1-v1.2",
-      "graph_edge_id": "gedge:51ed97dcedf0ff5d3d298a25c4e1a3b32d803d6177f8bc82ea6970c5ded65f9e",
-      "canonical_fact_key": "cfact:8d70d29823448c0d8e36bbb5b6ce569f54b847e29fdc73d438928d10e1280c74",
-      "split_group_key": "split:6b112ee3e4db934b662c7db648de7fb2a7682c72a0d1becf21d54a385ff7bf3c",
+      "graph_edge_id": "gedge:a24352de561937c55acfbcbc89293ebbc2e52d24d5bf2479fb0674538a610be2",
+      "canonical_fact_key": "cfact:8ccaedb6de1aa5546521cbfacfc20b760ed849beac22f76c99d7b92657a96053",
+      "split_group_key": "split:e52b762c35af672e3077215437554d3f5d0b6e3c812a8bfb2745597638997c46",
       "head": "ent:5990d792567bd4f7c6ac7fb2fa9f79cbfd70c7dc787a38120f77772140049f77",
       "predicate": "pred:f1af87c7fcd2097f5d294f46e06624986881a392f2dfde99a5104ce668a8f94d",
-      "tail": "ent:97c4b098d310ed5ded13cb211b28047cf94c6fb3472316a5b133b309b7e89a70",
+      "tail": "ent:763deab9aeadfe38d5e96b2781e38f3c0694e58ea7f8e7d51f4e714c013b2552",
       "provenance_paths": [
         {
-          "graph_edge_id": "gedge:51ed97dcedf0ff5d3d298a25c4e1a3b32d803d6177f8bc82ea6970c5ded65f9e",
-          "canonical_fact_key": "cfact:8d70d29823448c0d8e36bbb5b6ce569f54b847e29fdc73d438928d10e1280c74",
+          "graph_edge_id": "gedge:a24352de561937c55acfbcbc89293ebbc2e52d24d5bf2479fb0674538a610be2",
+          "canonical_fact_key": "cfact:8ccaedb6de1aa5546521cbfacfc20b760ed849beac22f76c99d7b92657a96053",
           "fact_occurrence_id": "occ:3c8d4eef937cd7a3432ce30b193b71710859aa7f8fc224476db1566d2daf574b",
           "article_id": "art:05ea556199f7bec74c7005a1421f0dddd6d403950938104ebbe8bb5296dd26b1",
           "evidence_id": "ev:373e6df8ae21fb0475c30264c2bfe4b748190bd6a679b5dc65187fb48d6e3187",
-          "fact_decision_id": "dec:6b6e621346aada42c041e6bccbff4fc2c86c60ce46d7e30cbdf570b576eea59d",
-          "relevance_decision_id": "dec:ce8f39d2142304a47ccd35bcfe1985e142bacde9b93314e72f8f2088bef83f1d",
+          "fact_decision_id": "dec:68fb2bd7e98598034be7a8b9ba8fc1be4715a0513d4ab3a53e2cbd2a3e06ad6d",
+          "relevance_decision_id": "dec:ceacbbc685ecc2c25ee805422ea24cba12282e6b04fd73f6b0859eb4fa6052f5",
           "corp_observation_id": "obs:2e81f9e61059ed5964a8ee8516d475686164842902b83d12eae6f9053d66fe36",
           "source_row_id": "src:252d647ae3303c83431face887252aa7c7b14e63735b94cc998541a162aa0854"
         }
@@ -2828,8 +3217,8 @@
         "src:252d647ae3303c83431face887252aa7c7b14e63735b94cc998541a162aa0854"
       ],
       "decision_ids": [
-        "dec:6b6e621346aada42c041e6bccbff4fc2c86c60ce46d7e30cbdf570b576eea59d",
-        "dec:ce8f39d2142304a47ccd35bcfe1985e142bacde9b93314e72f8f2088bef83f1d"
+        "dec:68fb2bd7e98598034be7a8b9ba8fc1be4715a0513d4ab3a53e2cbd2a3e06ad6d",
+        "dec:ceacbbc685ecc2c25ee805422ea24cba12282e6b04fd73f6b0859eb4fa6052f5"
       ]
     }
   ],
@@ -2842,7 +3231,7 @@
     [
       "ent:5990d792567bd4f7c6ac7fb2fa9f79cbfd70c7dc787a38120f77772140049f77",
       "pred:f1af87c7fcd2097f5d294f46e06624986881a392f2dfde99a5104ce668a8f94d",
-      "ent:97c4b098d310ed5ded13cb211b28047cf94c6fb3472316a5b133b309b7e89a70"
+      "ent:763deab9aeadfe38d5e96b2781e38f3c0694e58ea7f8e7d51f4e714c013b2552"
     ]
   ],
   "r5_row_ledger": [
@@ -2879,13 +3268,13 @@
         "ev:f00f13246135de96a3d36e3371876cb82248d5d87e7d4bebfc9d528adb367037"
       ],
       "decision_ids": [
-        "dec:084c51dd76b535c62ca8044d5c179645a234376cf52ebc27e2dd78c05eb1beeb",
-        "dec:8f4a9064a8f16b92703ebe62eeeba63932849a04647ec95d89308bd9a68b3e32"
+        "dec:47de046f8a857075afbcd23b5418f26c2ef2f1f84919d666b5272f5a23162fe8",
+        "dec:fe3817ae568e5d2939490819a86fb8cce92f0832d00d6bf2fba6cd5996293b5b"
       ],
       "observation_ids": [
         "obs:e4c308ddfc2cc0ae245e61ff554ef0b4e62c652e85a0d1927a54c0294339c64b"
       ],
-      "artifact_sha256": "4bda03a91706ca34c01e6668011f1388f65b8d4de1bd76faf1ced374d5cee67d",
+      "artifact_sha256": "bf44080d673b2d3987ea8bfb61f51b2ecb4a14a0e1ce624f6f97aafbb309f009",
       "provenance_paths": [
         {
           "graph_edge_id": "gedge:3ee6ea1fc214d58548a5f188732de94980703f5cbbe756708cd5c21b423c83ff",
@@ -2893,8 +3282,8 @@
           "fact_occurrence_id": "occ:8d80db8cc83c053776acc4d4fdffbe1da8e115ff9be6ff8d78df796b7e2ea2e5",
           "article_id": "art:ca936588509596a9a1444dcccb2b4313f29989f2ebce6e43582161e9f1ae5685",
           "evidence_id": "ev:f00f13246135de96a3d36e3371876cb82248d5d87e7d4bebfc9d528adb367037",
-          "fact_decision_id": "dec:084c51dd76b535c62ca8044d5c179645a234376cf52ebc27e2dd78c05eb1beeb",
-          "relevance_decision_id": "dec:8f4a9064a8f16b92703ebe62eeeba63932849a04647ec95d89308bd9a68b3e32",
+          "fact_decision_id": "dec:47de046f8a857075afbcd23b5418f26c2ef2f1f84919d666b5272f5a23162fe8",
+          "relevance_decision_id": "dec:fe3817ae568e5d2939490819a86fb8cce92f0832d00d6bf2fba6cd5996293b5b",
           "corp_observation_id": "obs:e4c308ddfc2cc0ae245e61ff554ef0b4e62c652e85a0d1927a54c0294339c64b",
           "source_row_id": "src:2c7ad8eed7d49c5032b801f54ec7587099d98762bb8aae12d167010f678ceaaa"
         }
@@ -2912,16 +3301,16 @@
       "fixture_only": true,
       "fixture_namespace": "synthetic:p1-v1.2",
       "export_row_index": 1,
-      "export_key": "split:6b112ee3e4db934b662c7db648de7fb2a7682c72a0d1becf21d54a385ff7bf3c",
+      "export_key": "split:e52b762c35af672e3077215437554d3f5d0b6e3c812a8bfb2745597638997c46",
       "head": "ent:5990d792567bd4f7c6ac7fb2fa9f79cbfd70c7dc787a38120f77772140049f77",
       "predicate": "pred:f1af87c7fcd2097f5d294f46e06624986881a392f2dfde99a5104ce668a8f94d",
-      "tail": "ent:97c4b098d310ed5ded13cb211b28047cf94c6fb3472316a5b133b309b7e89a70",
-      "split_group_key": "split:6b112ee3e4db934b662c7db648de7fb2a7682c72a0d1becf21d54a385ff7bf3c",
+      "tail": "ent:763deab9aeadfe38d5e96b2781e38f3c0694e58ea7f8e7d51f4e714c013b2552",
+      "split_group_key": "split:e52b762c35af672e3077215437554d3f5d0b6e3c812a8bfb2745597638997c46",
       "graph_edge_ids": [
-        "gedge:51ed97dcedf0ff5d3d298a25c4e1a3b32d803d6177f8bc82ea6970c5ded65f9e"
+        "gedge:a24352de561937c55acfbcbc89293ebbc2e52d24d5bf2479fb0674538a610be2"
       ],
       "canonical_fact_keys": [
-        "cfact:8d70d29823448c0d8e36bbb5b6ce569f54b847e29fdc73d438928d10e1280c74"
+        "cfact:8ccaedb6de1aa5546521cbfacfc20b760ed849beac22f76c99d7b92657a96053"
       ],
       "fact_occurrence_ids": [
         "occ:3c8d4eef937cd7a3432ce30b193b71710859aa7f8fc224476db1566d2daf574b"
@@ -2933,22 +3322,22 @@
         "ev:373e6df8ae21fb0475c30264c2bfe4b748190bd6a679b5dc65187fb48d6e3187"
       ],
       "decision_ids": [
-        "dec:6b6e621346aada42c041e6bccbff4fc2c86c60ce46d7e30cbdf570b576eea59d",
-        "dec:ce8f39d2142304a47ccd35bcfe1985e142bacde9b93314e72f8f2088bef83f1d"
+        "dec:68fb2bd7e98598034be7a8b9ba8fc1be4715a0513d4ab3a53e2cbd2a3e06ad6d",
+        "dec:ceacbbc685ecc2c25ee805422ea24cba12282e6b04fd73f6b0859eb4fa6052f5"
       ],
       "observation_ids": [
         "obs:2e81f9e61059ed5964a8ee8516d475686164842902b83d12eae6f9053d66fe36"
       ],
-      "artifact_sha256": "4bda03a91706ca34c01e6668011f1388f65b8d4de1bd76faf1ced374d5cee67d",
+      "artifact_sha256": "bf44080d673b2d3987ea8bfb61f51b2ecb4a14a0e1ce624f6f97aafbb309f009",
       "provenance_paths": [
         {
-          "graph_edge_id": "gedge:51ed97dcedf0ff5d3d298a25c4e1a3b32d803d6177f8bc82ea6970c5ded65f9e",
-          "canonical_fact_key": "cfact:8d70d29823448c0d8e36bbb5b6ce569f54b847e29fdc73d438928d10e1280c74",
+          "graph_edge_id": "gedge:a24352de561937c55acfbcbc89293ebbc2e52d24d5bf2479fb0674538a610be2",
+          "canonical_fact_key": "cfact:8ccaedb6de1aa5546521cbfacfc20b760ed849beac22f76c99d7b92657a96053",
           "fact_occurrence_id": "occ:3c8d4eef937cd7a3432ce30b193b71710859aa7f8fc224476db1566d2daf574b",
           "article_id": "art:05ea556199f7bec74c7005a1421f0dddd6d403950938104ebbe8bb5296dd26b1",
           "evidence_id": "ev:373e6df8ae21fb0475c30264c2bfe4b748190bd6a679b5dc65187fb48d6e3187",
-          "fact_decision_id": "dec:6b6e621346aada42c041e6bccbff4fc2c86c60ce46d7e30cbdf570b576eea59d",
-          "relevance_decision_id": "dec:ce8f39d2142304a47ccd35bcfe1985e142bacde9b93314e72f8f2088bef83f1d",
+          "fact_decision_id": "dec:68fb2bd7e98598034be7a8b9ba8fc1be4715a0513d4ab3a53e2cbd2a3e06ad6d",
+          "relevance_decision_id": "dec:ceacbbc685ecc2c25ee805422ea24cba12282e6b04fd73f6b0859eb4fa6052f5",
           "corp_observation_id": "obs:2e81f9e61059ed5964a8ee8516d475686164842902b83d12eae6f9053d66fe36",
           "source_row_id": "src:252d647ae3303c83431face887252aa7c7b14e63735b94cc998541a162aa0854"
         }
@@ -2958,15 +3347,15 @@
   "r5_entities": [
     "ent:5990d792567bd4f7c6ac7fb2fa9f79cbfd70c7dc787a38120f77772140049f77",
     "ent:622c6d77a2cdeacc6ea87e7572b6e4332e19158b85f1e428ddb3502b67755437",
-    "ent:97c4b098d310ed5ded13cb211b28047cf94c6fb3472316a5b133b309b7e89a70"
+    "ent:763deab9aeadfe38d5e96b2781e38f3c0694e58ea7f8e7d51f4e714c013b2552"
   ],
   "r5_relations": [
     "pred:22567de5da94afa7178fb6a74943b971c8127d6d4958c104b098cfc41b8e8849",
     "pred:f1af87c7fcd2097f5d294f46e06624986881a392f2dfde99a5104ce668a8f94d"
   ],
-  "before_revocation_cutoff_seq": 25,
-  "decision_cutoff_seq": 29,
-  "r5_artifact_sha256": "4bda03a91706ca34c01e6668011f1388f65b8d4de1bd76faf1ced374d5cee67d",
+  "before_revocation_cutoff_seq": 34,
+  "decision_cutoff_seq": 38,
+  "r5_artifact_sha256": "bf44080d673b2d3987ea8bfb61f51b2ecb4a14a0e1ce624f6f97aafbb309f009",
   "expected": {
     "source_rows": 3,
     "articles": 2,
@@ -2974,6 +3363,7 @@
     "raw_responses": 3,
     "parse_attempts": 3,
     "facts": 4,
+    "decision_events": 38,
     "graph_edges_before_revocation": 3,
     "graph_edges_after_revocation": 2,
     "r5_rows": 2,
