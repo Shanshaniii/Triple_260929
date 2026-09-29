@@ -4,11 +4,11 @@ from __future__ import annotations
 
 import hashlib
 import json
-import re
 from typing import Any
 
 BOUNDARY_VERSION = "p2-codepoint-boundary-v1"
 ID_VERSION = "p2-id-v1"
+MENTION_ANCHOR_VERSION = "p2-mention-anchor-v2"
 _END = set("。！？；!?;")
 _IDS: dict[str, str] = {}
 
@@ -82,30 +82,72 @@ def _sentence(article_id: str, paragraph_index: int, sentence_index: int,
 
 def exact_mention(body: str, sentences: list[dict], raw_extraction_id: str,
                   article_id: str, raw_name: str, endpoint_role: str,
-                  occurrence_ordinal: int = 0,
+                  occurrence_ordinal: int | None = None,
                   raw_type: str | None = None,
-                  parsed_type: str | None = None) -> dict:
-    """Resolve an occurrence by ordinal. Missing text never gets an invented span."""
+                  parsed_type: str | None = None,
+                  *, sentence_id: str | None = None,
+                  allowed_span: tuple[int, int] | None = None) -> dict:
+    """Anchor only a unique literal occurrence within the supplied source scope.
+
+    An unscoped repeated name stays unresolved even if an ordinal was supplied:
+    a model's ordinal does not establish which source sentence produced it.
+    Within a sentence/span, an explicit ordinal disambiguates repeated literals.
+    """
     if endpoint_role not in {"head", "tail", "entity"}:
         raise ValueError("invalid endpoint_role")
-    if occurrence_ordinal < 0:
+    if occurrence_ordinal is not None and occurrence_ordinal < 0:
         raise ValueError("negative occurrence_ordinal")
-    matches = list(re.finditer(re.escape(raw_name), body)) if raw_name else []
-    hit = matches[occurrence_ordinal] if occurrence_ordinal < len(matches) else None
-    start, end = (hit.start(), hit.end()) if hit else (None, None)
-    sentence_id = next((s["sentence_id"] for s in sentences
-                        if start is not None and s["start"] <= start
-                        and end <= s["end"]), None)
-    if start is not None and sentence_id is None:
-        start = end = None
-    mention_id = stable_id("men", article_id, start, end,
-                           raw_extraction_id, endpoint_role, occurrence_ordinal)
+    scope_start, scope_end = 0, len(body)
+    if allowed_span is not None:
+        scope_start, scope_end = allowed_span
+        if not (0 <= scope_start < scope_end <= len(body)):
+            raise ValueError("allowed_span is outside source body")
+    source_sentence = None
+    if sentence_id is not None:
+        source_sentence = next((s for s in sentences
+                                if s["sentence_id"] == sentence_id
+                                and s["article_id"] == article_id), None)
+        if source_sentence is None:
+            raise ValueError("sentence_id is not in this article")
+        scope_start = max(scope_start, source_sentence["start"])
+        scope_end = min(scope_end, source_sentence["end"])
+    matches: list[tuple[int, int]] = []
+    if raw_name and raw_name.strip() and scope_start < scope_end:
+        search_from = scope_start
+        while (found := body.find(raw_name, search_from, scope_end)) >= 0:
+            match_end = found + len(raw_name)
+            if any(s["article_id"] == article_id and s["start"] <= found
+                   and match_end <= s["end"] for s in sentences):
+                matches.append((found, match_end))
+            search_from = found + 1  # allow overlapping literal occurrences
+    scoped = sentence_id is not None or allowed_span is not None
+    reason = None
+    if not matches:
+        reason = "no_exact_match_in_scope"
+    elif not scoped and len(matches) > 1:
+        reason = "ambiguous_without_source_scope"
+    elif len(matches) > 1 and occurrence_ordinal is None:
+        reason = "ambiguous_within_source_scope"
+    elif occurrence_ordinal is not None and occurrence_ordinal >= len(matches):
+        reason = "occurrence_ordinal_out_of_scope"
+    hit = None if reason else matches[occurrence_ordinal or 0]
+    start, end = hit if hit else (None, None)
+    resolved_sentence_id = (next((s["sentence_id"] for s in sentences
+                                  if start is not None and s["article_id"] == article_id
+                                  and s["start"] <= start and end <= s["end"]), None)
+                            if hit else sentence_id)
+    resolved_ordinal = (occurrence_ordinal if occurrence_ordinal is not None
+                        else (0 if hit else None))
+    mention_id = stable_id("men", MENTION_ANCHOR_VERSION, article_id, start, end,
+                           raw_extraction_id, endpoint_role, resolved_ordinal)
     return {
         "mention_id": mention_id, "raw_extraction_id": raw_extraction_id,
-        "article_id": article_id, "sentence_id": sentence_id,
+        "article_id": article_id, "sentence_id": resolved_sentence_id,
         "start": start, "end": end,
         "surface": body[start:end] if start is not None else None,
-        "endpoint_role": endpoint_role, "occurrence_ordinal": occurrence_ordinal,
+        "endpoint_role": endpoint_role, "occurrence_ordinal": resolved_ordinal,
         "raw_name": raw_name, "raw_type": raw_type, "parsed_type": parsed_type,
         "source_anchor_status": "exact" if start is not None else "unresolved",
+        "source_anchor_reason": reason,
+        "source_anchor_version": MENTION_ANCHOR_VERSION,
     }

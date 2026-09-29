@@ -269,14 +269,17 @@ def read_company_csv(csv_path: str) -> List[NewsRow]:
 
 def source_mentions(row: NewsRow, raw_extraction_id: str,
                     raw_name: str, endpoint_role: str,
-                    occurrence_ordinal: int = 0,
+                    occurrence_ordinal: int | None = None,
                     raw_type: str | None = None,
-                    parsed_type: str | None = None) -> dict:
-    """P2 mention anchor; canonical/identity IDs never enter its stable ID."""
+                    parsed_type: str | None = None,
+                    *, sentence_id: str | None = None,
+                    allowed_span: tuple[int, int] | None = None) -> dict:
+    """P2 mention anchor. Pass the extraction's evidence sentence or source span."""
     sentences = split_source_sentences(row.article_id, row.body)
     return exact_mention(row.body, sentences, raw_extraction_id,
                          row.article_id, raw_name, endpoint_role,
-                         occurrence_ordinal, raw_type, parsed_type)
+                         occurrence_ordinal, raw_type, parsed_type,
+                         sentence_id=sentence_id, allowed_span=allowed_span)
 
 
 # ---------------------------------------------------------------------------
