@@ -15,11 +15,11 @@ RELATION_FIELDS = ("predicate", "predicate_class", "predicate_legacy_bucket")
 
 
 def export_v2(graph_dir: Path, out_dir: Path) -> dict:
-    """Export only the strict P1-v1 graph as an R5 JSON array and vocabularies."""
+    """Export only the strict P1-v1.1 graph as an R5 JSON array and vocabularies."""
     summary_path = graph_dir / "graph_summary.json"
     summary = json.loads(summary_path.read_text(encoding="utf-8"))
-    if summary.get("contract_version") != "P1-v1" or not summary.get("run_id"):
-        raise ValueError("R5 输入不是 P1-v1 已审图代次")
+    if summary.get("contract_version") != "P1-v1.1" or not summary.get("run_id"):
+        raise ValueError("R5 输入不是 P1-v1.1 已审图代次")
     nodes = read_jsonl(graph_dir / "nodes.jsonl")
     edges = read_jsonl(graph_dir / "graph_edges.jsonl")
     ids = {row.get("canonical_id") for row in nodes}
@@ -32,6 +32,7 @@ def export_v2(graph_dir: Path, out_dir: Path) -> dict:
             raise ValueError("企业节点缺归属")
     triples = {}
     provenance = defaultdict(list)
+    seen_fact_keys = set()
     for edge in edges:
         h, r, t = edge.get("head_id"), edge.get("predicate_id"), edge.get("tail_id")
         if edge.get("status") != "accepted" or not r or r in {"OTHER", "unmapped", "pending"}:
@@ -40,11 +41,22 @@ def export_v2(graph_dir: Path, out_dir: Path) -> dict:
             raise ValueError("R5 边端点无效")
         if edge.get("run_id") != summary["run_id"] or not edge.get("decision_ids"):
             raise ValueError("图边代次或决议链缺失")
+        fact_key = edge.get("canonical_fact_key")
+        if not fact_key or fact_key in seen_fact_keys or not edge.get("split_group_key"):
+            raise ValueError("图边规范事实键缺失或重复")
+        seen_fact_keys.add(fact_key)
         key = (h, r, t)
+        split_key = "kgtrip:" + hashlib.sha256(
+            json.dumps([h, r, t], ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+        ).hexdigest()
+        if edge["split_group_key"] != split_key:
+            raise ValueError("训练分组键与规范三元组不一致")
         triples[key] = [h, r, t]
-        provenance[key].append({"canonical_fact_key": edge.get("canonical_fact_key"),
+        provenance[key].append({"canonical_fact_key": fact_key,
                                 "fact_ids": edge.get("fact_ids"),
                                 "article_ids": edge.get("article_ids"),
+                                "corp_observation_ids": edge.get("corp_observation_ids"),
+                                "source_row_ids": edge.get("source_row_ids"),
                                 "evidence_ids": edge.get("evidence_ids"),
                                 "decision_ids": edge.get("decision_ids")})
     if summary.get("global_nodes") != len(nodes) or summary.get("global_edges") != len(edges):
@@ -62,22 +74,40 @@ def export_v2(graph_dir: Path, out_dir: Path) -> dict:
     write_jsonl(out_dir / "relation_vocabulary.jsonl", [
         {"id": relation, "count": sum(triple[1] == relation for triple in ordered)}
         for relation in sorted({triple[1] for triple in ordered})])
-    write_jsonl(out_dir / "triples_provenance.jsonl", [
-        {"h": h, "r": r, "t": t,
+    row_ledger = [
+        {"row_index": index, "h": h, "r": r, "t": t,
          "split_group_key": "kgtrip:" + hashlib.sha256(
              json.dumps([h, r, t], ensure_ascii=False, separators=(",", ":")).encode("utf-8")
          ).hexdigest(),
          "canonical_fact_keys": sorted({source["canonical_fact_key"]
                                          for source in provenance[(h, r, t)]}),
+         "fact_ids": sorted({fid for source in provenance[(h, r, t)]
+                             for fid in source.get("fact_ids") or []}),
+         "article_ids": sorted({aid for source in provenance[(h, r, t)]
+                                for aid in source.get("article_ids") or []}),
+         "corp_observation_ids": sorted({oid for source in provenance[(h, r, t)]
+                                         for oid in source.get("corp_observation_ids") or []}),
+         "source_row_ids": sorted({sid for source in provenance[(h, r, t)]
+                                  for sid in source.get("source_row_ids") or []}),
+         "evidence_ids": sorted({eid for source in provenance[(h, r, t)]
+                                 for eid in source.get("evidence_ids") or []}),
+         "decision_ids": sorted({did for source in provenance[(h, r, t)]
+                                 for did in source.get("decision_ids") or []}),
+         "run_id": summary["run_id"], "contract_version": "P1-v1.1",
          "sources": provenance[(h, r, t)]}
-        for h, r, t in sorted(triples)])
-    report = {"contract_version": "P1-v1", "run_id": summary["run_id"],
+        for index, (h, r, t) in enumerate(sorted(triples))]
+    write_jsonl(out_dir / "triples_provenance.jsonl", row_ledger)
+    write_jsonl(out_dir / "r5_row_ledger.jsonl", row_ledger)
+    report = {"contract_version": "P1-v1.1", "run_id": summary["run_id"],
               "graph_nodes": len(nodes), "graph_edges": len(edges),
               "r5_positive_edges": len(ordered), "entity_vocabulary": len(entities),
               "relation_vocabulary": len({triple[1] for triple in ordered}),
               "r5_export_sha256": hashlib.sha256(payload.encode("utf-8")).hexdigest(),
               "deduplication_key": "canonical_fact_key",
-              "training_split_group": "split_group_key"}
+              "training_split_group": "split_group_key",
+              "artifact_sha256": {name: hashlib.sha256((out_dir / name).read_bytes()).hexdigest()
+                                  for name in ("r5_export.json", "entity_vocabulary.jsonl",
+                                               "relation_vocabulary.jsonl", "r5_row_ledger.jsonl")}}
     (out_dir / "export_manifest.json").write_text(
         json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
     return report

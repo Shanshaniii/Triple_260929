@@ -1,4 +1,4 @@
-"""P1-v1 source anchored identity IDs and append-only review decisions.
+"""P1-v1.1 source anchored identity IDs and append-only review decisions.
 
 No name, similarity score, or candidate is an identity approval.  Callers must
 retain the original events; ``materialize`` only computes the current view.
@@ -13,7 +13,7 @@ from collections import defaultdict
 from pathlib import Path
 from typing import Iterable
 
-CONTRACT_VERSION = "P1-v1"
+CONTRACT_VERSION = "P1-v1.1"
 ID_VERSION = "identity-v1"
 STAGES = {"news_identity", "company_identity"}
 SCOPES = {"enterprise", "third_party", "unresolved"}
@@ -82,7 +82,46 @@ def _approved_event(event: dict) -> bool:
                 event.get("status") == "active")
 
 
-def materialize(mentions: Iterable[dict], events: Iterable[dict], *, run_id: str) -> list[dict]:
+def materialize_external_registry(events: Iterable[dict]) -> dict[str, dict]:
+    """Fold an append-only external-key registry without approving candidates.
+
+    Registry values are opaque.  In particular, neither a normalized name nor
+    an old formula-compatible ID is allowed to synthesize an approved key.
+    """
+    current: dict[str, dict] = {}
+    decision_ids = set()
+    for row in events:
+        key = row.get("external_identity_key")
+        did = row.get("decision_id")
+        if not isinstance(key, str) or not key or not did or did in decision_ids:
+            raise ValueError("外部身份注册事件缺键或决议 ID 重复")
+        decision_ids.add(did)
+        previous = current.get(key)
+        if row.get("supersedes") != (previous.get("decision_id") if previous else None):
+            raise ValueError(f"外部身份键事件链断裂: {key}")
+        if row.get("review_status") not in {"approved", "revoked"}:
+            raise ValueError("外部身份注册仅接受已审或撤销事件")
+        if row["review_status"] == "revoked" and previous is None:
+            raise ValueError("不能撤销从未批准的外部身份键")
+        if not row.get("reviewer") or not row.get("decided_at") or not row.get("version"):
+            raise ValueError("外部身份注册缺审核人与版本")
+        for field in ("identity_kind", "normalized_name"):
+            if not row.get(field):
+                raise ValueError(f"外部身份注册缺 {field}")
+        if not row.get("evidence_ids"):
+            raise ValueError("外部身份注册缺证据")
+        if row.get("legal_identifier") is None and not row.get("missing_reason"):
+            raise ValueError("未明示注册标识须给 missing_reason")
+        if previous:
+            for field in ("identity_kind", "legal_identifier", "normalized_name"):
+                if previous.get(field) != row.get(field):
+                    raise ValueError("同一外部键不能重新指向不同主体")
+        current[key] = dict(row)
+    return current
+
+
+def materialize(mentions: Iterable[dict], events: Iterable[dict], *, run_id: str,
+                external_registry: dict[str, dict] | None = None) -> list[dict]:
     """Fold superseding events; revoke/split returns mentions to unresolved.
 
     An event's ``after`` is a complete identity state for one mention.  A split
@@ -128,7 +167,12 @@ def materialize(mentions: Iterable[dict], events: Iterable[dict], *, run_id: str
             if event.get("supersedes") != previous:
                 raise ValueError(f"身份事件链断裂: {event['decision_id']}")
             after = event.get("after") or {}
+            required_after = {"canonical_id", "scope", "corp_id", "external_identity_key"}
+            if not required_after <= after.keys():
+                raise ValueError("身份事件 after 缺 v1.1 显式字段")
             if after.get("action") == "revoke":
+                if any(after.get(field) is not None for field in required_after):
+                    raise ValueError("撤销事件不能保留旧身份字段")
                 state.update({"news_entity_id": news_id,
                               "company_entity_id": None, "canonical_id": None,
                               "scope": "unresolved", "corp_id": None,
@@ -149,6 +193,10 @@ def materialize(mentions: Iterable[dict], events: Iterable[dict], *, run_id: str
                 else:
                     if not isinstance(company_id, str) or not company_id.startswith("companyent:"):
                         raise ValueError("已决身份缺 companyent: 键")
+                    if key:
+                        registry_row = (external_registry or {}).get(key)
+                        if not registry_row or registry_row.get("review_status") != "approved":
+                            raise ValueError("外部身份键未在有效注册账批准")
                     expected = canonical_id(scope, company_id, corp, key,
                                             mention.get("corp_id"))
                     if after.get("canonical_id") not in (None, expected):
@@ -182,7 +230,8 @@ def materialize(mentions: Iterable[dict], events: Iterable[dict], *, run_id: str
     return result
 
 
-def append_decision_event(path: Path, event: dict, mentions: Iterable[dict]) -> None:
+def append_decision_event(path: Path, event: dict, mentions: Iterable[dict],
+                          *, external_registry: dict[str, dict] | None = None) -> None:
     """Validate the full chain, then append one UTF-8 JSONL event without rewrite."""
     path = Path(path)
     if path.exists():
@@ -190,12 +239,31 @@ def append_decision_event(path: Path, event: dict, mentions: Iterable[dict]) -> 
                     if line.strip()]
     else:
         existing = []
-    materialize(list(mentions), [*existing, event], run_id="event-validation")
+    materialize(list(mentions), [*existing, event], run_id="event-validation",
+                external_registry=external_registry)
     path.parent.mkdir(parents=True, exist_ok=True)
     payload = (json.dumps(event, ensure_ascii=False, separators=(",", ":")) + "\n").encode("utf-8")
     fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_APPEND, 0o600)
     try:
-        os.write(fd, payload)
+        if os.write(fd, payload) != len(payload):
+            raise OSError("身份决议事件写入不完整")
+        os.fsync(fd)
+    finally:
+        os.close(fd)
+
+
+def append_external_identity_event(path: Path, event: dict) -> None:
+    """Append one reviewed registry decision; never overwrite earlier events."""
+    path = Path(path)
+    existing = ([json.loads(line) for line in path.read_text(encoding="utf-8").splitlines()
+                 if line.strip()] if path.exists() else [])
+    materialize_external_registry([*existing, event])
+    path.parent.mkdir(parents=True, exist_ok=True)
+    payload = (json.dumps(event, ensure_ascii=False, separators=(",", ":")) + "\n").encode("utf-8")
+    fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_APPEND, 0o600)
+    try:
+        if os.write(fd, payload) != len(payload):
+            raise OSError("外部身份注册事件写入不完整")
         os.fsync(fd)
     finally:
         os.close(fd)

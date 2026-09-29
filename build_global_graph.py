@@ -10,16 +10,28 @@ from pathlib import Path
 
 from refine_output import FORBIDDEN, read_jsonl, write_jsonl
 from graph_contract import company_slices, project_graph
+from identity_ledger import CONTRACT_VERSION
 
 
 def build_graph_v2(input_dir: Path, output_dir: Path, *, run_id: str,
                    fixture_only: bool = False) -> dict:
-    """P1-v1 graph path; all gates run before writing any output."""
+    """P1-v1.1 graph path; all gates run before writing any output."""
     entities = read_jsonl(input_dir / "entities.jsonl")
     identities = read_jsonl(input_dir / "identity_decisions.jsonl")
     facts = read_jsonl(input_dir / "facts.jsonl")
+    decision_events = read_jsonl(input_dir / "decision_events.jsonl")
+    mentions = read_jsonl(input_dir / "mentions.jsonl")
+    identity_events = read_jsonl(input_dir / "identity_events.jsonl")
+    registry_events = read_jsonl(input_dir / "external_identity_registry.jsonl")
+    if not fixture_only:
+        for filename in ("entities.jsonl", "identity_decisions.jsonl", "facts.jsonl",
+                         "predicate_kb.jsonl", "decision_events.jsonl", "mentions.jsonl",
+                         "identity_events.jsonl", "external_identity_registry.jsonl"):
+            if not (input_dir / filename).exists():
+                raise ValueError(f"正式图缺输入账: {filename}")
     predicates = read_jsonl(input_dir / "predicate_kb.jsonl")
     approved = set()
+    approved_specs = {}
     seen_predicates = set()
     for item in predicates:
         predicate_id = item.get("predicate_id")
@@ -28,12 +40,24 @@ def build_graph_v2(input_dir: Path, output_dir: Path, *, run_id: str,
         seen_predicates.add(predicate_id)
         status = item.get("review_status")
         if status == "approved" or (fixture_only and status == "fixture_approved"):
+            if not fixture_only:
+                required = ("canonical_name", "definition", "upper_class", "allowed_head_types",
+                            "allowed_tail_types", "direction", "positive_examples",
+                            "negative_examples", "allowed_expressions", "exclusion_context",
+                            "modality_policy", "industry_scope", "version", "decision_id")
+                if any(item.get(field) in (None, "", []) for field in required):
+                    raise ValueError(f"已审谓词 KB 条目不完整: {predicate_id}")
             approved.add(predicate_id)
+            approved_specs[predicate_id] = item
     projection = project_graph(entities, identities, facts, approved,
-                               run_id=run_id, fixture_only=fixture_only)
+                               run_id=run_id, fixture_only=fixture_only,
+                               decision_events=decision_events, mentions=mentions,
+                               identity_events=identity_events,
+                               external_registry_events=registry_events,
+                               predicate_specs=approved_specs)
     slices, slice_report = company_slices(projection["nodes"], projection["edges"])
     report = {**projection["reconciliation"], **slice_report,
-              "run_id": run_id, "contract_version": "P1-v1",
+              "run_id": run_id, "contract_version": CONTRACT_VERSION,
               "fixture_only": fixture_only}
     output_dir.mkdir(parents=True, exist_ok=True)
     write_jsonl(output_dir / "nodes.jsonl", projection["nodes"])
@@ -163,7 +187,7 @@ def main() -> int:
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--input-dir", required=True, type=Path)
     p.add_argument("--output-dir", required=True, type=Path)
-    p.add_argument("--run-id", help="P1-v1 派生代次；提供时启用严格合同图")
+    p.add_argument("--run-id", help="P1-v1.1 派生代次；提供时启用严格合同图")
     p.add_argument("--fixture-only", action="store_true", help="只在脱敏 fixture 中接受 fixture_approved")
     args = p.parse_args()
     if args.run_id:
