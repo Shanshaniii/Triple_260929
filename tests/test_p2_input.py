@@ -126,6 +126,8 @@ class P2InputTests(unittest.TestCase):
                           sentence_id=sentence_id)
         self.assertEqual(a["mention_id"], b["mention_id"])
         self.assertEqual(body[a["start"]:a["end"]], "甲")
+        self.assertIsNone(b["final_type"])
+        self.assertEqual(b["type_reason_code"], "type_review_pending")
         with self.assertRaisesRegex(ValueError, "raw_triple_id"):
             exact_mention(body, sentences, "legacy-news-1", "art:test", "甲", "head")
 
