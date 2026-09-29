@@ -7,7 +7,7 @@ from typing import Callable
 
 from source_anchor import stable_id
 
-POLICY_VERSION = "p2-input-policy-v2"
+POLICY_VERSION = "p2-input-policy-v3"
 PLACEHOLDER_MARKER = "【结构化占位正文】"
 STATUSES = frozenset({"extractable", "duplicate", "skipped", "review_input"})
 
@@ -24,6 +24,19 @@ _AUDITED_CASES = {
         ("skipped", "B01_CA-002_obviously_unrelated"),
     "src:156492cc54fdd6b65bc7f8267afcbe03154f4662f0b43eae048c318a921fbb07":
         ("review_input", "B01_CA-005_A1A2_boundary_pending"),
+    # Five H01 sample bodies were inspected in full. They contain greetings or
+    # promotional copy without an established target-company business fact;
+    # A1/A2 still needs to decide their final relevance.
+    "src:6ff258efcc53a8909ac6468e8bed39e79e26d7dde7765de8bc253b3171c64f58":
+        ("review_input", "H01_greeting_A1A2_boundary_pending"),
+    "src:f114329644642a26d1df891c3cb286349172fb006aa167cfb34345c27904d50e":
+        ("review_input", "H01_greeting_A1A2_boundary_pending"),
+    "src:1afcd706a2c28ee90782b3b66f325b0ba983618aba3e479f10771591f43eb868":
+        ("review_input", "H01_greeting_A1A2_boundary_pending"),
+    "src:a8487af4df70107e6ab9edc2f4f4497e23641d1f815b94c0f62d483d902eb906":
+        ("review_input", "H01_greeting_A1A2_boundary_pending"),
+    "src:3afab25b095f4aa0258d1abadc8c6ec27bc43fa322a737848dc37568e6c76370":
+        ("review_input", "H01_greeting_A1A2_boundary_pending"),
 }
 
 
@@ -124,7 +137,8 @@ def qualification_record(source_row_id: str, article_id: str | None,
 
 def assert_input_conservation(source_rows: list[dict], articles: list[dict],
                               qualifications: list[dict], bodies: dict[str, str],
-                              sentences: list[dict]) -> None:
+                              sentences: list[dict],
+                              article_observations: list[dict]) -> None:
     if len(source_rows) != len(qualifications):
         raise ValueError("source row/qualification conservation failed")
     source_ids = [r["source_row_id"] for r in source_rows]
@@ -135,6 +149,34 @@ def assert_input_conservation(source_rows: list[dict], articles: list[dict],
     article_by_id = {a["article_id"]: a for a in articles}
     if len(article_by_id) != len(articles):
         raise ValueError("duplicate article_id")
+    source_by_id = {r["source_row_id"]: r for r in source_rows}
+    observation_ids = [r["corp_observation_id"] for r in source_rows]
+    if len(set(observation_ids)) != len(observation_ids):
+        raise ValueError("duplicate corp_observation_id")
+    qualification_by_source = {q["source_row_id"]: q for q in qualifications}
+    observation_links: dict[str, str] = {}
+    if len({g["article_id"] for g in article_observations}) != len(article_observations):
+        raise ValueError("duplicate article observation group")
+    for group in article_observations:
+        article_id = group["article_id"]
+        if article_id not in article_by_id:
+            raise ValueError("observation group points to missing article")
+        source_row_ids = group["source_row_ids"]
+        corp_observation_ids = group["corp_observation_ids"]
+        if not source_row_ids or len(source_row_ids) != len(corp_observation_ids):
+            raise ValueError("observation/source row pairing mismatch")
+        for source_row_id, observation_id in zip(source_row_ids, corp_observation_ids):
+            source = source_by_id.get(source_row_id)
+            if (source is None or source["corp_observation_id"] != observation_id
+                    or source_row_id in observation_links
+                    or qualification_by_source[source_row_id]["article_id"] != article_id):
+                raise ValueError("invalid source/article/observation link")
+            observation_links[source_row_id] = article_id
+        if article_by_id[article_id]["primary_source_row_id"] not in source_row_ids:
+            raise ValueError("article primary absent from observation group")
+    if observation_links != {q["source_row_id"]: q["article_id"]
+                             for q in qualifications if q["article_id"] is not None}:
+        raise ValueError("source/article/observation reverse conservation failed")
     for q in qualifications:
         if q["status"] not in STATUSES:
             raise ValueError("invalid qualification state")

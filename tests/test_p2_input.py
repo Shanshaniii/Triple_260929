@@ -10,7 +10,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from extract_batch import main as extract_main, read_company_csv, source_mentions
-from input_ledger import InputPolicy
+from input_ledger import InputPolicy, assert_input_conservation
 from prepare_input import prepare
 from source_anchor import MENTION_ANCHOR_VERSION, exact_mention, split_source_sentences
 
@@ -28,6 +28,17 @@ class P2InputTests(unittest.TestCase):
         other = policy.classify(same_body, "科普", "甲公司", "src:other")
         self.assertEqual(audited.status, "skipped")
         self.assertEqual(other.status, "extractable")
+        # An absent legal company name does not prove absence of a target fact.
+        self.assertEqual(policy.classify("本公司自主研发的系统获得认证。",
+                                         "研发进展", "甲公司", "src:other")
+                         .status, "extractable")
+        greeting = "端午临中夏，祝您永远安康！"
+        reviewed = policy.classify(greeting, "端午安康", "甲公司",
+            "src:6ff258efcc53a8909ac6468e8bed39e79e26d7dde7765de8bc253b3171c64f58")
+        self.assertEqual(reviewed.status, "review_input")
+        self.assertEqual(reviewed.reason_code, "H01_greeting_A1A2_boundary_pending")
+        self.assertEqual(policy.classify(greeting, "端午安康", "甲公司", "src:other")
+                         .status, "extractable")
 
     def test_four_states_global_exact_dedup_and_verbatim_spans(self):
         with tempfile.TemporaryDirectory() as temp:
@@ -87,9 +98,12 @@ class P2InputTests(unittest.TestCase):
         body = "甲🙂甲。"
         sentences = split_source_sentences("art:test", body)
         sentence_id = sentences[0]["sentence_id"]
-        self.assertEqual(exact_mention(body, sentences, "raw:test", "art:test",
-                                       "甲", "head", sentence_id=sentence_id)
-                         ["source_anchor_status"], "unresolved")
+        unresolved = exact_mention(body, sentences, "raw:test", "art:test",
+                                   "甲", "head", sentence_id=sentence_id)
+        self.assertEqual(unresolved["source_anchor_status"], "unresolved")
+        self.assertIsNone(unresolved["sentence_id"])
+        self.assertIsNone(unresolved["start"])
+        self.assertIsNone(unresolved["end"])
         a = exact_mention(body, sentences, "raw:test", "art:test", "甲", "head", 1,
                           sentence_id=sentence_id)
         b = exact_mention(body, sentences, "raw:test", "art:test", "甲", "head", 1,
@@ -125,6 +139,70 @@ class P2InputTests(unittest.TestCase):
                                 "甲系统", "tail", sentence_id=second["sentence_id"])
         self.assertEqual(missing["source_anchor_status"], "unresolved")
         self.assertEqual(missing["source_anchor_reason"], "no_exact_match_in_scope")
+        self.assertIsNone(missing["sentence_id"])
+
+    def test_cross_company_source_article_observation_round_trip(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            src = root / "cross.csv"
+            body = "甲公司与第三方合作。"
+            with src.open("w", encoding="utf-8-sig", newline="") as handle:
+                writer = csv.DictWriter(handle, fieldnames=["行业", "公司名称",
+                    "新闻日期", "新闻标题", "新闻正文", "新闻链接"])
+                writer.writeheader()
+                for company in ("甲公司", "乙公司", "甲公司"):
+                    writer.writerow({"行业": "测试", "公司名称": company,
+                                     "新闻日期": "2026/9/29 8:00",
+                                     "新闻标题": "合作报道", "新闻正文": body,
+                                     "新闻链接": ""})
+            out = root / "generation"
+            report = prepare([src], out)
+            self.assertEqual(report["cross_company_articles"], 1)
+            sources = read_jsonl(out / "source_rows.jsonl")
+            articles = read_jsonl(out / "articles.jsonl")
+            quals = read_jsonl(out / "article_qualifications.jsonl")
+            groups = read_jsonl(out / "article_observations.jsonl")
+            sentences = read_jsonl(out / "sentences.jsonl")
+            bodies = {r["source_row_id"]: r["body"]
+                      for r in read_jsonl(out / "source_bodies.jsonl")}
+            self.assertEqual(len(articles), 1)
+            self.assertEqual([q["status"] for q in quals],
+                             ["extractable", "duplicate", "duplicate"])
+            self.assertEqual(len({r["corp_observation_id"] for r in sources}), 3)
+            self.assertEqual(len({r["corp_id"] for r in sources}), 2)
+            self.assertEqual(len(groups), 1)
+            group = groups[0]
+            self.assertEqual(group["article_id"], articles[0]["article_id"])
+            self.assertEqual(group["source_row_ids"],
+                             [r["source_row_id"] for r in sources])
+            self.assertEqual(group["corp_observation_ids"],
+                             [r["corp_observation_id"] for r in sources])
+            for source, qualification in zip(sources, quals):
+                self.assertEqual(qualification["source_row_id"], source["source_row_id"])
+                self.assertEqual(qualification["article_id"], group["article_id"])
+                self.assertEqual(qualification["primary_source_row_id"],
+                                 articles[0]["primary_source_row_id"])
+            self.assertNotEqual(sources[0]["corp_id"], sources[1]["corp_id"])
+            self.assertNotIn("corp_id", articles[0])
+            assert_input_conservation(sources, articles, quals, bodies,
+                                      sentences, groups)
+            broken_group = {**group,
+                            "source_row_ids": group["source_row_ids"][:1],
+                            "corp_observation_ids": group["corp_observation_ids"][:1]}
+            with self.assertRaisesRegex(ValueError, "reverse conservation"):
+                assert_input_conservation(sources, articles, quals, bodies,
+                                          sentences, [broken_group])
+            wrong_observation = {**group,
+                                 "corp_observation_ids": [
+                                     group["corp_observation_ids"][1],
+                                     group["corp_observation_ids"][0],
+                                     group["corp_observation_ids"][2]]}
+            with self.assertRaisesRegex(ValueError, "invalid source/article/observation"):
+                assert_input_conservation(sources, articles, quals, bodies,
+                                          sentences, [wrong_observation])
+            with self.assertRaisesRegex(ValueError, "duplicate article observation group"):
+                assert_input_conservation(sources, articles, quals, bodies,
+                                          sentences, [group, group])
 
 
 if __name__ == "__main__":

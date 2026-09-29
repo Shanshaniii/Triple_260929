@@ -220,8 +220,15 @@ def prepare(paths: list[Path], out_dir: Path, sheet: str | None = None,
                 })
                 by_company[company].append(cleaned)
 
+    source_by_observation = {r["corp_observation_id"]: r for r in source_rows}
+    article_observation_records = [
+        {"article_id": article_id, "corp_observation_ids": observations,
+         "source_row_ids": [source_by_observation[obs]["source_row_id"]
+                            for obs in observations],
+         "run_id": run_id, "contract_version": "P1-v1"}
+        for article_id, observations in article_corp_observations.items()]
     assert_input_conservation(source_rows, article_records, qualifications,
-                              bodies, sentences)
+                              bodies, sentences, article_observation_records)
     out_dir.mkdir(parents=True, exist_ok=True)
     artifacts: list[Path] = []
     for name, data in [
@@ -230,12 +237,7 @@ def prepare(paths: list[Path], out_dir: Path, sheet: str | None = None,
         ("articles.jsonl", article_records),
         ("article_qualifications.jsonl", qualifications),
         ("article_qualification_events.jsonl", decisions),
-        ("article_observations.jsonl", [
-            {"article_id": article_id, "corp_observation_ids": observations,
-             "source_row_ids": [r["source_row_id"] for r in source_rows
-                                if r["corp_observation_id"] in observations],
-             "run_id": run_id, "contract_version": "P1-v1"}
-            for article_id, observations in article_corp_observations.items()]),
+        ("article_observations.jsonl", article_observation_records),
         ("sentences.jsonl", sentences),
         ("input_manifest.jsonl", legacy_manifest),
         ("id_migration.jsonl", id_migration),
@@ -267,8 +269,7 @@ def prepare(paths: list[Path], out_dir: Path, sheet: str | None = None,
                                  ("extractable", "duplicate", "skipped", "review_input")},
         "reason_counts": dict(sorted(Counter(q["reason_code"] for q in qualifications).items())),
         "company_articles": {k: len(v) for k, v in sorted(by_company.items())},
-        "cross_company_articles": sum(len({next(r["corp_id"] for r in source_rows
-                                               if r["corp_observation_id"] == obs)
+        "cross_company_articles": sum(len({source_by_observation[obs]["corp_id"]
                                             for obs in observations}) > 1
                                       for observations in article_corp_observations.values()),
         "output_dir": str(out_dir),
