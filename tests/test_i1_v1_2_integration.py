@@ -9,7 +9,7 @@ import unittest
 from pathlib import Path
 
 from raw_trace_v1_2 import RawLedger, read_jsonl
-from v1_2_integration import inverse_provenance, validate_prepared
+from v1_2_integration import check_fixture_p3, inverse_provenance, validate_prepared
 
 ROOT = Path(__file__).resolve().parents[1]
 PROJECT = ROOT.parent
@@ -97,6 +97,7 @@ class AssemblyTests(unittest.TestCase):
         data = json.loads(FIXTURE.read_text(encoding="utf-8"))
         result = inverse_provenance(data)
         self.assertEqual(len(data["r5_export"]), len(result["r5_row_to_sources"]))
+        self.assertEqual(2, check_fixture_p3(data)["accepted"])
         wrong = copy.deepcopy(data)
         wrong["r5_row_ledger"][0]["provenance_paths"][0]["source_row_id"] = "src:wrong"
         with self.assertRaises((KeyError, ValueError)):

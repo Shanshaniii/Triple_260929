@@ -5,7 +5,8 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from contracts.v1_2_identity import CONTRACT, sha256_bytes, stable_id
+from contracts.v1_2_identity import (CONTRACT, decision_id, request_fingerprint,
+                                      sha256_bytes, source_event_key, stable_id)
 from contracts.validate_v1_2_fixture import load_and_validate
 from raw_trace_v1_2 import read_jsonl, validate_generation
 
@@ -103,6 +104,7 @@ def validate_prepared(directory: Path) -> dict:
     sources = read_jsonl(directory / "source_rows.jsonl")
     observations = read_jsonl(directory / "corp_observations.jsonl")
     qualifications = read_jsonl(directory / "article_qualifications.jsonl")
+    events = read_jsonl(directory / "article_qualification_events.jsonl")
     articles = read_jsonl(directory / "articles.jsonl")
     sentences = read_jsonl(directory / "sentences.jsonl")
     bodies = _index(read_jsonl(directory / "source_bodies.jsonl"), "source_row_id")
@@ -112,26 +114,111 @@ def validate_prepared(directory: Path) -> dict:
     article_by_id = _index(articles, "article_id")
     if not (len(sources) == len(observations) == len(qualifications) == len(bodies)):
         raise ValueError("P2 source/observation/qualification conservation failed")
+    if len(events) != len(sources):
+        raise ValueError("P2 qualification decision conservation failed")
+    event_by_id = _index(events, "decision_id")
+    meta = ("run_id", "contract_version", "input_sha256", "code_commit", "kb_versions",
+            "fixture_only", "fixture_namespace")
+    for table in (sources, observations, qualifications, articles, sentences):
+        for record in table:
+            if any(record.get(key) != manifest.get(key) for key in meta):
+                raise ValueError("P2 mixed-generation source asset")
+    for sequence, event in enumerate(events, 1):
+        if (event["run_id"] != manifest["run_id"] or
+                event["contract_version"] != manifest["contract_version"] or
+                event["ledger_seq"] != sequence or event["target_seq"] != 1 or
+                event["supersedes"] is not None or
+                event["source_event_key"] != source_event_key(event) or
+                event["request_fingerprint"] != request_fingerprint(event) or
+                event["decision_id"] != decision_id(event)):
+            raise ValueError("P2 qualification event identity/order invalid")
     if {q["status"] for q in qualifications} - {"extractable", "duplicate", "skipped", "review_input"}:
         raise ValueError("P2 qualification outside four states")
     for source_id, source in source_by_id.items():
         obs = observation_by_id[source["corp_observation_id"]]
         qual = qualification_by_source[source_id]
-        if (obs["source_row_id"] != source_id or
+        if (source_id != stable_id("source_row", source["namespace"],
+                                   source["source_input_sha256"], source["row_number"]) or
+                obs["corp_observation_id"] != stable_id("corp_observation", source_id,
+                                                         obs["observation_corp_id"]) or
+                obs["source_row_id"] != source_id or
                 obs["article_id"] != source["article_id"] or
                 qual["article_id"] != source["article_id"] or
+                qual["decision_id"] not in event_by_id or
+                event_by_id[qual["decision_id"]]["target_id"] != source_id or
+                event_by_id[qual["decision_id"]]["after"]["status"] != qual["status"] or
                 sha256_bytes(bodies[source_id]["body"].encode("utf-8")) != source["body_sha256"]):
             raise ValueError("P2 source/observation/qualification/body mismatch")
         if source["article_id"] is not None and source["article_id"] not in article_by_id:
             raise ValueError("P2 article foreign key missing")
+        if source["article_id"] is not None and source["article_id"] != stable_id(
+                "article", source["namespace"], source["body_sha256"]):
+            raise ValueError("P2 article ID differs from source body")
     for sentence in sentences:
         article = article_by_id[sentence["article_id"]]
         body = bodies[article["primary_source_row_id"]]["body"]
-        if body[sentence["start"]:sentence["end"]] != sentence["text"]:
+        if (body[sentence["start"]:sentence["end"]] != sentence["text"] or
+                sentence["sentence_id"] != stable_id(
+                    "sentence", sentence["article_id"], sentence["boundary_version"],
+                    sentence["start"], sentence["end"])):
             raise ValueError("P2 sentence span does not round-trip")
     return {"run_id": manifest["run_id"], "source_rows": len(sources),
             "corp_observations": len(observations), "articles": len(articles),
             "sentences": len(sentences), "qualification_counts": manifest["article_counts"]}
+
+
+def check_fixture_p3(data: dict) -> dict:
+    """Run the P3 fact gate on each synthetic occurrence at the P1 cutoff."""
+    from fact_resolution import assert_exportable, resolve_fact
+    from kb_loader import load_predicate_kb
+
+    old = json.loads((ROOT / "contracts" / "fixtures" / "trace_minimal.json").read_text(encoding="utf-8"))
+    template = old["fixture_predicate_kb"][0]
+    facts = data["fact_occurrences"]
+    raw = _index(data["raw_extractions"], "raw_triple_id")
+    mentions = _index(data["mentions"], "mention_id")
+    evidence = _index(data["evidence"], "evidence_id")
+    articles = _index(data["articles"], "article_id")
+    entries = []
+    for index, source in enumerate(data["fixture_predicate_kb"]):
+        fact = next(f for f in facts if f["predicate_id"] == source["predicate_id"])
+        extraction = raw[fact["raw_triple_id"]]
+        head = mentions[fact["head_mention_id"]]
+        tail = mentions[fact["tail_mention_id"]]
+        entries.append({**template, "predicate_id": source["predicate_id"],
+                        "canonical_name": source["canonical_name"],
+                        "definition": "synthetic v1.2 predicate",
+                        "upper_class": "合作协同" if index == 0 else "成效产出",
+                        "allowed_head_types": [head["parsed_type"]],
+                        "allowed_tail_types": [tail["parsed_type"]],
+                        "positive_examples": [extraction["raw_predicate"]],
+                        "negative_examples": ["synthetic counterexample"],
+                        "allowed_expressions": [extraction["raw_predicate"]],
+                        "exclusion_context": [],
+                        "allowed_numeric_roles": source["allowed_numeric_roles"],
+                        "review_status": "fixture_approved",
+                        "decision_id": source["decision_id"], "version": source["version"]})
+    kb = load_predicate_kb({"version": "fixture-v1.2", "fixture_only": True,
+                            "predicates": entries}, allow_fixture=True)
+    manifest = {key: data[key] for key in ("run_id", "as_of_run_id", "contract_version",
+                                          "input_sha256", "code_commit", "kb_versions",
+                                          "fixture_only", "fixture_namespace",
+                                          "decision_cutoff_seq")}
+    statuses = {}
+    for fact in facts:
+        result = resolve_fact(fact, raw_extraction=raw[fact["raw_triple_id"]],
+                              head=mentions[fact["head_mention_id"]],
+                              tail=mentions[fact["tail_mention_id"]],
+                              evidence=evidence[fact["evidence_ids"][0]],
+                              body=articles[fact["article_id"]]["body"],
+                              head_identity=None, tail_identity=None, kb=kb,
+                              decision_events=data["decision_events"], manifest=manifest)
+        statuses[fact["fact_occurrence_id"]] = result["status"]
+        if result["status"] == "accepted":
+            assert_exportable(result, kb, allow_fixture=True)
+    if sorted(statuses.values()) != ["accepted", "accepted", "review", "review"]:
+        raise ValueError("P3 and P1 fixture fact statuses disagree")
+    return {"accepted": 2, "review": 2, "status_by_occurrence": statuses}
 
 
 def run_fixture(trace_path: Path, output_root: Path) -> dict:
@@ -145,6 +232,7 @@ def run_fixture(trace_path: Path, output_root: Path) -> dict:
     counts = load_and_validate(trace_path)
     data = json.loads(Path(trace_path).read_text(encoding="utf-8"))
     inverse = inverse_provenance(data)
+    p3_result = check_fixture_p3(data)
     try:
         from build_global_graph import build_graph_v1_2
         from export_kge import export_v1_2
@@ -161,7 +249,8 @@ def run_fixture(trace_path: Path, output_root: Path) -> dict:
     if ((r5_dir / "r5_export.json").read_bytes() != expected or
             (adapter_dir / "r5_v1_2.json").read_bytes() != expected):
         raise ValueError("P1/P4/P5 R5 physical JSON differs")
-    report = {"fixture_counts": counts, "inverse": inverse,
+    report = {"fixture_counts": counts, "p3_fact_gate": p3_result,
+              "inverse": inverse,
               "graph_edges": graph["global_edges"], "p4_r5_rows": p4["r5_rows"],
               "p5_r5_rows": p5["counts"]["r5_rows"],
               "r5_artifact_sha256": sha256_bytes(expected)}
