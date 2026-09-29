@@ -210,6 +210,13 @@ class P3V12ContractTests(unittest.TestCase):
         self.assertIsNone(_canonical_numeric_literal("1,5"))
         self.assertIsNone(_canonical_numeric_literal("万"))
 
+    def test_numeric_time_cannot_be_filled_without_selected_source_role(self):
+        result = self._resolve(1, fact_updates={"time": "2026-09-29"},
+                               manifest_updates={"decision_cutoff_seq":
+                                                 self.data["before_revocation_cutoff_seq"]})
+        self.assertEqual(result["status"], "review")
+        self.assertIn("numeric_selected_time_unresolved", result["reason_codes"])
+
 
 if __name__ == "__main__":
     unittest.main()
