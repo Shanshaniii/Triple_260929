@@ -7,6 +7,7 @@ from copy import deepcopy
 
 from contracts.v1_2_identity import (CONTRACT, canonical_bytes, canonical_fact_key,
                                      sha256_text, split_group_key, stable_id)
+from extract_batch import TYPE_24
 from identity_ledger_v1_2 import identity_states_v1_2, replay_events_v1_2
 
 SYNTHETIC_NAMESPACE = "synthetic:p1-v1.2"
@@ -127,6 +128,7 @@ def _validate_event_targets(data: dict, idx: dict) -> None:
         ("source_row", "qualification"): idx["source_rows"],
         ("predicate", "predicate_kb"): predicates,
         ("external_identity_key", "identity_registry"): registry,
+        ("mention", "type"): idx["mentions"],
         ("mention", "identity"): idx["mentions"],
         ("fact_occurrence", "fact_status"): idx["fact_occurrences"],
         ("fact_observation", "relevance"): idx["fact_observations"],
@@ -138,8 +140,27 @@ def _validate_event_targets(data: dict, idx: dict) -> None:
             raise ValueError("decision event target/stage has no source row")
 
 
+def _reviewed_types_at_cutoff(data: dict, idx: dict, states: dict,
+                              cutoff: int) -> dict[str, str]:
+    """Use the decision ledger as the source of endpoint types at this cutoff."""
+    result = {}
+    for mid, mention in idx["mentions"].items():
+        decision = states.get(("mention", mid, "type"))
+        if decision is None:
+            continue
+        if (not isinstance(decision, dict) or decision.get("final_type") not in TYPE_24 or
+                (decision["final_type"] == "未知" and not decision.get("type_reason_code"))):
+            raise ValueError("mention type decision invalid at cutoff")
+        if cutoff == data["decision_cutoff_seq"] and decision != {
+                "final_type": mention.get("final_type"),
+                "type_reason_code": mention.get("type_reason_code")}:
+            raise ValueError("mention type row differs from cutoff decision")
+        result[mid] = decision["final_type"]
+    return result
+
+
 def _validate_identity_and_facts(data: dict, idx: dict, states: dict, identities: dict,
-                                 cutoff: int) -> dict[str, dict]:
+                                 reviewed_types: dict[str, str], cutoff: int) -> dict[str, dict]:
     predicate_rows = data.get("fixture_predicate_kb") if data.get("fixture_only") else data.get("predicate_kb")
     if not isinstance(predicate_rows, list):
         raise ValueError("reviewed predicate KB table missing")
@@ -185,6 +206,11 @@ def _validate_identity_and_facts(data: dict, idx: dict, states: dict, identities
         effective = states.get(("fact_occurrence", fid, "fact_status"))
         if not effective or effective.get("status") != "accepted":
             continue
+        if (head["mention_id"] not in reviewed_types or
+                tail["mention_id"] not in reviewed_types):
+            raise ValueError("accepted fact endpoint lacks reviewed type at cutoff")
+        if fact.get("numeric_evidence") and reviewed_types[tail["mention_id"]] != "指标":
+            raise ValueError("accepted numeric fact tail lacks reviewed indicator type")
         differentiators = ("direction", "value_role", "value", "unit",
                            "comparison_kind", "comparison_period", "measurement_period",
                            "event_time", "assertion_state")
@@ -203,8 +229,8 @@ def _validate_identity_and_facts(data: dict, idx: dict, states: dict, identities
         if fact.get("value_role") is not None and fact["value_role"] not in pred["allowed_numeric_roles"]:
             raise ValueError("accepted numeric role not licensed by predicate KB")
         if not data.get("fixture_only") and (
-                head.get("parsed_type") not in pred["allowed_head_types"] or
-                tail.get("parsed_type") not in pred["allowed_tail_types"] or
+                reviewed_types[head["mention_id"]] not in pred["allowed_head_types"] or
+                reviewed_types[tail["mention_id"]] not in pred["allowed_tail_types"] or
                 fact.get("direction") != pred["direction"]):
             raise ValueError("accepted fact predicate endpoint or direction mismatch")
     return predicates
@@ -345,6 +371,7 @@ def project_graph_v1_2(data: dict, *, cutoff_seq: int | None = None) -> dict:
     _validate_event_targets(data, idx)
     states, latest = replay_events_v1_2(data["decision_events"], run_id=data["run_id"],
                                           cutoff_seq=cutoff)
+    reviewed_types = _reviewed_types_at_cutoff(data, idx, states, cutoff)
     identities = identity_states_v1_2(data["mentions"], data["decision_events"],
                                        data["external_identity_registry"],
                                        run_id=data["run_id"], cutoff_seq=cutoff,
@@ -353,7 +380,7 @@ def project_graph_v1_2(data: dict, *, cutoff_seq: int | None = None) -> dict:
                       "article_id": mention["article_id"],
                       **identities[mention["mention_id"]], **_meta(data, cutoff)}
                      for mention in sorted(data["mentions"], key=lambda row: row["mention_id"])]
-    _validate_identity_and_facts(data, idx, states, identities, cutoff)
+    _validate_identity_and_facts(data, idx, states, identities, reviewed_types, cutoff)
     attrs, flat_attrs = _project_attributes(data, idx, states, identities, cutoff)
     nodes_by_id = {}
     for mention in data["mentions"]:
@@ -365,7 +392,7 @@ def project_graph_v1_2(data: dict, *, cutoff_seq: int | None = None) -> dict:
             "canonical_id": eid, "entity_id": eid, "scope": state["scope"],
             "corp_id": state["corp_id"], "external_identity_key": state["external_identity_key"],
             "canonical_name": mention.get("surface") or mention.get("raw_name"),
-            "entity_type": mention.get("parsed_type"), "mention_ids": [],
+            "entity_type": reviewed_types.get(mention["mention_id"]), "mention_ids": [],
             "article_ids": [], **_meta(data, cutoff)})
         if (item["scope"], item["corp_id"], item["external_identity_key"]) != (
                 state["scope"], state["corp_id"], state["external_identity_key"]):

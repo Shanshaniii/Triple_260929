@@ -51,10 +51,14 @@ def append_review(data: dict, target_kind: str, target_id: str, stage: str,
 class P4V12Tests(unittest.TestCase):
     def test_reference_projection_cutoffs_and_observation_scope(self):
         data = fixture()
-        early = project_graph_v1_2(data, cutoff_seq=18)
+        relevance_start = min(e["ledger_seq"] for e in data["decision_events"]
+                              if e["stage"] == "relevance")
+        fact_revocation = max(e["ledger_seq"] for e in data["decision_events"]
+                              if e["stage"] == "fact_status")
+        early = project_graph_v1_2(data, cutoff_seq=relevance_start - 1)
         self.assertEqual(len(early["edges"]), 0)
         self.assertEqual(len(early["held_fact_occurrences"]), 3)
-        before = project_graph_v1_2(data, cutoff_seq=25)
+        before = project_graph_v1_2(data, cutoff_seq=fact_revocation - 1)
         after = project_graph_v1_2(data)
         self.assertEqual((len(before["edges"]), len(after["edges"])), (3, 2))
         self.assertEqual([e["graph_edge_id"] for e in after["edges"]],
@@ -66,6 +70,56 @@ class P4V12Tests(unittest.TestCase):
         self.assertTrue(any(b["relevance_status"] == "irrelevant" for b in backlinks))
         self.assertNotIn("synthetic-corp-B", after["company_slices"])
         self.assertEqual(after["reconciliation"]["enterprise_denominator_nodes"], 1)
+
+    def test_reviewed_type_events_drive_nodes_and_reject_invalid_replay(self):
+        base = fixture()
+        states, _ = replay_events_v1_2(base["decision_events"],
+                                        run_id=base["run_id"],
+                                        cutoff_seq=base["decision_cutoff_seq"])
+        accepted = next(f for f in base["fact_occurrences"]
+                        if f.get("numeric_evidence") and states.get((
+                            "fact_occurrence", f["fact_occurrence_id"],
+                            "fact_status"), {}).get("status") == "accepted")
+        mid = accepted["tail_mention_id"]
+        row = next(m for m in base["mentions"] if m["mention_id"] == mid)
+        self.assertEqual(row["final_type"], "指标")
+        parsed = copy.deepcopy(base)
+        next(m for m in parsed["mentions"] if m["mention_id"] == mid)["parsed_type"] = "未知"
+        graph = project_graph_v1_2(parsed)
+        self.assertEqual(next(n for n in graph["nodes"]
+                              if mid in n["mention_ids"])["entity_type"], "指标")
+
+        dangling = copy.deepcopy(base)
+        append_review(dangling, "mention", "men:missing", "type",
+                      {"final_type": "指标", "type_reason_code": "reviewed"},
+                      origin_ref="missing-mention")
+        with self.assertRaisesRegex(ValueError, "target/stage has no source row"):
+            project_graph_v1_2(dangling)
+
+        mismatched = copy.deepcopy(base)
+        next(m for m in mismatched["mentions"] if m["mention_id"] == mid)[
+            "final_type"] = "未知"
+        with self.assertRaisesRegex(ValueError, "type row differs"):
+            project_graph_v1_2(mismatched)
+
+        invalid = copy.deepcopy(base)
+        append_review(invalid, "mention", mid, "type",
+                      {"final_type": "未知", "type_reason_code": ""}, origin_ref=mid)
+        next(m for m in invalid["mentions"] if m["mention_id"] == mid).update(
+            final_type="未知", type_reason_code="")
+        with self.assertRaisesRegex(ValueError, "type decision invalid"):
+            project_graph_v1_2(invalid)
+
+        revised = copy.deepcopy(base)
+        append_review(revised, "mention", mid, "type",
+                      {"final_type": "企业主体", "type_reason_code": "reviewed"},
+                      origin_ref=mid)
+        next(m for m in revised["mentions"] if m["mention_id"] == mid).update(
+            final_type="企业主体", type_reason_code="reviewed")
+        self.assertEqual(len(project_graph_v1_2(
+            revised, cutoff_seq=base["decision_cutoff_seq"])["edges"]), 2)
+        with self.assertRaisesRegex(ValueError, "numeric fact tail"):
+            project_graph_v1_2(revised)
 
     def test_r5_rows_hash_and_path_correspondence(self):
         with tempfile.TemporaryDirectory(dir=PROJECT / "work") as tmp:
@@ -143,9 +197,9 @@ class P4V12Tests(unittest.TestCase):
         fid = first_edge["fact_occurrence_ids"][0]
         revoke = append_review(data, "fact_occurrence", fid, "fact_status",
                                {"status": "review"}, origin_ref=fid)
-        self.assertEqual(revoke["ledger_seq"], 30)
+        self.assertEqual(revoke["ledger_seq"], len(fixture()["decision_events"]) + 1)
         states, _ = replay_events_v1_2(data["decision_events"],
-                                        run_id=data["run_id"], cutoff_seq=30)
+                                        run_id=data["run_id"], cutoff_seq=revoke["ledger_seq"])
         self.assertEqual(states[("fact_occurrence", fid, "fact_status")],
                          {"status": "review"})
         after = project_graph_v1_2(data)
@@ -190,7 +244,8 @@ class P4V12Tests(unittest.TestCase):
         revoked = copy.deepcopy(base)
         append_review(revoked, "external_identity_key", key, "identity_registry",
                       {"status": "revoked"}, origin_ref=key)
-        self.assertEqual(len(project_graph_v1_2(revoked, cutoff_seq=29)["edges"]), 2)
+        self.assertEqual(len(project_graph_v1_2(
+            revoked, cutoff_seq=base["decision_cutoff_seq"])["edges"]), 2)
         with self.assertRaisesRegex(ValueError, "external key not approved"):
             project_graph_v1_2(revoked)
         split = copy.deepcopy(base)
@@ -265,11 +320,13 @@ class P4V12Tests(unittest.TestCase):
 
     def test_attribute_two_sources_revocation_and_scalar_conflict(self):
         data = fixture()
-        at_28 = project_graph_v1_2(data, cutoff_seq=28)
-        at_29 = project_graph_v1_2(data)
-        self.assertEqual(sum(a["active_at_cutoff"] for a in at_28["attribute_assertions"]), 2)
-        self.assertEqual(sum(a["active_at_cutoff"] for a in at_29["attribute_assertions"]), 1)
-        self.assertEqual(len({a["article_id"] for a in at_28["attribute_assertions"]}), 2)
+        attr_revocation = max(e["ledger_seq"] for e in data["decision_events"]
+                              if e["stage"] == "attribute_status")
+        before_revocation = project_graph_v1_2(data, cutoff_seq=attr_revocation - 1)
+        after_revocation = project_graph_v1_2(data)
+        self.assertEqual(sum(a["active_at_cutoff"] for a in before_revocation["attribute_assertions"]), 2)
+        self.assertEqual(sum(a["active_at_cutoff"] for a in after_revocation["attribute_assertions"]), 1)
+        self.assertEqual(len({a["article_id"] for a in before_revocation["attribute_assertions"]}), 2)
         for value in ("concept-one", "concept-two"):
             attr = copy.deepcopy(data["attribute_assertions"][0])
             attr["attribute_kind"] = "concept_label"
