@@ -40,6 +40,17 @@ class RawTraceTests(unittest.TestCase):
             request=b"hello", attempt=1, model_id="synthetic-no-model"))
         response = self.ledger.response(call_id=call["call_id"], raw_bytes=b'{"triples":[]}',
                                         encoding="utf-8", received_at="2026-09-29T00:00:00Z")
+        finished = self.ledger.outcome(call_id=call["call_id"],
+                                       raw_response_id=response["raw_response_id"],
+                                       status="succeeded", finished_at="2026-09-29T00:00:01Z",
+                                       provider_usage={"input_tokens": 2})
+        self.assertEqual(finished, self.ledger.outcome(
+            call_id=call["call_id"], raw_response_id=response["raw_response_id"],
+            status="succeeded", finished_at="2026-09-29T00:00:01Z",
+            provider_usage={"input_tokens": 2}))
+        self.assertEqual(0, self.ledger.validate()["pending_calls"])
+        self.assertEqual("succeeded", self.ledger.assembled_calls()[0]["status"])
+        self.assertEqual(2, self.ledger.assembled_calls()[0]["usage"]["input_tokens"])
         parse, triples = self.ledger.parse(raw_response_id=response["raw_response_id"],
                                            parser_id="json", parser_version="1",
                                            parser_config={}, attempt_ordinal=1,
@@ -77,6 +88,14 @@ class RawTraceTests(unittest.TestCase):
                              request=b"hello", attempt=1, model_id="different")
         response = self.ledger.response(call_id=call["call_id"], raw_bytes=b"invalid",
                                         encoding="utf-8", received_at="2026-09-29T00:00:00Z")
+        self.ledger.outcome(call_id=call["call_id"],
+                            raw_response_id=response["raw_response_id"],
+                            status="failed", finished_at="2026-09-29T00:00:01Z",
+                            error_code="invalid_json")
+        with self.assertRaises(ValueError):
+            self.ledger.outcome(call_id=call["call_id"],
+                                raw_response_id=response["raw_response_id"],
+                                status="succeeded", finished_at="2026-09-29T00:00:01Z")
         with self.assertRaises(ValueError):
             self.ledger.response(call_id=call["call_id"], raw_bytes=b"different",
                                  encoding="utf-8", received_at="2026-09-29T00:00:00Z")
@@ -86,6 +105,18 @@ class RawTraceTests(unittest.TestCase):
         (Path(self.tmp.name) / response["raw_bytes_ref"]).write_bytes(b"altered")
         with self.assertRaisesRegex(ValueError, "bytes changed"):
             self.ledger.validate()
+
+    def test_transport_failure_without_raw_response_is_recorded(self):
+        call = self.ledger.call(article_id="art:test", window_sentence_ids=[],
+                                request=b"hello", attempt=1, model_id="synthetic-no-model")
+        self.ledger.outcome(call_id=call["call_id"], raw_response_id=None,
+                            status="failed", finished_at="2026-09-29T00:00:01Z",
+                            error_code="transport_failure")
+        self.assertEqual(1, self.ledger.validate()["finished_calls"])
+        self.assertIsNone(self.ledger.assembled_calls()[0]["response_sha256"])
+        with self.assertRaises(ValueError):
+            self.ledger.outcome(call_id=call["call_id"], raw_response_id=None,
+                                status="succeeded", finished_at="2026-09-29T00:00:01Z")
 
     def test_parse_conflict_and_missing_generation(self):
         call = self.ledger.call(article_id="art:test", window_sentence_ids=[],

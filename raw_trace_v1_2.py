@@ -17,8 +17,9 @@ from contracts.validate_v1_2_fixture import REAL_INPUT_SHA256
 
 META = ("run_id", "contract_version", "input_sha256", "code_commit", "kb_versions",
         "fixture_only", "fixture_namespace")
-TABLES = ("model_calls", "model_response_raw", "parse_attempts", "raw_extractions")
-KEYS = ("call_id", "raw_response_id", "parse_attempt_id", "raw_triple_id")
+TABLES = ("model_calls", "model_response_raw", "parse_attempts", "raw_extractions",
+          "call_outcomes")
+KEYS = ("call_id", "raw_response_id", "parse_attempt_id", "raw_triple_id", "call_id")
 
 
 def validate_generation(meta: dict) -> None:
@@ -135,6 +136,38 @@ class RawLedger:
                "provider_metadata": provider_metadata or {}}
         return self._append("model_response_raw", "raw_response_id", row)
 
+    def outcome(self, *, call_id: str, raw_response_id: str | None, status: str,
+                finished_at: str, error_code: str | None = None,
+                provider_usage: dict | None = None) -> dict:
+        """Record final call state without rewriting the pre-request call row."""
+        calls = {row["call_id"]: row for row in self._rows("model_calls")}
+        responses = {row["raw_response_id"]: row for row in self._rows("model_response_raw")}
+        if call_id not in calls or (raw_response_id is not None and
+                (raw_response_id not in responses or
+                 responses[raw_response_id]["call_id"] != call_id)):
+            raise ValueError("call outcome must reference its own immutable raw response")
+        if status not in {"succeeded", "failed"} or not finished_at or (
+                status == "succeeded" and raw_response_id is None):
+            raise ValueError("call outcome status/time invalid")
+        row = {**self.meta, "call_id": call_id, "raw_response_id": raw_response_id,
+               "status": status, "finished_at": finished_at,
+               "error_code": error_code, "provider_usage": provider_usage or {}}
+        return self._append("call_outcomes", "call_id", row)
+
+    def assembled_calls(self) -> list[dict]:
+        """Project a P1 call view; missing outcomes remain explicit pending."""
+        outcomes = {row["call_id"]: row for row in self._rows("call_outcomes")}
+        responses = {row["raw_response_id"]: row
+                     for row in self._rows("model_response_raw")}
+        return [{**call, "status": outcomes[call["call_id"]]["status"]
+                 if call["call_id"] in outcomes else "pending",
+                 "response_sha256": responses[details["raw_response_id"]]["response_sha256"]
+                 if (details := outcomes.get(call["call_id"])) and
+                 details["raw_response_id"] is not None else None,
+                 "usage": details["provider_usage"] if details else {},
+                 "error_code": details["error_code"] if details else None}
+                for call in self._rows("model_calls")]
+
     def parse(self, *, raw_response_id: str, parser_id: str, parser_version: str,
               parser_config: dict, attempt_ordinal: int, parsed: dict | None,
               error_code: str | None = None,
@@ -227,6 +260,15 @@ class RawLedger:
                                                   call["window_sentence_ids"],
                                                   call["request_sha256"], call["attempt"])):
                 raise ValueError("model call request changed")
+        for outcome in tables["call_outcomes"]:
+            if (outcome["call_id"] not in calls or
+                    (outcome["raw_response_id"] is not None and
+                     (outcome["raw_response_id"] not in responses or
+                      responses[outcome["raw_response_id"]]["call_id"] != outcome["call_id"])) or
+                    outcome["status"] not in {"succeeded", "failed"} or
+                    (outcome["status"] == "succeeded" and
+                     outcome["raw_response_id"] is None)):
+                raise ValueError("call outcome lineage invalid")
         expected: dict[str, tuple[dict, str, int, str]] = {}
         for parse in parses.values():
             if parse["raw_response_id"] not in responses:
@@ -273,4 +315,6 @@ class RawLedger:
         if observed != set(expected):
             raise ValueError("parse-to-extraction conservation mismatch")
         return {"model_calls": len(calls), "raw_responses": len(responses),
-                "parse_attempts": len(parses), "raw_extractions": len(observed)}
+                "parse_attempts": len(parses), "raw_extractions": len(observed),
+                "finished_calls": len(tables["call_outcomes"]),
+                "pending_calls": len(calls) - len(tables["call_outcomes"])}
