@@ -19,6 +19,7 @@ from contracts.v1_2_identity import (canonical_bytes, canonical_fact_key as v12_
 from contracts.validate_v1_2_fixture import (REAL_INPUT_SHA256, SYNTHETIC_NAMESPACE,
                                               make_r5, project_snapshot, replay_events,
                                               validate as validate_v12_fixture)
+from refine_output import TYPE_24
 
 CONTRACT_VERSION = "P1-v1"
 INPUT_SHA256 = "ec1145c6c8c65e099f1403efa1ecd61bb504729cd9fbc7a86c85bbb1427bdec1"
@@ -683,12 +684,6 @@ def validate_v1_2_source(data: dict, *, fixture_only: bool) -> tuple[list[dict],
         _v12_require(pred.get("review_status") == allowed and state == {"status": "approved"} and
                      events[("predicate", pred["predicate_id"], "predicate_kb")]["status"] == "active",
                      "v1.2 unreviewed predicate")
-    for key, registration in registry.items():
-        state = states.get(("external_identity_key", key, "identity_registry"))
-        _v12_require(registration.get("review_status") == allowed and state and
-                     state.get("status") == "approved" and
-                     state.get("canonical_id") == registration["canonical_id"],
-                     "v1.2 unreviewed external identity key")
     relevant_by_fact = defaultdict(list)
     for bridge in bridges.values():
         state = states.get(("fact_observation", bridge["fact_observation_id"], "relevance"))
@@ -701,7 +696,6 @@ def validate_v1_2_source(data: dict, *, fixture_only: bool) -> tuple[list[dict],
                      "v1.2 fact_observation decision/state mismatch")
         if state["status"] == "relevant":
             relevant_by_fact[bridge["fact_occurrence_id"]].append(bridge)
-    shared_third_party = defaultdict(set)
     held = []
     for fact in facts.values():
         state = states.get(("fact_occurrence", fact["fact_occurrence_id"], "fact_status"))
@@ -727,6 +721,18 @@ def validate_v1_2_source(data: dict, *, fixture_only: bool) -> tuple[list[dict],
             obs = observations[bridge["corp_observation_id"]]
             for mention_id, canonical_id in ((fact["head_mention_id"], fact["head_canonical_id"]),
                                              (fact["tail_mention_id"], fact["tail_canonical_id"])):
+                mention = mentions[mention_id]
+                type_state = states.get(("mention", mention_id, "type"))
+                type_event = events.get(("mention", mention_id, "type"))
+                _v12_require(all(field in mention for field in
+                                 ("raw_type", "parsed_type", "final_type", "type_reason_code")) and
+                             mention["final_type"] in TYPE_24 and
+                             bool(mention["type_reason_code"]) and
+                             isinstance(type_state, dict) and type_event and
+                             type_event["status"] == "active" and
+                             type_state.get("final_type") == mention["final_type"] and
+                             type_state.get("type_reason_code") == mention["type_reason_code"],
+                             "v1.2 accepted mention lacks reviewed final type")
                 identity = states.get(("mention", mention_id, "identity"))
                 _v12_require(identity and identity.get("canonical_id") == canonical_id and
                              identity.get("scope") in ("enterprise", "third_party") and
@@ -738,15 +744,26 @@ def validate_v1_2_source(data: dict, *, fixture_only: bool) -> tuple[list[dict],
                 else:
                     _v12_require(identity.get("corp_id") is None,
                                  "v1.2 third party corp_id must be null")
-                    shared_third_party[canonical_id].add(obs["observation_corp_id"])
                     ext = identity.get("external_identity_key")
-                    if ext is not None:
-                        _v12_require(ext in registry and registry[ext]["canonical_id"] == canonical_id,
-                                     "v1.2 external identity registry mismatch")
-    for canonical_id, companies in shared_third_party.items():
-        if len(companies) > 1:
-            _v12_require(any(r["canonical_id"] == canonical_id for r in registry.values()),
-                         "v1.2 shared third party lacks reviewed external key")
+                    registration = registry.get(ext)
+                    reg_state = states.get(("external_identity_key", ext, "identity_registry"))
+                    reg_event = events.get(("external_identity_key", ext, "identity_registry"))
+                    _v12_require(registration is not None and
+                                 registration.get("review_status") == allowed and
+                                 registration.get("canonical_id") == canonical_id and
+                                 canonical_id == stable_id("canonical_third_party", namespace, ext) and
+                                 reg_state == {"status": "approved", "canonical_id": canonical_id} and
+                                 reg_event is not None and reg_event["status"] == "active" and
+                                 registration.get("decision_id") == reg_event["decision_id"] and
+                                 reg_event["evidence_ids"] == sorted(registration.get("evidence_ids", [])) and
+                                 all(eid in evidence for eid in registration.get("evidence_ids", [])) and
+                                 (registration.get("legal_identifier") is not None or
+                                  bool(registration.get("missing_reason"))),
+                                 "v1.2 accepted third party lacks reviewed external key")
+            if fact.get("numeric_evidence"):
+                tail_mention = mentions[fact["tail_mention_id"]]
+                _v12_require(tail_mention["final_type"] == "指标",
+                             "v1.2 accepted numeric tail is not a reviewed indicator")
     try:
         projected = project_snapshot(data, data["decision_cutoff_seq"])
         triples, ledger, artifact = make_r5(projected, data["run_id"])
@@ -799,6 +816,7 @@ def write_export_v1_2(data: dict, output_dir: Path, *, fixture_only: bool,
     evidence = _v12_index(data["evidence"], "evidence_id")
     raw = _v12_index(data["raw_extractions"], "raw_triple_id")
     observations = _v12_index(data["corp_observations"], "corp_observation_id")
+    external_registry = _v12_index(data["external_identity_registry"], "external_identity_key")
     pred_table = "fixture_predicate_kb" if fixture_only else "predicate_kb"
     predicates = _v12_index(data[pred_table], "predicate_id")
     canonical_nodes = (_v12_index(data["canonical_nodes"], "canonical_id")
@@ -818,23 +836,31 @@ def write_export_v1_2(data: dict, output_dir: Path, *, fixture_only: bool,
         ev = evidence[connected["evidence_id"]]
         if fixture_only:
             canonical_name = mention["surface"]
-            entity_type = mention.get("parsed_type") or "未知"
+            entity_type = mention["final_type"]
         else:
             node = canonical_nodes.get(canonical_id)
             _v12_require(node and node.get("review_status") == "approved" and
                          node.get("canonical_name") and node.get("entity_type") and
                          node.get("scope") == identity["scope"] and
                          node.get("corp_id") == identity.get("corp_id") and
-                         node.get("external_identity_key") == identity.get("external_identity_key"),
+                         node.get("external_identity_key") == identity.get("external_identity_key") and
+                         node.get("entity_type") == mention["final_type"],
                          f"v1.2 missing approved canonical node: {canonical_id}")
             canonical_name, entity_type = node["canonical_name"], node["entity_type"]
         nodes.append({"canonical_id": canonical_id, "canonical_name": canonical_name,
                       "company": identity.get("corp_id"), "corp_id": identity.get("corp_id"),
                       "scope": identity["scope"], "external_identity_key": identity.get("external_identity_key"),
+                      "external_identity_decision_id":
+                          external_registry[identity["external_identity_key"]]["decision_id"]
+                          if identity.get("external_identity_key") else None,
                       "identity_review_status": "fixture_approved" if fixture_only else "approved",
                       "identity_decision_ids": sorted({e["decision_id"] for e in data["decision_events"][:data["decision_cutoff_seq"]]
                                                        if e["target_kind"] == "mention" and e["stage"] == "identity"
                                                        and e["target_id"] in {m["mention_id"] for m in matched}}),
+                      "type_review_status": "fixture_approved" if fixture_only else "approved",
+                      "type_decision_ids": sorted({e["decision_id"] for e in data["decision_events"][:data["decision_cutoff_seq"]]
+                                                  if e["target_kind"] == "mention" and e["stage"] == "type"
+                                                  and e["target_id"] in {m["mention_id"] for m in matched}}),
                       "observation_corp_ids": sorted({observations[p["corp_observation_id"]]["observation_corp_id"]
                                                      for e in projected for p in e["provenance_paths"]
                                                      if e["head"] == canonical_id or e["tail"] == canonical_id}),
@@ -864,6 +890,10 @@ def write_export_v1_2(data: dict, output_dir: Path, *, fixture_only: bool,
                       "predicate_review_status": "fixture_approved" if fixture_only else "approved",
                       "head_identity_review_status": head["identity_review_status"],
                       "tail_identity_review_status": tail["identity_review_status"],
+                      "head_type_review_status": head["type_review_status"],
+                      "tail_type_review_status": tail["type_review_status"],
+                      "head_type_decision_ids": head["type_decision_ids"],
+                      "tail_type_decision_ids": tail["type_decision_ids"],
                       "observation_relevance_status": "relevant",
                       "is_bg_generated": False, "is_synthetic": fixture_only,
                       "fact_occurrence_ids": graph["fact_occurrence_ids"],
@@ -896,6 +926,8 @@ def write_export_v1_2(data: dict, output_dir: Path, *, fixture_only: bool,
                 for row in ledger), encoding="utf-8")
     new_ids = {"source_row": sorted(_v12_index(data["source_rows"], "source_row_id")),
                "corp_observation": sorted(_v12_index(data["corp_observations"], "corp_observation_id")),
+               "external_identity_key": sorted(external_registry),
+               "canonical_entity": endpoint_ids,
                "fact_occurrence": sorted(facts),
                "canonical_fact": sorted({edge["canonical_fact_key"] for edge in projected}),
                "graph_edge": sorted({edge["graph_edge_id"] for edge in projected}),
@@ -903,8 +935,11 @@ def write_export_v1_2(data: dict, output_dir: Path, *, fixture_only: bool,
     migration_scope = {"old_versions": ["P1-v1", "P1-v1.1"], "new_version": V12_CONTRACT,
                        "mapping_status": "provided" if migrations else "pending_I1_source_anchor_join",
                        "provided_mappings": migrations, "enumerated_new_ids": new_ids,
-                       "affected_artifacts": ["source_rows", "corp_observations", "fact_occurrences",
-                                              "graph_edges", "r5_v1_2.json", "r5_row_ledger.jsonl",
+                       "affected_artifacts": ["source_rows", "corp_observations", "decision_events",
+                                              "external_identity_registry", "canonical_nodes",
+                                              "fact_occurrences", "graph_edges",
+                                              "entities_v3.json", "edges_v3.json",
+                                              "r5_v1_2.json", "r5_row_ledger.jsonl",
                                               "entity2id.txt", "relation2id.txt", "train_valid_test"]}
     (output_dir / "migration_scope.json").write_text(
         json.dumps(migration_scope, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")

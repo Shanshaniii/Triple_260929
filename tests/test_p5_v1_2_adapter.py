@@ -12,6 +12,7 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
+import r5_adapter
 from contracts.v1_2_identity import append_decision_event
 from contracts.validate_v1_2_fixture import make_r5, project_snapshot
 from r5_adapter import ContractError, validate_v1_2_source, write_export_v1_2
@@ -37,6 +38,19 @@ def before_revocation():
     return data
 
 
+def append_review_decision(data, mention_id, stage, after):
+    old_event = next(e for e in data["decision_events"]
+                     if e["target_kind"] == "mention" and e["target_id"] == mention_id
+                     and e["stage"] == stage)
+    request = {k: v for k, v in old_event.items() if k not in
+               ("source_event_key", "request_fingerprint", "ledger_seq", "target_seq",
+                "supersedes", "before", "decision_id")}
+    request.update(step=f"P5-{stage}-negative", origin_action_ordinal=98,
+                   after=after, request_value=after, reason_code="p5_negative_review")
+    event = append_decision_event(data["decision_events"], request)
+    data["decision_cutoff_seq"] = event["ledger_seq"]
+
+
 def test_v12_fixture_exact_physical_array_and_row_ledger(tmp_path):
     data = sample()
     manifest = write_export_v1_2(data, tmp_path, fixture_only=True)
@@ -44,10 +58,18 @@ def test_v12_fixture_exact_physical_array_and_row_ledger(tmp_path):
     assert physical == (ROOT / "contracts/fixtures/r5_v1_2.json").read_bytes()
     assert hashlib.sha256(physical).hexdigest() == manifest["r5_artifact_sha256"]
     assert manifest["contract_version"] == "P1-v1.2"
-    assert manifest["decision_cutoff_seq"] == 29
+    assert manifest["decision_cutoff_seq"] == len(data["decision_events"]) == 38
+    assert manifest["r5_artifact_sha256"] == "bf44080d673b2d3987ea8bfb61f51b2ecb4a14a0e1ce624f6f97aafbb309f009"
     assert manifest["counts"]["graph_edges"] == manifest["counts"]["r5_rows"] == 2
     assert manifest["counts"]["enterprise_denominator_by_corp"] == {"synthetic-corp-A": 1}
     assert manifest["migration_scope_sha256"] == manifest["artifact_sha256"]["migration_scope.json"]
+    migration = json.loads((tmp_path / "migration_scope.json").read_text(encoding="utf-8"))
+    assert migration["enumerated_new_ids"]["canonical_entity"] == sorted(
+        {item for row in data["r5_export"] for item in (row[0], row[2])})
+    assert migration["enumerated_new_ids"]["external_identity_key"] == sorted(
+        r["external_identity_key"] for r in data["external_identity_registry"])
+    assert {"external_identity_registry", "decision_events", "canonical_nodes",
+            "entities_v3.json", "edges_v3.json"} <= set(migration["affected_artifacts"])
     rows = [json.loads(line) for line in (tmp_path / "r5_row_ledger.jsonl").read_text(encoding="utf-8").splitlines()]
     triples = json.loads(physical)
     for i, row in enumerate(rows):
@@ -60,8 +82,13 @@ def test_v12_fixture_exact_physical_array_and_row_ledger(tmp_path):
             assert path["graph_edge_id"] in row["graph_edge_ids"]
             assert path["fact_occurrence_id"] in row["fact_occurrence_ids"]
             assert path["corp_observation_id"] in row["observation_ids"]
-    assert json.loads((tmp_path / "entities_v3.json").read_text(encoding="utf-8"))
-    assert json.loads((tmp_path / "edges_v3.json").read_text(encoding="utf-8"))
+    entities = json.loads((tmp_path / "entities_v3.json").read_text(encoding="utf-8"))
+    edges = json.loads((tmp_path / "edges_v3.json").read_text(encoding="utf-8"))
+    assert all(row["type_review_status"] == "fixture_approved" and row["type_decision_ids"]
+               for row in entities)
+    assert all(row["external_identity_decision_id"] for row in entities
+               if row["scope"] == "third_party")
+    assert all(row["head_type_decision_ids"] and row["tail_type_decision_ids"] for row in edges)
 
 
 def test_v12_revocation_rebuilds_paths_but_preserves_split_key(tmp_path):
@@ -117,7 +144,8 @@ def test_v12_accepted_without_relevant_observation_is_held():
     (lambda d: d["source_rows"][0].update(run_id="another-run"), "mixed"),
     (lambda d: d["fact_occurrences"][0].update(value="13.0"), "fact key|decimal"),
     (lambda d: d["fact_observations"][0].update(source_row_id="src:wrong"), "bridge|source"),
-    (lambda d: d["external_identity_registry"][0].update(review_status="pending"), "external identity|registry"),
+    (lambda d: d["external_identity_registry"][0].update(review_status="pending"),
+     "external identity|registry|third party lacks reviewed external key"),
 ])
 def test_v12_provenance_and_generation_fail_closed(change, pattern):
     data = sample()
@@ -143,3 +171,31 @@ def test_v12_invalid_migration_has_no_output(tmp_path):
     with pytest.raises(ContractError, match="invalid ID migration"):
         write_export_v1_2(data, tmp_path / "bad", fixture_only=True)
     assert not (tmp_path / "bad").exists()
+
+
+def test_v12_adapter_rejects_numeric_tail_without_reviewed_indicator(monkeypatch):
+    data = sample()
+    fact = next(f for f in reversed(data["fact_occurrences"]) if f.get("numeric_evidence"))
+    mention = next(m for m in data["mentions"] if m["mention_id"] == fact["tail_mention_id"])
+    mention["final_type"] = "未知"
+    mention["type_reason_code"] = "reviewed_unknown"
+    append_review_decision(data, mention["mention_id"], "type",
+                           {"final_type": "未知", "type_reason_code": "reviewed_unknown"})
+    # Isolate P5's gate; the normative fixture validator has its own test suite.
+    monkeypatch.setattr(r5_adapter, "validate_v12_fixture", lambda _: None)
+    with pytest.raises(ContractError, match="numeric tail"):
+        validate_v1_2_source(data, fixture_only=True)
+
+
+def test_v12_adapter_rejects_unkeyed_third_party_even_in_one_corp(monkeypatch):
+    data = sample()
+    fact = next(f for f in reversed(data["fact_occurrences"]) if f.get("numeric_evidence"))
+    mention = next(m for m in data["mentions"] if m["mention_id"] == fact["tail_mention_id"])
+    identity = next(e["after"] for e in data["decision_events"]
+                    if e["target_kind"] == "mention" and e["target_id"] == mention["mention_id"]
+                    and e["stage"] == "identity")
+    append_review_decision(data, mention["mention_id"], "identity",
+                           {**identity, "external_identity_key": None})
+    monkeypatch.setattr(r5_adapter, "validate_v12_fixture", lambda _: None)
+    with pytest.raises(ContractError, match="third party lacks reviewed external key"):
+        validate_v1_2_source(data, fixture_only=True)
