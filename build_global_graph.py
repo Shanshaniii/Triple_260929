@@ -13,6 +13,83 @@ from graph_contract import company_slices, project_graph
 from identity_ledger import CONTRACT_VERSION
 
 
+def _read_v1_2_input(input_path: Path) -> dict:
+    """Accept a consolidated trace or I1's manifest plus JSONL tables."""
+    input_path = Path(input_path)
+    if input_path.is_file():
+        data = json.loads(input_path.read_text(encoding="utf-8"))
+        if not isinstance(data, dict):
+            raise ValueError("v1.2 input must be a JSON object")
+        return data
+    manifest = json.loads((input_path / "manifest.json").read_text(encoding="utf-8"))
+    from graph_contract_v1_2 import TABLES
+    for table in (*TABLES, "decision_events"):
+        manifest[table] = read_jsonl(input_path / f"{table}.jsonl")
+    kb_name = "fixture_predicate_kb" if manifest.get("fixture_only") else "predicate_kb"
+    manifest[kb_name] = read_jsonl(input_path / f"{kb_name}.jsonl")
+    return manifest
+
+
+def build_graph_v1_2(input_path: Path, output_dir: Path, *,
+                     fixture_only: bool = False, cutoff_seq: int | None = None) -> dict:
+    """Materialize an immutable P1-v1.2 graph with observation-aware slices."""
+    import hashlib
+    from graph_contract_v1_2 import project_graph_v1_2
+
+    data = _read_v1_2_input(input_path)
+    if bool(data.get("fixture_only")) != fixture_only:
+        raise ValueError("v1.2 fixture flag must match the input generation")
+    projection = project_graph_v1_2(data, cutoff_seq=cutoff_seq)
+    output_dir = Path(output_dir)
+    if fixture_only and not any("synthetic" in part.lower() or "fixture" in part.lower()
+                                for part in output_dir.parts):
+        raise ValueError("fixture graph requires isolated synthetic output path")
+    if output_dir.exists() and any(output_dir.iterdir()):
+        raise FileExistsError(f"v1.2 graph generation already exists: {output_dir}")
+    output_dir.mkdir(parents=True, exist_ok=True)
+    assets = {
+        "nodes.jsonl": projection["nodes"],
+        "graph_edges.jsonl": projection["edges"],
+        "identity_decisions.jsonl": projection["identity_decisions"],
+        "attribute_assertions.jsonl": projection["attribute_assertions"],
+        "fact_observation_backlinks.jsonl": projection["fact_observation_backlinks"],
+        "held_fact_occurrences.jsonl": projection["held_fact_occurrences"],
+    }
+    obs_by_source = {row["source_row_id"]: row for row in data["corp_observations"]}
+    backlinks_by_obs = defaultdict(list)
+    for row in projection["fact_observation_backlinks"]:
+        backlinks_by_obs[row["corp_observation_id"]].append(row)
+    assets["source_row_graph_backlinks.jsonl"] = [
+        {"source_row_id": row["source_row_id"],
+         "corp_observation_id": obs_by_source[row["source_row_id"]]["corp_observation_id"],
+         "article_id": row["article_id"],
+         "fact_observations": sorted(backlinks_by_obs[
+             obs_by_source[row["source_row_id"]]["corp_observation_id"]],
+             key=lambda x: x["fact_observation_id"]),
+         **projection["meta"]}
+        for row in sorted(data["source_rows"], key=lambda x: x["source_row_id"])]
+    for name, rows in assets.items():
+        write_jsonl(output_dir / name, rows)
+    slice_counts = {}
+    for corp, value in projection["company_slices"].items():
+        folder = output_dir / "corp_slices" / hashlib.sha256(corp.encode("utf-8")).hexdigest()[:16]
+        folder.mkdir(parents=True, exist_ok=True)
+        write_jsonl(folder / "nodes.jsonl", value["nodes"])
+        write_jsonl(folder / "edges.jsonl", value["edges"])
+        (folder / "slice_manifest.json").write_text(json.dumps({
+            **projection["meta"], "corp_id": corp,
+            "denominator_node_ids": value["denominator_node_ids"], **value["counts"]},
+            ensure_ascii=False, indent=2), encoding="utf-8")
+        slice_counts[corp] = value["counts"]
+    report = {**projection["meta"], **projection["reconciliation"],
+              "corp_slices": slice_counts,
+              "asset_sha256": {name: hashlib.sha256((output_dir / name).read_bytes()).hexdigest()
+                               for name in assets}}
+    (output_dir / "graph_summary.json").write_text(
+        json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
+    return report
+
+
 def build_graph_v2(input_dir: Path, output_dir: Path, *, run_id: str,
                    fixture_only: bool = False) -> dict:
     """P1-v1.1 graph path; all gates run before writing any output."""
@@ -189,8 +266,14 @@ def main() -> int:
     p.add_argument("--output-dir", required=True, type=Path)
     p.add_argument("--run-id", help="P1-v1.1 派生代次；提供时启用严格合同图")
     p.add_argument("--fixture-only", action="store_true", help="只在脱敏 fixture 中接受 fixture_approved")
+    p.add_argument("--p1-v1-2", action="store_true", help="按正式 P1-v1.2 接口构图")
+    p.add_argument("--decision-cutoff-seq", type=int, help="v1.2 事件账截止序号")
     args = p.parse_args()
-    if args.run_id:
+    if args.p1_v1_2:
+        result = build_graph_v1_2(args.input_dir, args.output_dir,
+                                  fixture_only=args.fixture_only,
+                                  cutoff_seq=args.decision_cutoff_seq)
+    elif args.run_id:
         result = build_graph_v2(args.input_dir, args.output_dir, run_id=args.run_id,
                                 fixture_only=args.fixture_only)
     else:
