@@ -17,9 +17,62 @@ from collections import defaultdict
 from pathlib import Path
 from typing import Any
 
+from identity_ledger import candidate_id, seed_news_entity, provisional_company_entity
+
 ABBREVIATIONS = {"ai": "人工智能", "iot": "物联网", "mes": "制造执行系统"}
 THIRD_PARTY_MARKERS = ("有限公司", "股份", "集团", "政府", "协会", "大学", "学院")
 FUNCTION_WORDS = set("的是为了和与及在对从")
+
+
+def generate_identity_candidates(mentions: list[dict], *, stage: str,
+                                 corp_id: str | None = None) -> list[dict]:
+    """Source-anchored recall for one article or one observation scope.
+
+    Identical names are only a recall signal.  No candidate has a canonical ID,
+    external key, or merge decision.  Cross-company third parties need separate
+    reviewed external identity events.
+    """
+    if stage not in {"news_identity", "company_identity"}:
+        raise ValueError("未知身份候选阶段")
+    if stage == "company_identity" and not corp_id:
+        raise ValueError("公司级候选需要观察作用域")
+    seen_mentions = set()
+    groups: dict[tuple[str, str, str], list[dict]] = defaultdict(list)
+    for row in mentions:
+        mid = row.get("mention_id")
+        if not mid or mid in seen_mentions:
+            raise ValueError("候选输入 mention_id 缺失或重复")
+        seen_mentions.add(mid)
+        if row.get("source_anchor_status") != "exact":
+            continue
+        article = row.get("article_id")
+        scope = article if stage == "news_identity" else row.get("corp_id")
+        if stage == "company_identity" and scope != corp_id:
+            continue
+        typ = row.get("final_type") or row.get("parsed_type") or row.get("type")
+        name = lexical_normalize(row.get("surface") or row.get("raw_name") or "", typ or "")
+        if not article or not scope or not name or not typ:
+            continue
+        groups[(str(scope), str(typ), name)].append(row)
+    output = []
+    for (scope, typ, name), group in sorted(groups.items()):
+        for i, left in enumerate(group):
+            for right in group[i + 1:]:
+                lid = seed_news_entity(left) if stage == "news_identity" else \
+                    provisional_company_entity(seed_news_entity(left), corp_id)
+                rid = seed_news_entity(right) if stage == "news_identity" else \
+                    provisional_company_entity(seed_news_entity(right), corp_id)
+                if lid == rid:
+                    continue
+                output.append({"candidate_id": candidate_id(stage, lid, rid),
+                               "stage": stage, "scope_key": scope, "entity_type": typ,
+                               "normalized_name": name, "left_id": lid, "right_id": rid,
+                               "left_mention_id": left["mention_id"],
+                               "right_mention_id": right["mention_id"],
+                               "evidence_ids": sorted(set((left.get("evidence_ids") or []) +
+                                                          (right.get("evidence_ids") or []))),
+                               "decision": "pending", "merge_applied": False})
+    return output
 
 
 def lexical_normalize(name: str, entity_type: str = "") -> str:

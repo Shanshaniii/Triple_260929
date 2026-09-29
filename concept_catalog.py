@@ -6,6 +6,86 @@ import json
 import unicodedata
 from pathlib import Path
 
+P1_PROPERTY_FIELDS = ("concept_id", "concept_label", "specific_forms",
+                      "specific_label", "broad_label", "general_tech_domain",
+                      "induced_tech_domain")
+
+
+class ReviewedPropertyCatalog:
+    """Load external human decisions as properties; empty input is safe.
+
+    This loader does not infer concepts from substrings, co-occurrence, or
+    frequency.  It never writes a KB.  ``specific_forms`` requires mention
+    evidence, and the two technology-domain tables retain separate versions.
+    """
+
+    def __init__(self, assignments: list[dict] | None = None):
+        self.by_mention: dict[str, list[dict]] = {}
+        for row in assignments or []:
+            mid = row.get("mention_id")
+            if not mid or not row.get("article_id"):
+                raise ValueError("属性断言缺 mention/文章源锚")
+            if row.get("review_status") != "approved" or not row.get("decision_id") or not row.get("evidence_ids"):
+                raise ValueError("属性断言必须有人工批准与证据")
+            if row.get("property_name"):
+                items = [row]
+            else:
+                versions = {"concept_id": "concept_version", "concept_label": "concept_version",
+                            "specific_forms": "specific_forms_version",
+                            "specific_label": "conversion_version", "broad_label": "conversion_version",
+                            "general_tech_domain": "general_domain_version",
+                            "induced_tech_domain": "induced_domain_version"}
+                items = [{**row, "property_name": field, "value": row[field],
+                          "version": row.get(versions[field])}
+                         for field in P1_PROPERTY_FIELDS if row.get(field) is not None]
+            if not items:
+                raise ValueError("属性断言没有值")
+            for item in items:
+                field = item.get("property_name")
+                if field not in P1_PROPERTY_FIELDS or item.get("value") is None or not item.get("version"):
+                    raise ValueError("属性断言缺字段、值或版本")
+                if field == "specific_forms" and (not isinstance(item["value"], list)
+                                                  or not all(isinstance(x, str) and x for x in item["value"])):
+                    raise ValueError("SpecificForms 必须为具体形态列表")
+                self.by_mention.setdefault(mid, []).append({
+                    "mention_id": mid, "article_id": row["article_id"],
+                    "property_name": field, "value": item["value"],
+                    "evidence_ids": list(row["evidence_ids"]),
+                    "decision_id": row["decision_id"], "review_status": "approved",
+                    "version": item["version"]})
+
+    @classmethod
+    def from_path(cls, path: Path | None) -> "ReviewedPropertyCatalog":
+        if path is None or not path.exists():
+            return cls([])
+        data = json.loads(path.read_text(encoding="utf-8"))
+        if not isinstance(data, list):
+            raise ValueError("属性分配文件必须为 JSON 数组")
+        return cls(data)
+
+    def lookup(self, mention_id: str) -> dict:
+        assertions = self.by_mention.get(mention_id, [])
+        if not assertions:
+            return {**{key: None for key in P1_PROPERTY_FIELDS},
+                    "property_review_status": None, "property_decision_id": None,
+                    "property_version": None, "property_assertions": []}
+        values = {key: None for key in P1_PROPERTY_FIELDS}
+        for field in P1_PROPERTY_FIELDS:
+            items = [item for item in assertions if item["property_name"] == field]
+            if field == "specific_forms" and items:
+                values[field] = sorted({value for item in items for value in item["value"]})
+            elif items:
+                variants = {json.dumps(item["value"], ensure_ascii=False, sort_keys=True)
+                            for item in items}
+                if len(variants) > 1:
+                    raise ValueError(f"同 mention 属性冲突: {field}")
+                values[field] = items[0]["value"]
+        return {**values,
+                "property_review_status": "approved",
+                "property_decision_id": None,
+                "property_version": None,
+                "property_assertions": list(assertions)}
+
 
 def normalize_name(value: str) -> str:
     return " ".join(unicodedata.normalize("NFKC", value or "").strip().casefold().split())

@@ -31,3 +31,19 @@ def canonical_company_name(name: str, entity_type: str, company: str,
     if entity_type == "企业主体" and name in aliases:
         return company
     return name
+
+
+def reviewed_target_alias(name: str, corp_id: str, alias_decisions: list[dict]) -> str | None:
+    """Return a target label only for an exact, reviewed company alias.
+
+    This is a candidate hint for identity review.  It never assigns a
+    canonical ID or collapses subsidiaries, internal units, or shareholders.
+    """
+    matches = [row for row in alias_decisions
+               if row.get("corp_id") == corp_id and row.get("alias") == name
+               and row.get("review_status") == "approved"
+               and row.get("decision_id") and row.get("evidence_ids")]
+    labels = {row.get("target_name") for row in matches if row.get("target_name")}
+    if len(labels) > 1:
+        raise ValueError("同一已审企业别名指向多个主体")
+    return next(iter(labels), None)
