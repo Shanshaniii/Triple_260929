@@ -87,10 +87,17 @@ def build_export(data: dict, *, fixture_only: bool = False) -> tuple[list[dict],
     if bool(data.get("fixture_only")) != fixture_only:
         raise ContractError("fixture_only input/mode mismatch")
     if not fixture_only:
+        if data.get("fixture_namespace") or data.get("synthetic_input_sha256"):
+            raise ContractError("synthetic fixture marker in production input")
         for section in ("source_rows", "graph_nodes", "graph_edges", "facts"):
             for row in data[section]:
-                if row.get("is_synthetic") is True or str(row.get("source", "")).strip().lower() in {"synthetic", "mock", "fake"}:
+                if (row.get("is_synthetic") is True or row.get("fixture_only") is True
+                        or row.get("fixture_namespace") or row.get("synthetic_input_sha256")
+                        or str(row.get("source", "")).strip().lower() in {"synthetic", "mock", "fake"}):
                     raise ContractError(f"synthetic production input in {section}")
+        if any(str(p.get("version", "")).lower().startswith(("fixture", "test", "synthetic"))
+               for p in data["predicate_kb"]):
+            raise ContractError("fixture predicate KB in production input")
     source_rows = data["source_rows"]
     _unique(source_rows, "source_row_id")
     nodes = _unique(data["graph_nodes"], "canonical_id")
@@ -277,6 +284,8 @@ def build_export(data: dict, *, fixture_only: bool = False) -> tuple[list[dict],
         canonical_key = ge["canonical_fact_key"] if "canonical_fact_key" in ge else canonical_key
         if not isinstance(key, str) or not key or not isinstance(canonical_key, str) or not canonical_key:
             raise ContractError(f"invalid graph grouping key: {fact_id}")
+        if key != _split_key(*triple):
+            raise ContractError(f"split_group_key differs from P1-v1 canonical triple: {fact_id}")
         if triple_to_split.setdefault(triple, key) != key or split_to_triple.setdefault(key, triple) != triple:
             raise ContractError(f"split_group_key inconsistent with canonical triple: {fact_id}")
         if (payload_to_canonical.setdefault(canonical_payload, canonical_key) != canonical_key or
@@ -294,10 +303,11 @@ def build_export(data: dict, *, fixture_only: bool = False) -> tuple[list[dict],
                             "source_text": source_text, "news_id": fact["article_id"], "company": corp,
                             "canonical_fact_key": canonical_key, "canonical_fact_keys": [],
                             "split_group_key": key,
-                            "fact_ids": [], "article_ids": [], "evidence_ids": [], "corp_observation_ids": [],
+                            "fact_ids": [], "graph_edge_ids": [], "article_ids": [], "evidence_ids": [], "corp_observation_ids": [],
                             "provenance_rows": []}
         row = grouped[key]
         row["fact_ids"].append(fact_id)
+        row["graph_edge_ids"].append(ge.get("graph_edge_id") or fact_id)
         row["article_ids"].append(fact["article_id"])
         row["evidence_ids"].extend(evidence_ids)
         row["corp_observation_ids"].append(obs)
@@ -316,7 +326,7 @@ def build_export(data: dict, *, fixture_only: bool = False) -> tuple[list[dict],
             "decision_ids": sorted(set(fact["decision_ids"])),
         })
     for row in grouped.values():
-        for field in ("fact_ids", "article_ids", "evidence_ids", "corp_observation_ids"):
+        for field in ("fact_ids", "graph_edge_ids", "article_ids", "evidence_ids", "corp_observation_ids"):
             row[field] = sorted(set(row[field]))
         row["canonical_fact_keys"] = sorted(set(row["canonical_fact_keys"]))
         row["canonical_fact_key"] = row["canonical_fact_keys"][0] if len(row["canonical_fact_keys"]) == 1 else None
@@ -353,33 +363,61 @@ def write_export(data: dict, output_dir: Path, *, run_id: str, fixture_only: boo
     if not nodes or not edges:
         raise ContractError("R5 loader requires nonempty entity and edge arrays")
     input_hashes = sorted({r["input_sha256"] for r in data["source_rows"]})
-    if input_hashes != [INPUT_SHA256]:
+    if not fixture_only and input_hashes != [INPUT_SHA256]:
         raise ContractError("source rows do not match the frozen ten-company input_sha256")
+    export_input_sha = (hashlib.sha256(json.dumps(data, ensure_ascii=False, sort_keys=True,
+                                               separators=(",", ":")).encode("utf-8")).hexdigest()
+                        if fixture_only else input_hashes[0])
+    export_commit = code_commit or "fixture-only"
+    kb_versions = sorted({p["version"] for p in data["fixture_predicate_kb" if fixture_only else "predicate_kb"]
+                          if p["predicate_id"] in relation_map})
+    fixture_namespace = "synthetic:p1-v1" if fixture_only else None
+    generation = {"run_id": run_id, "contract_version": CONTRACT_VERSION,
+                  "input_sha256": export_input_sha, "code_commit": export_commit,
+                  "kb_versions": kb_versions, "fixture_only": fixture_only,
+                  "fixture_namespace": fixture_namespace}
+    for row in nodes + edges:
+        row.update(generation)
+    for edge in edges:
+        payload = json.dumps([run_id, edge["split_group_key"]], ensure_ascii=False, separators=(",", ":"))
+        edge["export_key"] = "r5row:" + hashlib.sha256(payload.encode("utf-8")).hexdigest()
     if output_dir.exists() and any(output_dir.iterdir()):
         raise ContractError("output generation directory is not empty")
     output_dir.mkdir(parents=True, exist_ok=True)
     artifacts = {"entities_v3.json": nodes, "edges_v3.json": edges, "_bucket_map.json": relation_map}
     for name, content in artifacts.items():
         (output_dir / name).write_text(json.dumps(content, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    edge_artifact_sha = _sha256(output_dir / "edges_v3.json")
     for name, values in (("entity2id.txt", sorted(n["canonical_id"] for n in nodes)),
                          ("relation2id.txt", sorted(relation_map))):
         (output_dir / name).write_text(str(len(values)) + "\n" + "".join(f"{value}\t{i}\n" for i, value in enumerate(values)), encoding="utf-8")
     (output_dir / "triples_no_selfloop.txt").write_text(
         "".join(f"{e['subject_canonical_id']}\t{e['predicate']}\t{e['object_canonical_id']}\n" for e in edges), encoding="utf-8")
     (output_dir / "r5_row_provenance.jsonl").write_text(
-        "".join(json.dumps({"row_index": index,
+        "".join(json.dumps({"row_index": index, "export_row_index": index,
+                            "export_key": edge["export_key"],
                             "triple": [edge["subject_canonical_id"], edge["predicate"], edge["object_canonical_id"]],
+                            "head_canonical_id": edge["subject_canonical_id"],
+                            "predicate_id": edge["predicate"],
+                            "tail_canonical_id": edge["object_canonical_id"],
                             "split_group_key": edge["split_group_key"],
                             "canonical_fact_key": edge["canonical_fact_key"],
                             "canonical_fact_keys": edge["canonical_fact_keys"],
+                            "graph_edge_ids": edge["graph_edge_ids"],
                             "graph_edge_fact_ids": edge["fact_ids"],
-                            "provenance_rows": edge["provenance_rows"]},
+                            "fact_occurrence_ids": edge["fact_ids"],
+                            "article_ids": edge["article_ids"],
+                            "evidence_ids": edge["evidence_ids"],
+                            "decision_ids": sorted({d for row in edge["provenance_rows"] for d in row["decision_ids"]}),
+                            "observation_ids": edge["corp_observation_ids"],
+                            "provenance_rows": edge["provenance_rows"],
+                            **generation, "artifact_sha256": edge_artifact_sha},
                            ensure_ascii=False, separators=(",", ":")) + "\n"
                 for index, edge in enumerate(edges)), encoding="utf-8")
     hashes = {name: _sha256(output_dir / name) for name in OUTPUTS if name != "manifest.json"}
-    manifest = {"run_id": run_id, "parent_run_id": None, "input_sha256": input_hashes[0],
-                "code_commit": code_commit, "contract_version": CONTRACT_VERSION,
-                "kb_versions": sorted({p["version"] for p in data["fixture_predicate_kb" if fixture_only else "predicate_kb"] if p["predicate_id"] in relation_map}),
+    manifest = {"run_id": run_id, "parent_run_id": None, "input_sha256": export_input_sha,
+                "code_commit": export_commit, "contract_version": CONTRACT_VERSION,
+                "kb_versions": kb_versions, "fixture_namespace": fixture_namespace,
                 "model_id": None, "model_digest": None, "prompt_sha256": None, "config_sha256": None,
                 "tokenizer_id": None, "output_root": str(output_dir.resolve()),
                 "created_at": datetime.now(timezone.utc).isoformat(),
@@ -397,7 +435,7 @@ def write_export(data: dict, output_dir: Path, *, run_id: str, fixture_only: boo
                 "missing_reason": {"model_id": "adapter_does_not_call_model", "tokenizer_id": "adapter_does_not_tokenize",
                                    "article_counts": "not_supplied_to_adapter", "call_counts": "not_supplied_to_adapter",
                                    "raw_counts": "not_supplied_to_adapter",
-                                   **({"code_commit": "fixture_only"} if code_commit is None else {})},
+                                    **({"code_commit": "fixture_only_marker"} if code_commit is None else {})},
                 "fixture_only": fixture_only}
     (output_dir / "manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     return manifest

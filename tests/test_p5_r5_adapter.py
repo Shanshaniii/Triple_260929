@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pytest
 
-from r5_adapter import ContractError, build_export, write_export
+from r5_adapter import INPUT_SHA256, ContractError, build_export, write_export
 
 ROOT = Path(__file__).resolve().parents[1]
 FIXTURE = ROOT / "contracts" / "fixtures" / "trace_minimal.json"
@@ -24,6 +24,7 @@ def production_form():
     data["source_rows"][0]["source"] = "redacted-test"
     data["predicate_kb"] = data.pop("fixture_predicate_kb")
     data["predicate_kb"][0]["review_status"] = "approved"
+    data["predicate_kb"][0]["version"] = "approved-v1"
     data["graph_nodes"][0].update(canonical_name="甲公司", type="企业主体")
     data["graph_nodes"][1].update(canonical_name="乙公司", type="企业主体")
     for decision in data["identity_decisions"]:
@@ -54,6 +55,18 @@ def test_fixture_conservation_and_real_r5_loader(tmp_path):
     assert edge["provenance_rows"][0]["fact_id"] == data["facts"][0]["fact_id"]
     row_sidecar = json.loads((tmp_path / "r5_row_provenance.jsonl").read_text(encoding="utf-8"))
     assert row_sidecar["row_index"] == 0 and row_sidecar["split_group_key"] == edge["split_group_key"]
+    assert row_sidecar["export_row_index"] == 0 and row_sidecar["export_key"] == edge["export_key"]
+    assert row_sidecar["graph_edge_ids"] == edge["fact_ids"]
+    assert row_sidecar["fact_occurrence_ids"] == edge["fact_ids"]
+    assert row_sidecar["article_ids"] == edge["article_ids"]
+    assert row_sidecar["evidence_ids"] == edge["evidence_ids"]
+    assert row_sidecar["observation_ids"] == edge["corp_observation_ids"]
+    assert row_sidecar["run_id"] == manifest["run_id"]
+    assert row_sidecar["artifact_sha256"] == hashlib.sha256(
+        (tmp_path / "edges_v3.json").read_bytes()).hexdigest()
+    assert manifest["input_sha256"] != INPUT_SHA256
+    assert manifest["fixture_namespace"] == "synthetic:p1-v1"
+    assert edge["fixture_only"] is True and edge["fixture_namespace"] == "synthetic:p1-v1"
     assert edge["predicate"] == data["facts"][0]["final_predicate_id"]
     assert "OTHER" not in (tmp_path / "triples_no_selfloop.txt").read_text(encoding="utf-8")
     with pytest.raises(ContractError, match="not empty"):
@@ -168,6 +181,10 @@ def test_upstream_group_key_collision_or_drift_fails():
     with pytest.raises(ContractError, match="invalid graph grouping key"):
         build_export(data)
     data = production_form()
+    data["graph_edges"][0]["split_group_key"] = "arbitrary-but-unique"
+    with pytest.raises(ContractError, match="differs from P1-v1 canonical triple"):
+        build_export(data)
+    data = production_form()
     duplicate = copy.deepcopy(data["facts"][0])
     duplicate.update(fact_id="fact:drift", decision_ids=["dec:drift"])
     data["facts"].append(duplicate)
@@ -217,6 +234,14 @@ def test_synthetic_and_pending_production_edges_fail_closed():
     data = production_form()
     data["source_rows"][0]["source"] = "synthetic"
     with pytest.raises(ContractError, match="synthetic production"):
+        build_export(data)
+    data = production_form()
+    data["fixture_namespace"] = "synthetic:p1-v1.2"
+    with pytest.raises(ContractError, match="synthetic fixture marker"):
+        build_export(data)
+    data = production_form()
+    data["predicate_kb"][0]["version"] = "fixture-v1"
+    with pytest.raises(ContractError, match="fixture predicate KB"):
         build_export(data)
     data = production_form()
     data["graph_edges"][0]["predicate_pending"] = True
