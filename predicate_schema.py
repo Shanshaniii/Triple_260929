@@ -56,9 +56,34 @@ CONTEXT_DEPENDENT = frozenset({
     "分享", "强调", "亮相", "举办", "主办", "组织", "签署",
 })
 
+# B01 cases are review leads, never semantic approvals. The literal expression
+# alone cannot choose among these readings; XD-000 has no observed r2 example.
+SIX_AMBIGUOUS = frozenset({"包含", "获得", "实施", "实现", "构建", "布局"})
+AMBIGUOUS_REVIEW_LEADS = {
+    "包含": {"candidates": ("whole_part", "classification"),
+           "counterexamples": ("CD-003", "CD-004")},
+    "获得": {"candidates": ("award_or_funding", "other_acquisition"),
+           "counterexamples": ("OD-004",)},
+    "实施": {"candidates": ("project_execution", "technical_application"),
+           "counterexamples": ("MD-002", "MD-003")},
+    "实现": {"candidates": ("achieved_result", "aspirational_claim"),
+           "counterexamples": (), "evidence_gaps": ("XD-000",)},
+    "构建": {"candidates": ("built_system", "established_process"),
+           "counterexamples": ("GD-002", "GD-003")},
+    "布局": {"candidates": ("strategic_investment", "participation_or_plan"),
+           "counterexamples": ("LD-001",), "evidence_gaps": ("LD-003",)},
+}
+
+
+def is_ambiguous_expression(raw: str) -> bool:
+    key = (raw or "").strip()
+    return key in SIX_AMBIGUOUS or SAFE_ALIASES.get(key) in SIX_AMBIGUOUS
+
 
 def fine_from_raw(raw: str) -> tuple[str | None, str]:
     key = (raw or "").strip()
+    if is_ambiguous_expression(key):
+        return None, "context_required"
     if key in PREDICATES:
         return key, "exact"
     if key in SAFE_ALIASES and key not in CONTEXT_DEPENDENT:
