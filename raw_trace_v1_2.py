@@ -137,7 +137,8 @@ class RawLedger:
 
     def parse(self, *, raw_response_id: str, parser_id: str, parser_version: str,
               parser_config: dict, attempt_ordinal: int, parsed: dict | None,
-              error_code: str | None = None) -> tuple[dict, list[dict]]:
+              error_code: str | None = None,
+              materialize: bool = True) -> tuple[dict, list[dict]]:
         responses = {row["raw_response_id"]: row for row in self._rows("model_response_raw")}
         calls = {row["call_id"]: row for row in self._rows("model_calls")}
         if raw_response_id not in responses or not parser_id or not parser_version:
@@ -146,6 +147,8 @@ class RawLedger:
             raise ValueError("invalid parse ordinal")
         if (parsed is None) == (error_code is None):
             raise ValueError("parse needs exactly one of parsed payload or error code")
+        if parsed is None and materialize:
+            materialize = False
         if parsed is not None and not isinstance(parsed, dict):
             raise ValueError("parsed payload must be an object")
         if parsed is not None:
@@ -165,11 +168,12 @@ class RawLedger:
                "parser_config_sha256": sha256_bytes(canonical_bytes(parser_config)),
                "attempt_ordinal": attempt_ordinal,
                "status": "parsed" if parsed is not None else "error",
+               "materialized": materialize,
                "error_code": error_code, "parsed_ref": ref,
                "parsed_sha256": sha256_bytes(payload) if payload is not None else None}
         self._append("parse_attempts", "parse_attempt_id", row)
         triples: list[dict] = []
-        if parsed is not None:
+        if parsed is not None and materialize:
             for field in ("triples", "edges"):
                 if field in parsed:
                     if not isinstance(parsed[field], list):
@@ -238,12 +242,13 @@ class RawLedger:
                 parsed = json.loads(data)
                 if canonical_bytes(parsed) != data:
                     raise ValueError("parsed payload not canonical")
-                for field in ("triples", "edges"):
-                    for ordinal, item in enumerate(parsed.get(field, [])):
-                        path = f"$.{field}[{ordinal}]"
-                        raw_id = stable_id("raw_triple", parse["parse_attempt_id"],
-                                           path, ordinal)
-                        expected[raw_id] = (item, path, ordinal, parse["raw_response_id"])
+                if parse["materialized"]:
+                    for field in ("triples", "edges"):
+                        for ordinal, item in enumerate(parsed.get(field, [])):
+                            path = f"$.{field}[{ordinal}]"
+                            raw_id = stable_id("raw_triple", parse["parse_attempt_id"],
+                                               path, ordinal)
+                            expected[raw_id] = (item, path, ordinal, parse["raw_response_id"])
         observed = set()
         for triple in tables["raw_extractions"]:
             if triple["parse_attempt_id"] not in parses or triple["raw_response_id"] != parses[

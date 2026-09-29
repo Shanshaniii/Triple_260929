@@ -12,7 +12,8 @@ import unittest
 from pathlib import Path
 
 from raw_trace_v1_2 import RawLedger, read_jsonl
-from v1_2_integration import check_fixture_p3, inverse_provenance, validate_prepared
+from v1_2_integration import (audit_trace_layers, check_fixture_p3,
+                              inverse_provenance, validate_prepared)
 
 ROOT = Path(__file__).resolve().parents[1]
 PROJECT = ROOT.parent
@@ -49,6 +50,12 @@ class RawTraceTests(unittest.TestCase):
             raw_response_id=response["raw_response_id"], parser_id="json",
             parser_version="1", parser_config={}, attempt_ordinal=1,
             parsed={"triples": []})[0])
+        _, unselected = self.ledger.parse(
+            raw_response_id=response["raw_response_id"], parser_id="json",
+            parser_version="historical", parser_config={}, attempt_ordinal=1,
+            parsed={"triples": [{"head": "旧", "tail": "稿", "predicate": "候选"}]},
+            materialize=False)
+        self.assertEqual([], unselected)
         _, two = self.ledger.parse(raw_response_id=response["raw_response_id"],
                                    parser_id="json", parser_version="2",
                                    parser_config={}, attempt_ordinal=1,
@@ -101,11 +108,16 @@ class AssemblyTests(unittest.TestCase):
         data = json.loads(FIXTURE.read_text(encoding="utf-8"))
         result = inverse_provenance(data)
         self.assertEqual(len(data["r5_export"]), len(result["r5_row_to_sources"]))
+        self.assertEqual(5, audit_trace_layers(data)["raw_extractions"])
         self.assertEqual(2, check_fixture_p3(data)["accepted"])
         wrong = copy.deepcopy(data)
         wrong["r5_row_ledger"][0]["provenance_paths"][0]["source_row_id"] = "src:wrong"
         with self.assertRaises((KeyError, ValueError)):
             inverse_provenance(wrong)
+        wrong_raw = copy.deepcopy(data)
+        wrong_raw["raw_extractions"][0]["raw_predicate"] = "tampered"
+        with self.assertRaisesRegex(ValueError, "raw extraction differs"):
+            audit_trace_layers(wrong_raw)
 
     def test_existing_p2_prepare_is_read_only_valid(self):
         prepared = PROJECT / "work" / "p2_input_20260929" / "prepare_v1_2"

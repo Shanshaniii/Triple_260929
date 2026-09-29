@@ -4,9 +4,10 @@ from __future__ import annotations
 
 import json
 import importlib.util
+import base64
 from pathlib import Path
 
-from contracts.v1_2_identity import (CONTRACT, decision_id, request_fingerprint,
+from contracts.v1_2_identity import (CONTRACT, canonical_bytes, decision_id, request_fingerprint,
                                       sha256_bytes, source_event_key, stable_id)
 from contracts.validate_v1_2_fixture import load_and_validate
 from raw_trace_v1_2 import read_jsonl, validate_generation
@@ -92,6 +93,93 @@ def inverse_provenance(data: dict) -> dict:
             "r5_row_to_sources": rows_to_sources}
 
 
+def audit_trace_layers(data: dict) -> dict:
+    """Independently conserve call→raw→parse→0..n extraction→fact→bridge."""
+    calls = _index(data["model_calls"], "call_id")
+    responses = _index(data["model_response_raw"], "raw_response_id")
+    parses = _index(data["parse_attempts"], "parse_attempt_id")
+    raw = _index(data["raw_extractions"], "raw_triple_id")
+    facts = _index(data["fact_occurrences"], "fact_occurrence_id")
+    mentions = _index(data["mentions"], "mention_id")
+    articles = _index(data["articles"], "article_id")
+    observations = _index(data["corp_observations"], "corp_observation_id")
+    sources = _index(data["source_rows"], "source_row_id")
+    bridges = _index(data["fact_observations"], "fact_observation_id")
+    for call in calls.values():
+        if call["call_id"] != stable_id("model_call", call["run_id"], call["article_id"],
+                                        call["window_sentence_ids"], call["request_sha256"],
+                                        call["attempt"]) or call["article_id"] not in articles:
+            raise ValueError("model call ID/article invalid")
+    for response in responses.values():
+        call = calls[response["call_id"]]
+        original = base64.b64decode(response["raw_bytes_b64"], validate=True)
+        if (response["raw_response_id"] != stable_id(
+                "raw_response", call["call_id"], call["attempt"], response["response_sha256"]) or
+                response["attempt"] != call["attempt"] or
+                len(original) != response["byte_length"] or
+                sha256_bytes(original) != response["response_sha256"]):
+            raise ValueError("immutable raw response lineage invalid")
+    expected_raw: dict[str, tuple[dict, dict]] = {}
+    for parse in parses.values():
+        response = responses[parse["raw_response_id"]]
+        if parse["parse_attempt_id"] != stable_id(
+                "parse_attempt", response["raw_response_id"], parse["parser_id"],
+                parse["parser_version"], parse["attempt_ordinal"]):
+            raise ValueError("parse attempt ID invalid")
+        if parse["status"] == "parsed":
+            payload = parse["parsed_payload"]
+            if sha256_bytes(canonical_bytes(payload)) != parse["parsed_sha256"]:
+                raise ValueError("parsed payload SHA invalid")
+            for field in ("triples", "edges"):
+                for ordinal, item in enumerate(payload.get(field, [])):
+                    path = f"$.{field}[{ordinal}]"
+                    key = stable_id("raw_triple", parse["parse_attempt_id"], path, ordinal)
+                    expected_raw[key] = (parse, item)
+    selected_parses = {row["parse_attempt_id"] for row in raw.values()}
+    materialized = {key for key, (parse, _) in expected_raw.items()
+                    if parse["parse_attempt_id"] in selected_parses}
+    if set(raw) != materialized:
+        raise ValueError("selected parse-to-raw extraction conservation invalid")
+    for raw_id, extraction in raw.items():
+        parse, item = expected_raw[raw_id]
+        response = responses[parse["raw_response_id"]]
+        call = calls[response["call_id"]]
+        if (extraction["parse_attempt_id"] != parse["parse_attempt_id"] or
+                extraction["raw_response_id"] != response["raw_response_id"] or
+                extraction["article_id"] != call["article_id"] or
+                extraction["raw_head"] != item.get("head") or
+                extraction["raw_predicate"] != item.get("predicate") or
+                extraction["raw_tail"] != item.get("tail") or
+                extraction["raw_head_type"] != item.get("head_type") or
+                extraction["raw_tail_type"] != item.get("tail_type")):
+            raise ValueError("raw extraction differs from parsed model fields")
+    for fact in facts.values():
+        extraction = raw[fact["raw_triple_id"]]
+        head = mentions[fact["head_mention_id"]]
+        tail = mentions[fact["tail_mention_id"]]
+        if (fact["fact_occurrence_id"] != stable_id(
+                "fact_occurrence", fact["article_id"], extraction["raw_triple_id"],
+                head["mention_id"], tail["mention_id"]) or
+                fact["article_id"] != extraction["article_id"] or
+                head["article_id"] != fact["article_id"] or
+                tail["article_id"] != fact["article_id"]):
+            raise ValueError("fact occurrence source chain invalid")
+    for bridge in bridges.values():
+        fact = facts[bridge["fact_occurrence_id"]]
+        obs = observations[bridge["corp_observation_id"]]
+        if (bridge["fact_observation_id"] != stable_id(
+                "fact_observation", fact["fact_occurrence_id"], obs["corp_observation_id"]) or
+                bridge["source_row_id"] != obs["source_row_id"] or
+                obs["source_row_id"] not in sources or
+                obs["article_id"] != fact["article_id"]):
+            raise ValueError("fact-observation bridge source chain invalid")
+    return {"model_calls": len(calls), "raw_responses": len(responses),
+            "parse_attempts": len(parses), "raw_extractions": len(raw),
+            "materialized_parse_attempts": len(selected_parses),
+            "unmaterialized_parse_attempts": len(parses) - len(selected_parses),
+            "fact_occurrences": len(facts), "fact_observations": len(bridges)}
+
+
 def validate_prepared(directory: Path) -> dict:
     """Validate the P2 no-model source generation without approving semantics."""
     directory = Path(directory)
@@ -99,6 +187,8 @@ def validate_prepared(directory: Path) -> dict:
     validate_generation({**manifest, "fixture_namespace": manifest.get("fixture_namespace")})
     if manifest.get("contract_version") != CONTRACT or manifest.get("code_dirty"):
         raise ValueError("prepare generation is dirty or legacy")
+    if manifest.get("call_counts", {}).get("total") != 0 or manifest.get("raw_counts", {}).get("total") != 0:
+        raise ValueError("prepare-only generation contains model artifacts")
     for name, digest in manifest["artifact_sha256"].items():
         if sha256_bytes((directory / name).read_bytes()) != digest:
             raise ValueError(f"prepared artifact SHA changed: {name}")
@@ -253,6 +343,7 @@ def run_fixture(trace_path: Path, output_root: Path,
     counts = load_and_validate(trace_path)
     data = json.loads(Path(trace_path).read_text(encoding="utf-8"))
     inverse = inverse_provenance(data)
+    layered = audit_trace_layers(data)
     p3_result = check_fixture_p3(data)
     try:
         from build_global_graph import build_graph_v1_2
@@ -270,7 +361,8 @@ def run_fixture(trace_path: Path, output_root: Path,
     if ((r5_dir / "r5_export.json").read_bytes() != expected or
             (adapter_dir / "r5_v1_2.json").read_bytes() != expected):
         raise ValueError("P1/P4/P5 R5 physical JSON differs")
-    report = {"fixture_counts": counts, "p3_fact_gate": p3_result,
+    report = {"fixture_counts": counts, "layered_lineage": layered,
+              "p3_fact_gate": p3_result,
               "inverse": inverse,
               "graph_edges": graph["global_edges"], "p4_r5_rows": p4["r5_rows"],
               "p5_r5_rows": p5["counts"]["r5_rows"],
