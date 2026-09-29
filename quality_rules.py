@@ -17,6 +17,64 @@ TRACKING_KEYS = {"utm_source", "utm_medium", "utm_campaign", "utm_term", "utm_co
 PLANNED_PREFIX = re.compile(r"(?:计划|拟|将|预计|有望|旨在).{0,3}$")
 NEGATED_PREFIX = re.compile(r"(?:尚未|未能|未曾|并未|不再|取消|停止).{0,3}$")
 
+# These are review triggers within one explicitly anchored relation event. A
+# ±80 character scan, a news title, or another clause is not an event label.
+EVENT_CUES = (
+    ("negated", re.compile(r"尚未|未能|未曾|并未|从未|没有|不再|无法|不能|未(?!来)|不(?!仅)(?=.{0,2}(?:实现|实施|获得|包含|构建|布局|部署|建设))")),
+    ("predicted", re.compile(r"预计|预测|预期|有望|可能|可(?=.{0,2}(?:实现|达到|提升|增长|降低))")),
+    ("planned", re.compile(r"计划|拟(?=.{0,4}(?:实施|实现|构建|布局|建设|部署|获得))|将|准备|打算|旨在|力争|争取|目标|(?:规划|设计)(?=.{0,4}(?:建设|部署|实施|布局|打造|构建|扩建))")),
+)
+
+
+def assess_relation_event(body: str, evidence: dict, event: dict,
+                          pred_raw: str, head: dict, tail: dict) -> dict:
+    """Screen one source-anchored event; return cues, never a fact approval.
+
+    Spans use absolute Unicode code-point offsets in the decoded original
+    body. The caller supplies an event scope rather than a word window.
+    """
+    reasons: list[str] = []
+    event_span = event.get("event_span")
+    pred_span = event.get("predicate_span")
+    ev_start, ev_end = evidence.get("start"), evidence.get("end")
+
+    def valid(span: object) -> bool:
+        return (isinstance(span, list) and len(span) == 2 and
+                all(isinstance(x, int) and not isinstance(x, bool) for x in span) and
+                isinstance(ev_start, int) and isinstance(ev_end, int) and
+                0 <= ev_start <= span[0] < span[1] <= ev_end <= len(body))
+
+    if not valid(event_span):
+        reasons.append("relation_event_span_unresolved")
+    if not valid(pred_span) or (valid(pred_span) and body[pred_span[0]:pred_span[1]] != pred_raw):
+        reasons.append("relation_predicate_span_unresolved")
+    if valid(event_span) and valid(pred_span) and not (
+            event_span[0] <= pred_span[0] < pred_span[1] <= event_span[1]):
+        reasons.append("predicate_outside_event")
+    if valid(event_span):
+        for role, mention in (("head", head), ("tail", tail)):
+            start, end = mention.get("start"), mention.get("end")
+            if not (isinstance(start, int) and isinstance(end, int) and
+                    event_span[0] <= start < end <= event_span[1]):
+                reasons.append(f"{role}_outside_event")
+    if reasons:
+        return {"state": "unresolved", "cue_spans": [], "reason_codes": reasons}
+
+    text = body[event_span[0]:event_span[1]]
+    cues = [{"kind": kind, "span": [event_span[0] + match.start(),
+                                     event_span[0] + match.end()],
+             "surface": match.group()}
+            for kind, regex in EVENT_CUES for match in regex.finditer(text)]
+    kinds = {cue["kind"] for cue in cues}
+    if len(kinds) > 1:
+        return {"state": "conflicted", "cue_spans": cues,
+                "reason_codes": ["event_modality_conflict"]}
+    if kinds:
+        kind = next(iter(kinds))
+        return {"state": kind, "cue_spans": cues,
+                "reason_codes": [f"event_{kind}_not_actual"]}
+    return {"state": "actual_candidate", "cue_spans": [], "reason_codes": []}
+
 
 def md5_id(text: str) -> str:
     return hashlib.md5(text.encode("utf-8")).hexdigest()
