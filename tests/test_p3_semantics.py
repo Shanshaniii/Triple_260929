@@ -142,7 +142,8 @@ class P3SemanticsTests(unittest.TestCase):
         result = self._resolve(events=events, kb_override=formal,
                                relation_event=event, decision_ids=lineage,
                                decision_cutoff_seq=8)
-        self.assertEqual(result["status"], "accepted", result["reason_codes"])
+        self.assertEqual(result["status"], "review")
+        self.assertIn("legacy_contract_read_only", result["reason_codes"])
         stale_events = self._formal_events(kb_version="stale")
         stale = self._resolve(events=stale_events, kb_override=formal, relation_event=event,
                               decision_ids=[stale_events[-1]["decision_id"],
@@ -155,7 +156,8 @@ class P3SemanticsTests(unittest.TestCase):
                                decision_ids=[rule_events[-1]["decision_id"],
                                              rule_events[3]["decision_id"]],
                                decision_cutoff_seq=8)
-        self.assertEqual(ruled["status"], "accepted", ruled["reason_codes"])
+        self.assertEqual(ruled["status"], "review")
+        self.assertIn("legacy_contract_read_only", ruled["reason_codes"])
 
     def test_formal_event_replay_blocks_false_actual_and_missing_cues(self):
         entry = {**self.fixture["fixture_predicate_kb"][0],
@@ -289,7 +291,10 @@ class P3SemanticsTests(unittest.TestCase):
     def test_fixture_accepted_and_planned_review(self):
         accepted = self._resolve()
         self.assertEqual(accepted["status"], "accepted", accepted["reason_codes"])
-        assert_exportable(accepted, self.kb)
+        with self.assertRaises(ValueError):
+            assert_exportable(accepted, self.kb)
+        with self.assertRaisesRegex(ValueError, "legacy fact"):
+            assert_exportable(accepted, self.kb, allow_fixture=True)
         with self.assertRaises(ValueError):
             assert_exportable(self.fixture["facts"][0], self.kb)
         with self.assertRaises(ValueError):
