@@ -5,12 +5,82 @@ from __future__ import annotations
 
 import argparse
 import json
+import hashlib
 from collections import Counter, defaultdict
 from pathlib import Path
 
 from refine_output import read_jsonl, write_jsonl
 
 RELATION_FIELDS = ("predicate", "predicate_class", "predicate_legacy_bucket")
+
+
+def export_v2(graph_dir: Path, out_dir: Path) -> dict:
+    """Export only the strict P1-v1 graph as an R5 JSON array and vocabularies."""
+    summary_path = graph_dir / "graph_summary.json"
+    summary = json.loads(summary_path.read_text(encoding="utf-8"))
+    if summary.get("contract_version") != "P1-v1" or not summary.get("run_id"):
+        raise ValueError("R5 输入不是 P1-v1 已审图代次")
+    nodes = read_jsonl(graph_dir / "nodes.jsonl")
+    edges = read_jsonl(graph_dir / "graph_edges.jsonl")
+    ids = {row.get("canonical_id") for row in nodes}
+    if None in ids or len(ids) != len(nodes):
+        raise ValueError("图节点 ID 缺失或重复")
+    for node in nodes:
+        if node.get("scope") == "third_party" and node.get("corp_id") is not None:
+            raise ValueError("第三方进入企业分母")
+        if node.get("scope") == "enterprise" and not node.get("corp_id"):
+            raise ValueError("企业节点缺归属")
+    triples = {}
+    provenance = defaultdict(list)
+    for edge in edges:
+        h, r, t = edge.get("head_id"), edge.get("predicate_id"), edge.get("tail_id")
+        if edge.get("status") != "accepted" or not r or r in {"OTHER", "unmapped", "pending"}:
+            raise ValueError("未审或非 accepted 边禁止导出")
+        if h not in ids or t not in ids or h == t:
+            raise ValueError("R5 边端点无效")
+        if edge.get("run_id") != summary["run_id"] or not edge.get("decision_ids"):
+            raise ValueError("图边代次或决议链缺失")
+        key = (h, r, t)
+        triples[key] = [h, r, t]
+        provenance[key].append({"canonical_fact_key": edge.get("canonical_fact_key"),
+                                "fact_ids": edge.get("fact_ids"),
+                                "article_ids": edge.get("article_ids"),
+                                "evidence_ids": edge.get("evidence_ids"),
+                                "decision_ids": edge.get("decision_ids")})
+    if summary.get("global_nodes") != len(nodes) or summary.get("global_edges") != len(edges):
+        raise ValueError("图摘要与节点/边数量不一致")
+    ordered = [triples[key] for key in sorted(triples)]
+    out_dir.mkdir(parents=True, exist_ok=True)
+    payload = json.dumps(ordered, ensure_ascii=False, indent=2) + "\n"
+    (out_dir / "r5_export.json").write_text(payload, encoding="utf-8")
+    entities = [{"id": node["canonical_id"], "name": node.get("canonical_name"),
+                 "type": node.get("entity_type"), "scope": node["scope"],
+                 "corp_id": node.get("corp_id"),
+                 "external_identity_key": node.get("external_identity_key")}
+                for node in sorted(nodes, key=lambda n: n["canonical_id"])]
+    write_jsonl(out_dir / "entity_vocabulary.jsonl", entities)
+    write_jsonl(out_dir / "relation_vocabulary.jsonl", [
+        {"id": relation, "count": sum(triple[1] == relation for triple in ordered)}
+        for relation in sorted({triple[1] for triple in ordered})])
+    write_jsonl(out_dir / "triples_provenance.jsonl", [
+        {"h": h, "r": r, "t": t,
+         "split_group_key": "kgtrip:" + hashlib.sha256(
+             json.dumps([h, r, t], ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+         ).hexdigest(),
+         "canonical_fact_keys": sorted({source["canonical_fact_key"]
+                                         for source in provenance[(h, r, t)]}),
+         "sources": provenance[(h, r, t)]}
+        for h, r, t in sorted(triples)])
+    report = {"contract_version": "P1-v1", "run_id": summary["run_id"],
+              "graph_nodes": len(nodes), "graph_edges": len(edges),
+              "r5_positive_edges": len(ordered), "entity_vocabulary": len(entities),
+              "relation_vocabulary": len({triple[1] for triple in ordered}),
+              "r5_export_sha256": hashlib.sha256(payload.encode("utf-8")).hexdigest(),
+              "deduplication_key": "canonical_fact_key",
+              "training_split_group": "split_group_key"}
+    (out_dir / "export_manifest.json").write_text(
+        json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
+    return report
 
 
 def export(graph_dir: Path, out_dir: Path, relation_field: str = "predicate") -> dict:
@@ -77,8 +147,11 @@ def main() -> int:
     parser.add_argument("--graph-dir", required=True, type=Path)
     parser.add_argument("--output-dir", required=True, type=Path)
     parser.add_argument("--relation-field", choices=RELATION_FIELDS, default="predicate")
+    parser.add_argument("--p1-v1", action="store_true", help="导出严格合同图 JSON 数组")
     args = parser.parse_args()
-    print(json.dumps(export(args.graph_dir, args.output_dir, args.relation_field),
+    result = export_v2(args.graph_dir, args.output_dir) if args.p1_v1 else \
+        export(args.graph_dir, args.output_dir, args.relation_field)
+    print(json.dumps(result,
                      ensure_ascii=False, indent=2))
     return 0
 

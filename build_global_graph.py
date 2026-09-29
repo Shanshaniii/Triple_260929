@@ -9,6 +9,48 @@ from collections import defaultdict
 from pathlib import Path
 
 from refine_output import FORBIDDEN, read_jsonl, write_jsonl
+from graph_contract import company_slices, project_graph
+
+
+def build_graph_v2(input_dir: Path, output_dir: Path, *, run_id: str,
+                   fixture_only: bool = False) -> dict:
+    """P1-v1 graph path; all gates run before writing any output."""
+    entities = read_jsonl(input_dir / "entities.jsonl")
+    identities = read_jsonl(input_dir / "identity_decisions.jsonl")
+    facts = read_jsonl(input_dir / "facts.jsonl")
+    predicates = read_jsonl(input_dir / "predicate_kb.jsonl")
+    approved = set()
+    seen_predicates = set()
+    for item in predicates:
+        predicate_id = item.get("predicate_id")
+        if not predicate_id or predicate_id in seen_predicates:
+            raise ValueError("谓词 KB ID 缺失或重复")
+        seen_predicates.add(predicate_id)
+        status = item.get("review_status")
+        if status == "approved" or (fixture_only and status == "fixture_approved"):
+            approved.add(predicate_id)
+    projection = project_graph(entities, identities, facts, approved,
+                               run_id=run_id, fixture_only=fixture_only)
+    slices, slice_report = company_slices(projection["nodes"], projection["edges"])
+    report = {**projection["reconciliation"], **slice_report,
+              "run_id": run_id, "contract_version": "P1-v1",
+              "fixture_only": fixture_only}
+    output_dir.mkdir(parents=True, exist_ok=True)
+    write_jsonl(output_dir / "nodes.jsonl", projection["nodes"])
+    write_jsonl(output_dir / "graph_edges.jsonl", projection["edges"])
+    for corp, data in slices.items():
+        # Use a stable digest rather than an untrusted corp string as a path.
+        import hashlib
+        folder = output_dir / "corp_slices" / hashlib.sha256(corp.encode("utf-8")).hexdigest()[:16]
+        folder.mkdir(parents=True, exist_ok=True)
+        write_jsonl(folder / "nodes.jsonl", data["nodes"])
+        write_jsonl(folder / "edges.jsonl", data["edges"])
+        (folder / "slice_manifest.json").write_text(json.dumps({"corp_id": corp,
+            "denominator_node_ids": data["denominator_node_ids"], **data["counts"]},
+            ensure_ascii=False, indent=2), encoding="utf-8")
+    (output_dir / "graph_summary.json").write_text(
+        json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
+    return report
 
 
 def build_graph(input_dir: Path, output_dir: Path) -> dict:
@@ -121,8 +163,15 @@ def main() -> int:
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--input-dir", required=True, type=Path)
     p.add_argument("--output-dir", required=True, type=Path)
+    p.add_argument("--run-id", help="P1-v1 派生代次；提供时启用严格合同图")
+    p.add_argument("--fixture-only", action="store_true", help="只在脱敏 fixture 中接受 fixture_approved")
     args = p.parse_args()
-    print(json.dumps(build_graph(args.input_dir, args.output_dir), ensure_ascii=False, indent=2))
+    if args.run_id:
+        result = build_graph_v2(args.input_dir, args.output_dir, run_id=args.run_id,
+                                fixture_only=args.fixture_only)
+    else:
+        result = build_graph(args.input_dir, args.output_dir)
+    print(json.dumps(result, ensure_ascii=False, indent=2))
     return 0
 
 

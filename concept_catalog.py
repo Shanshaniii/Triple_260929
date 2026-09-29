@@ -6,6 +6,63 @@ import json
 import unicodedata
 from pathlib import Path
 
+P1_PROPERTY_FIELDS = ("concept_id", "concept_label", "specific_forms",
+                      "specific_label", "broad_label", "general_tech_domain",
+                      "induced_tech_domain")
+
+
+class ReviewedPropertyCatalog:
+    """Load external human decisions as properties; empty input is safe.
+
+    This loader does not infer concepts from substrings, co-occurrence, or
+    frequency.  It never writes a KB.  ``specific_forms`` requires mention
+    evidence, and the two technology-domain tables retain separate versions.
+    """
+
+    def __init__(self, assignments: list[dict] | None = None):
+        self.by_mention: dict[str, dict] = {}
+        for row in assignments or []:
+            mid = row.get("mention_id")
+            if not mid or mid in self.by_mention:
+                raise ValueError("属性分配的 mention_id 缺失或重复")
+            if row.get("review_status") != "approved" or not row.get("decision_id"):
+                raise ValueError("属性分配必须有人工批准 decision_id")
+            if row.get("specific_forms") and not row.get("evidence_ids"):
+                raise ValueError("SpecificForms 缺 mention 证据")
+            if row.get("general_tech_domain") and not row.get("general_domain_version"):
+                raise ValueError("通用技术域缺版本")
+            if row.get("induced_tech_domain") and not row.get("induced_domain_version"):
+                raise ValueError("归纳技术域缺版本")
+            if row.get("concept_id") and not row.get("concept_version"):
+                raise ValueError("concept 缺版本")
+            if (row.get("specific_label") or row.get("broad_label")) and not row.get("conversion_version"):
+                raise ValueError("阶段4标签转换缺版本")
+            self.by_mention[mid] = row
+
+    @classmethod
+    def from_path(cls, path: Path | None) -> "ReviewedPropertyCatalog":
+        if path is None or not path.exists():
+            return cls([])
+        data = json.loads(path.read_text(encoding="utf-8"))
+        if not isinstance(data, list):
+            raise ValueError("属性分配文件必须为 JSON 数组")
+        return cls(data)
+
+    def lookup(self, mention_id: str) -> dict:
+        row = self.by_mention.get(mention_id)
+        if row is None:
+            return {**{key: None for key in P1_PROPERTY_FIELDS},
+                    "property_review_status": None, "property_decision_id": None,
+                    "property_version": None}
+        version = {"concept": row.get("concept_version"),
+                   "general_domain": row.get("general_domain_version"),
+                   "induced_domain": row.get("induced_domain_version"),
+                   "conversion": row.get("conversion_version")}
+        return {**{key: row.get(key) for key in P1_PROPERTY_FIELDS},
+                "property_review_status": "approved",
+                "property_decision_id": row["decision_id"],
+                "property_version": version}
+
 
 def normalize_name(value: str) -> str:
     return " ".join(unicodedata.normalize("NFKC", value or "").strip().casefold().split())
