@@ -166,6 +166,37 @@ class EventNumericTests(unittest.TestCase):
         self.assertIn("numeric_comparison_marker_outside_binding",
                       numeric_evidence_reasons(wrong_marker, head, tail, evidence, body))
 
+    def test_publication_date_cannot_replace_measurement_period(self):
+        body = "2026年9月公告：甲公司2025年营收达到13亿元。"
+        head = _mention(body, "甲公司")
+        tail = _mention(body, "营收", typ="指标")
+        number = body.index("13")
+        unit = body.index("亿元")
+        published = [0, len("2026年9月")]
+        measured_start = body.index("2025年")
+        measured = [measured_start, measured_start + len("2025年")]
+        evidence = {"start": 0, "end": len(body), "text": body}
+        fact = {"value": "13", "unit": "亿元", "time": "2025",
+                "modality": "actual", "relation_event": {"event_span": [0, len(body) - 1]},
+                "numeric_evidence": {
+                    "value_role": "level", "comparison_kind": "none",
+                    "number_span": [number, number + 2],
+                    "quantity_span": [number, unit + 2],
+                    "unit_span": [unit, unit + 2],
+                    "binding_span": [tail["start"], unit + 2],
+                    "comparison_marker_span": None,
+                    "comparison_period_span": None,
+                    "time_span": published, "time_surface": body[:published[1]],
+                    "time_role": "measurement_period",
+                    "measurement_period_span": measured,
+                    "event_time_span": None, "modality_span": None,
+                    "missing_reasons": {"comparison_marker_span": "not_stated",
+                                        "comparison_period_span": "not_stated",
+                                        "event_time_span": "not_stated",
+                                        "modality_span": "not_stated"}}}
+        self.assertIn("numeric_measurement_period_mismatch",
+                      numeric_evidence_reasons(fact, head, tail, evidence, body))
+
 
 if __name__ == "__main__":
     unittest.main()
