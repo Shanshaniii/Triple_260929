@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import hashlib
+import json
 import re
 from typing import Iterable, Mapping
 
@@ -12,6 +14,13 @@ from quality_rules import relation_modality_reasons
 from type_schema import validate_type
 
 NUMBER = re.compile(r"\d+(?:[.,]\d+)?")
+
+
+def _fact_digest(fact: Mapping) -> str:
+    payload = {key: value for key, value in fact.items() if key != "p3_gate"}
+    canonical = json.dumps(payload, ensure_ascii=False, sort_keys=True,
+                           separators=(",", ":")).encode("utf-8")
+    return hashlib.sha256(canonical).hexdigest()
 
 
 def _anchored(record: Mapping, body: str) -> bool:
@@ -210,6 +219,9 @@ def resolve_fact(fact: Mapping, *, raw_extraction: Mapping, head: Mapping,
         reasons.append(status_decision["reason_code"])
     out["reason_codes"] = sorted(set(reasons)) if reasons else list(fact.get("reason_codes", []))
     out["predicate_candidate_ids"] = list(fact.get("predicate_candidate_ids", []))
+    out.pop("p3_gate", None)
+    if out["status"] == "accepted":
+        out["p3_gate"] = {"kb_sha256": kb.sha256, "fact_sha256": _fact_digest(out)}
     return out
 
 
@@ -219,3 +231,6 @@ def assert_exportable(fact: Mapping, kb: PredicateKB) -> None:
         raise ValueError("only accepted facts with approved predicates may enter graph/KGE")
     if not fact.get("head_canonical_id") or not fact.get("tail_canonical_id"):
         raise ValueError("unresolved graph endpoint")
+    gate = fact.get("p3_gate") or {}
+    if gate.get("kb_sha256") != kb.sha256 or gate.get("fact_sha256") != _fact_digest(fact):
+        raise ValueError("fact lacks a current P3 resolution gate")
