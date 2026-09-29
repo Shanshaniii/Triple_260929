@@ -32,6 +32,7 @@ class P1V12ContractTests(unittest.TestCase):
         self.assertEqual(len(saved["model_response_raw"]), 3)
         self.assertEqual(len(saved["parse_attempts"]), 3)
         self.assertEqual(len(saved["r5_row_ledger"]), len(saved["r5_export"]))
+        self.assertEqual(saved["expected"]["decision_events"], len(saved["decision_events"]))
         physical_r5 = (ROOT / "contracts" / "fixtures" / "r5_v1_2.json").read_bytes()
         self.assertEqual(json.loads(physical_r5.decode("utf-8")), saved["r5_export"])
         from v1_2_identity import sha256_bytes
@@ -116,6 +117,42 @@ class P1V12ContractTests(unittest.TestCase):
         self.assertEqual(len({r["attribute_assertion_id"] for r in attrs}), 2)
         self.assertEqual({r["canonical_id"] for r in attrs}, {attrs[0]["canonical_id"]})
 
+    def test_unresolved_canonical_uses_mention_anchor(self):
+        data = self.fixture
+        planned = next(f for f in data["fact_occurrences"] if f["assertion_state"] == "planned")
+        mention = next(m for m in data["mentions"] if m["mention_id"] == planned["tail_mention_id"])
+        expected = stable_id("canonical_unresolved", data["fixture_namespace"],
+                             planned["article_id"], mention["mention_id"])
+        self.assertEqual(planned["tail_canonical_id"], expected)
+        decision = next(e for e in data["decision_events"] if
+                        e["target_kind"] == "mention" and e["target_id"] == mention["mention_id"]
+                        and e["stage"] == "identity")
+        self.assertEqual(decision["after"]["canonical_id"], expected)
+        self.assertEqual(decision["after"]["scope"], "unresolved")
+
+    def test_accepted_numeric_indicator_has_type_and_external_key_decisions(self):
+        data = self.fixture
+        registry = {r["external_identity_key"]: r for r in data["external_identity_registry"]}
+        numeric_facts = [f for f in data["fact_occurrences"] if f["numeric_evidence"]]
+        self.assertEqual(len(numeric_facts), 2)
+        for fact in numeric_facts:
+            tail = next(m for m in data["mentions"] if m["mention_id"] == fact["tail_mention_id"])
+            self.assertEqual((tail["raw_type"], tail["parsed_type"], tail["final_type"]),
+                             (None, "指标", "指标"))
+            self.assertEqual(tail["type_reason_code"], "synthetic_type_reviewed")
+            type_event = next(e for e in data["decision_events"] if
+                              e["target_kind"] == "mention" and e["target_id"] == tail["mention_id"]
+                              and e["stage"] == "type")
+            self.assertEqual(type_event["after"]["final_type"], "指标")
+            identity = next(e for e in data["decision_events"] if
+                            e["target_kind"] == "mention" and e["target_id"] == tail["mention_id"]
+                            and e["stage"] == "identity")
+            key = identity["after"]["external_identity_key"]
+            self.assertIn(key, registry)
+            self.assertEqual(registry[key]["canonical_id"], fact["tail_canonical_id"])
+            self.assertEqual(fact["tail_canonical_id"], stable_id(
+                "canonical_third_party", data["fixture_namespace"], key))
+
     def test_formal_gate_rejects_fixture_even_when_root_marker_removed(self):
         with self.assertRaisesRegex(ValueError, "fixture asset"):
             reject_formal_pollution(self.fixture)
@@ -148,6 +185,11 @@ class P1V12ContractTests(unittest.TestCase):
              "R5 row provenance mismatch"),
             (lambda d: d["fact_occurrences"][1]["numeric_evidence"].update(number_span=None),
              "missing reason: number_span"),
+            (lambda d: next(m for m in d["mentions"] if
+                            m["mention_id"] == d["fact_occurrences"][1]["tail_mention_id"])
+                .update(final_type="未知"), "accepted mention type decision missing"),
+            (lambda d: d["external_identity_registry"][1].update(canonical_id="ent:wrong"),
+             "third-party canonical/key mismatch"),
             (lambda d: d.update(decision_cutoff_seq=len(d["decision_events"]) + 1),
              "fixture cutoff mismatch"),
         ]

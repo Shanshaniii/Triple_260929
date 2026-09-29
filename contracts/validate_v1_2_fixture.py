@@ -210,6 +210,7 @@ def validate(data):
                        "model_calls", "model_response_raw", "parse_attempts", "raw_extractions",
                        "mentions", "evidence", "fact_occurrences", "fact_observations",
                        "attribute_assertions", "fixture_predicate_kb",
+                       "external_identity_registry",
                        "graph_edges", "r5_row_ledger"):
         for row in data[collection]:
             require(all(row.get(k) == data[k] for k in META_FIELDS), f"mixed metadata: {collection}")
@@ -277,9 +278,21 @@ def validate(data):
         require(registration["external_identity_key"].startswith("extkey:") and
                 registration["canonical_id"].startswith("ent:"),
                 "external identity registry malformed")
-        require(any(e["target_id"] == registration["external_identity_key"] and
-                    e["stage"] == "identity_registry" for e in data["decision_events"]),
+        require(registration["canonical_id"] == stable_id("canonical_third_party",
+                SYNTHETIC_NAMESPACE, registration["external_identity_key"]),
+                "third-party canonical/key mismatch")
+        require(registration["decision_id"] in decisions and
+                decisions[registration["decision_id"]]["target_id"] ==
+                registration["external_identity_key"] and
+                decisions[registration["decision_id"]]["stage"] == "identity_registry" and
+                decisions[registration["decision_id"]]["after"] ==
+                {"status": "approved", "canonical_id": registration["canonical_id"]} and
+                decisions[registration["decision_id"]]["evidence_ids"] ==
+                sorted(registration["evidence_ids"]),
                 "external identity decision missing")
+        require(registration["legal_identifier"] is not None or
+                registration["missing_reason"] == "synthetic_fixture_no_legal_identifier",
+                "external identity identifier reason missing")
     for sentence in sentences.values():
         article = articles[sentence["article_id"]]
         _span(article["body"], [sentence["start"], sentence["end"]], sentence["text"])
@@ -429,6 +442,7 @@ def validate(data):
                 decisions[bridge["decision_id"]]["after"] == {"status": bridge["relevance_status"]},
                 "bridge relevance decision mismatch")
     states = replay_events(data)
+    registry = {r["external_identity_key"]: r for r in data["external_identity_registry"]}
     target_ids = {
         "source_row": rows, "predicate": predicates,
         "external_identity_key": {r["external_identity_key"]: r for r in data["external_identity_registry"]},
@@ -447,13 +461,43 @@ def validate(data):
         state = states.get(("fact_occurrence", fact["fact_occurrence_id"], "fact_status"))
         require(state and state["status"] in ("accepted", "review", "noise"),
                 "fact status decision missing")
-        if state["status"] == "accepted":
+        historically_accepted = any(e["target_kind"] == "fact_occurrence" and
+                                    e["target_id"] == fact["fact_occurrence_id"] and
+                                    e["stage"] == "fact_status" and
+                                    e["after"] == {"status": "accepted"}
+                                    for e in data["decision_events"])
+        if historically_accepted:
             require(fact["assertion_state"] == "actual_candidate" and
                     fact["predicate_id"] in predicates, "unreviewed fact admitted")
             for mention_id in (fact["head_mention_id"], fact["tail_mention_id"]):
                 identity = states.get(("mention", mention_id, "identity"))
+                mention = mentions[mention_id]
+                type_decision = states.get(("mention", mention_id, "type"))
+                require(type_decision == {
+                    "final_type": mention.get("final_type"),
+                    "type_reason_code": mention.get("type_reason_code")},
+                    "accepted mention type decision missing")
                 require(identity and identity["canonical_id"] is not None and
                         identity["scope"] != "unresolved", "unreviewed identity admitted")
+                if identity["scope"] == "third_party":
+                    key = identity.get("external_identity_key")
+                    require(key in registry and
+                            registry[key]["canonical_id"] == identity["canonical_id"] and
+                            identity["canonical_id"] == stable_id("canonical_third_party",
+                            SYNTHETIC_NAMESPACE, key),
+                            "accepted third-party identity lacks approved external key")
+                if mention["final_type"] == "未知":
+                    require(mention.get("type_reason_code"), "unknown type reason missing")
+            if fact.get("numeric_evidence"):
+                tail = mentions[fact["tail_mention_id"]]
+                require(tail["final_type"] == "指标" and tail["surface"] == "营收",
+                        "accepted numeric tail is not reviewed abstract indicator")
+    for mention_id, mention in mentions.items():
+        identity = states.get(("mention", mention_id, "identity"))
+        if identity and identity["scope"] == "unresolved":
+            require(identity["canonical_id"] == stable_id("canonical_unresolved",
+                    SYNTHETIC_NAMESPACE, mention["article_id"], mention_id),
+                    "unresolved canonical tuple mismatch")
     for attr in data["attribute_assertions"]:
         require(attr["mention_id"] in mentions and attr["article_id"] in articles and
                 attr["corp_observation_id"] in obs and attr["source_row_id"] in rows and
